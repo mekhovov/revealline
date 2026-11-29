@@ -1,9 +1,7 @@
 /**
- * SXoniX (1994 DOS DaisyField) XOR 0x55 Image Cipher
+ * SXoniX XOR 0x55 Image Cipher
  *
- * The original MS-DOS game SXoniX stored its images in SXONIX.PIC encrypted with
- * a 1-byte symmetric XOR cipher using key 0x55 (85 decimal).
- * Reference implementation: desxonix (C) Popov Evgeniy Alekseyevich.
+ * Symmetric 1-byte XOR cipher using key 0x55 (85 decimal) for SXoniX .enc assets.
  */
 
 export const SXONIX_XOR_KEY = 0x55;

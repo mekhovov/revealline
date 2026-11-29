@@ -204,7 +204,7 @@ async function loadArtwork(
           b.toString(16).padStart(2, '0'),
         ).join('');
         required(hash === asset.sha256, 'Artwork digest differs from its pinned revision.');
-        // Decrypt if stored with SXoniX XOR 0x55 cipher (supports both encrypted and original).
+        // Decrypt if stored with SXoniX XOR 0x55 cipher (supports both encrypted and unencrypted images).
         const rawBytes = decryptSxonixBytes(bytes);
         const mime = assetRevisionMime(asset);
         const image = inspectImageBytes(rawBytes, mime);

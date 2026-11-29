@@ -80,7 +80,7 @@ export async function verifyEditionAssets(
     ).join('');
     signal?.throwIfAborted();
     required(hash === asset.sha256, `Presentation asset differs from its pinned revision: ${id}.`);
-    // Decrypt if stored with SXoniX XOR 0x55 cipher (supports both encrypted and original).
+    // Decrypt if stored with SXoniX XOR 0x55 cipher (supports both encrypted and unencrypted images).
     const rawBytes = decryptSxonixBytes(bytes);
     if (onVerifiedAsset) await onVerifiedAsset({ asset, bytes: rawBytes });
     signal?.throwIfAborted();
