@@ -399,7 +399,31 @@ const EDITION_SCENES = Object.freeze({
   ),
 });
 
+const SXONIX_SCENE = Object.freeze({
+  id: 'sxonix-1994-classic',
+  atmosphere: 'retro',
+  ink: '#000000',
+  light: '#ffcd80',
+  accent: '#FF0000',
+  landscapePosition: '50% 50%',
+  portraitPosition: '50% 50%',
+  actor: null,
+  actorVisible: false,
+  route: Object.freeze({ ...routes.retro, opacity: 0, width: 0, portraitWidth: 0 }),
+  environment: Object.freeze([]),
+  portraitEnvironment: Object.freeze([]),
+  landscape: './art/menu-scenes/sxonix-1994-classic.webp',
+  portrait: './art/menu-scenes/sxonix-1994-classic.webp',
+  duration: 30,
+  particleCount: 0,
+  signalOpacity: 0,
+  signalPeakOpacity: 0,
+});
+
 export function resolveMenuScene({ themeId, editionId, mode } = {}) {
+  if (editionId === 'sxonix-1994-classic' || themeId === 'sxonix-classic-theme') {
+    return SXONIX_SCENE;
+  }
   const edition = Object.hasOwn(EDITION_SCENES, editionId) ? EDITION_SCENES[editionId] : null;
   const profile = Object.hasOwn(MENU_SCENES, themeId)
     ? MENU_SCENES[themeId]

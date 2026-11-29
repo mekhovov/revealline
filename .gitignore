@@ -30,3 +30,7 @@ generated/
 /authoring/library/revealline-original-soundtrack/local-production/sketches/**/*.wav
 /authoring/library/licensed-audio/originals/
 /authoring/library/licensed-audio/derivatives/
+# Original unencrypted SXoniX level images are kept out of source control; only .enc assets are tracked.
+/game/editions/assets/sxonix/classic_image_*.png
+/game/editions/assets/sxonix/hd_image_*.png
+/game/editions/assets/sxonix/sxonix-home*.png

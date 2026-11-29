@@ -199,10 +199,22 @@ export async function produceCompanyContent({
       files.set(file, content);
     }
   }
+  let extraBrands = [];
+  let extraEditions = [];
+  let extraCampaigns = [];
+  try {
+    const existing = JSON.parse(await fs.readFile(path.join(root, 'game/editions/catalog.json'), 'utf8'));
+    const companyBrandIds = new Set(COMPANY_BRANDS.map((b) => b.id));
+    const companyEditionIds = new Set(COMPANY_EDITIONS.map((e) => e.id));
+    const companyCampaignIds = new Set(campaigns.map((c) => c.id));
+    extraBrands = (existing.brands || []).filter((b) => !companyBrandIds.has(b.id));
+    extraEditions = (existing.editions || []).filter((e) => !companyEditionIds.has(e.id));
+    extraCampaigns = (existing.campaigns || []).filter((c) => !companyCampaignIds.has(c.id));
+  } catch {}
   const catalog = createEditionRuntimeCatalog({
-    brands: COMPANY_BRANDS,
-    editions: COMPANY_EDITIONS,
-    campaigns,
+    brands: [...COMPANY_BRANDS, ...extraBrands],
+    editions: [...COMPANY_EDITIONS, ...extraEditions],
+    campaigns: [...campaigns, ...extraCampaigns],
     assets,
     defaultEditionId: COMPANY_EDITIONS[0].id,
   });

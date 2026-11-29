@@ -185,8 +185,8 @@ test('real friendly communities run in the common host with their own artwork, s
     await t.test(`${slug}${query}`, (t) => verifyFriendlyGameplay(t, slug, query, base));
 });
 
-test('four newly added public communities preserve their current gameplay and save ownership at friendly routes', async (t) => {
-  for (const slug of ['social-drone-ua', 'victory-drones', 'ukraine-culture', 'fpv-learning'])
+test('newly added public communities preserve their current gameplay and save ownership at friendly routes', async (t) => {
+  for (const slug of ['social-drone-ua', 'victory-drones', 'ukraine-culture', 'fpv-learning', 'sxonix'])
     await t.test(slug, (t) => verifyFriendlyGameplay(t, slug, '', 'http://localhost/revealline/'));
 });
 

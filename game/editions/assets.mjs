@@ -1,6 +1,7 @@
 import { required } from '../data-json.mjs';
 import { resolveEditionAssets } from './model.mjs';
 import { COMPANY_PRESENTATION_MAX_BYTES } from './package-budget.mjs';
+import { decryptSxonixBytes } from '../sxonix-crypto.mjs';
 
 /** Verify selected dependency bytes before activating a presentation. Sequential
  * streaming bounds peak memory and never loads another edition's artwork. */
@@ -79,7 +80,9 @@ export async function verifyEditionAssets(
     ).join('');
     signal?.throwIfAborted();
     required(hash === asset.sha256, `Presentation asset differs from its pinned revision: ${id}.`);
-    if (onVerifiedAsset) await onVerifiedAsset({ asset, bytes });
+    // Decrypt if stored with SXoniX XOR 0x55 cipher (supports both encrypted and original).
+    const rawBytes = decryptSxonixBytes(bytes);
+    if (onVerifiedAsset) await onVerifiedAsset({ asset, bytes: rawBytes });
     signal?.throwIfAborted();
     verified.push(id);
   }

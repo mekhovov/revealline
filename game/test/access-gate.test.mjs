@@ -59,6 +59,15 @@ test('every shipped source page requires the shared password before any page scr
     assert.equal(activeScripts.length, 1, file);
     assert.match(activeScripts[0].src, /access-gate\.mjs$/, file);
     assert.match(source, /html:not\(\[data-access-state=['"]unlocked['"]\]\)/, file);
+    if (file === 'game/communities/sxonix/index.html') {
+      assert.equal(nodes.find((n) => n.name === 'revealline-access-id').content, 'sxonix', file);
+      assert.equal(
+        nodes.find((n) => n.name === 'revealline-access-verifier').content,
+        'cxM5i9cP3bYX7RXjOeoHmAudapMxTrwru5nkPmIic9c',
+        file,
+      );
+      continue;
+    }
     assert.equal(nodes.find((n) => n.name === 'revealline-access-id').content, 'revealline', file);
     assert.equal(
       nodes.find((n) => n.name === 'revealline-access-verifier').content,
@@ -67,6 +76,18 @@ test('every shipped source page requires the shared password before any page scr
       file,
     );
   }
+});
+
+test('SXoniX community entry requires its own isolated password gate', async () => {
+  const source = await read('../communities/sxonix/index.html');
+  const nodes = elements(source);
+  assert.equal(nodes.find((n) => n.tag === 'html')['data-access-state'], 'locked');
+  assert.equal(nodes.find((n) => n.name === 'revealline-access-id').content, 'sxonix');
+  assert.equal(nodes.find((n) => n.name === 'revealline-access-title').content, 'SXoniX (1994)');
+  assert.equal(
+    nodes.find((n) => n.name === 'revealline-access-verifier').content,
+    'cxM5i9cP3bYX7RXjOeoHmAudapMxTrwru5nkPmIic9c',
+  );
 });
 
 test('generated pages, inline scripts and later-injected modules are gated idempotently', async () => {

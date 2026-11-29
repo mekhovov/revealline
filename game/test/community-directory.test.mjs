@@ -121,6 +121,7 @@ test('DroneAid collections share one community card without losing either entry 
     'Victory Drones',
     'Ukraine: Living Culture',
     'FPV Learning',
+    'SXoniX (1994)',
   ]);
   const entries = (card) =>
     descendants(card)

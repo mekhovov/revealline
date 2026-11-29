@@ -712,7 +712,7 @@ export function drawPresentedActor(
   image = null,
   geometry = null,
   bodyRecord = null,
-  { bodyOffset = null, showRotors = true, showBodyCues = true } = {},
+  { bodyOffset = null, showRotors = true, showBodyCues = true, diameter = null } = {},
 ) {
   if (!frame) return;
   const colors = {
@@ -745,7 +745,7 @@ export function drawPresentedActor(
   ctx.save();
   ctx.rotate(frame.heading);
   ctx.scale(1 - frame.bank * 0.35, 1 + frame.bank * 0.2);
-  const d = frame.diameter;
+  const d = diameter ?? frame.diameter;
   let bodyPaintDiameter = d;
   if (image && geometry) {
     const paint = actorImagePaintMetrics(d, geometry),
@@ -817,7 +817,7 @@ export function drawPresentedActor(
     rect(ctx, colors.light, 1, -12, 2, 2);
   }
   ctx.restore();
-  drawRoleBadge(ctx, frame, colors);
+  if (showBodyCues) drawRoleBadge(ctx, frame, colors);
   if (offset) ctx.restore();
   // Ordinary callers retain the complete heading/contact treatment. A host may
   // own these cues itself (Team pilots), avoiding duplicate ink over equipment.
@@ -844,10 +844,28 @@ export function drawActiveTrail(
   points,
   player,
   palette,
-  { time = 0, reduced = false, screenScale = 1 } = {},
+  { time = 0, reduced = false, screenScale = 1, cleanTrail = false } = {},
 ) {
-  const s = clamp(finite(screenScale, 1), 0.1, 4),
-    accent = clamp(3 / s, 3, 12),
+  const s = clamp(finite(screenScale, 1), 0.1, 4);
+  if (cleanTrail) {
+    ctx.save();
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'miter';
+    ctx.fillStyle = palette.accent;
+    ctx.globalAlpha = 1;
+    for (const p of points) ctx.fillRect(Math.floor(p.x) * CELL, Math.floor(p.y) * CELL, CELL, CELL);
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = CELL;
+    ctx.beginPath();
+    for (const seg of segments) {
+      ctx.moveTo(seg.x1 * CELL, seg.y1 * CELL);
+      ctx.lineTo(seg.x2 * CELL, seg.y2 * CELL);
+    }
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  const accent = clamp(3 / s, 3, 12),
     outline = accent + clamp(2 / s, 2, 8),
     core = clamp(1 / s, 1, 4),
     head = clamp(5 / s, 8, 24),

@@ -4,6 +4,12 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 
 export function protectPageHTML(source, page, configSource, accessDirectory = 'game') {
+  // Dedicated community gates define their own password identity and verifier.
+  if (
+    page?.includes('communities/sxonix') ||
+    source.includes('name="revealline-access-id" content="sxonix"')
+  )
+    return source;
   // Regenerate only the gate block; authored document bytes stay intact.
   if (!/<html\b/i.test(source))
     source = '<!doctype html><html>' + source.replace(/<!doctype[^>]*>/i, '') + '</html>';

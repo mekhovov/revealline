@@ -2,6 +2,7 @@ import { boundedJSON, exactKeys, required, stableId, dataIdentity } from '../dat
 import { inspectImageBytes } from '../content.mjs';
 import { freezeDesign } from './catalogs.mjs';
 import { CONTENT_ARTWORK_LOAD_TIMEOUT_MS, CONTENT_ASSET_MAX_BYTES } from './limits.mjs';
+import { decryptSxonixBytes } from '../sxonix-crypto.mjs';
 
 const verified = new WeakMap();
 function imageDataURL(bytes, mime, signal) {
@@ -66,11 +67,11 @@ export function compileAssetRevision(source) {
   );
   required(
     typeof asset.path === 'string' &&
-      /^(?:content-design\/assets|editions\/assets)\/[a-z0-9/_-]+\.(?:png|jpe?g|webp)$/.test(
+      /^(?:content-design\/assets|editions\/assets)\/[a-z0-9/_-]+\.(?:png|jpe?g|webp|enc|pic)$/.test(
         asset.path,
       ) &&
       !asset.path.includes('//'),
-    'Asset must be a local versioned PNG, JPEG or WebP path.',
+    'Asset must be a local versioned PNG, JPEG, WebP, or encrypted asset (.enc, .pic) path.',
   );
   required(
     typeof asset.sha256 === 'string' && /^[a-f0-9]{64}$/.test(asset.sha256),
@@ -96,11 +97,11 @@ export function compileAssetRevision(source) {
  * keep their original schema and identity. The byte inspector enforces it. */
 export function assetRevisionMime(source) {
   const asset = compileAssetRevision(source);
-  return asset.path.endsWith('.png')
-    ? 'image/png'
-    : asset.path.endsWith('.webp')
-      ? 'image/webp'
-      : 'image/jpeg';
+  return asset.path.endsWith('.webp')
+    ? 'image/webp'
+    : asset.path.endsWith('.jpg') || asset.path.endsWith('.jpeg')
+      ? 'image/jpeg'
+      : 'image/png';
 }
 
 export function verifiedPreviewBackground(asset, media) {
@@ -203,8 +204,10 @@ async function loadArtwork(
           b.toString(16).padStart(2, '0'),
         ).join('');
         required(hash === asset.sha256, 'Artwork digest differs from its pinned revision.');
+        // Decrypt if stored with SXoniX XOR 0x55 cipher (supports both encrypted and original).
+        const rawBytes = decryptSxonixBytes(bytes);
         const mime = assetRevisionMime(asset);
-        const image = inspectImageBytes(bytes, mime);
+        const image = inspectImageBytes(rawBytes, mime);
         required(
           image.valid &&
             image.mime === mime &&
@@ -215,8 +218,8 @@ async function loadArtwork(
         if (controller.signal.aborted)
           throw new DOMException('Artwork preview cancelled.', 'AbortError');
         const media = serialize
-          ? { dataUrl: await imageDataURL(bytes, mime, controller.signal) }
-          : { blob: new Blob([bytes], { type: mime }) };
+          ? { dataUrl: await imageDataURL(rawBytes, mime, controller.signal) }
+          : { blob: new Blob([rawBytes], { type: mime }) };
         if (controller.signal.aborted)
           throw new DOMException('Artwork preview cancelled.', 'AbortError');
         verified.set(media, dataIdentity(asset));

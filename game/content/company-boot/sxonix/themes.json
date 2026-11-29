@@ -1,0 +1,58 @@
+{
+  "themes": [
+    {
+      "actorRecipes": {
+        "bouncer": "retro-ring",
+        "border-patrol": "retro-spark"
+      },
+      "bossShape": "core",
+      "classBodies": {
+        "bomber": "sxonix-marker",
+        "carrier": "sxonix-marker",
+        "fiber": "sxonix-marker",
+        "impact": "sxonix-marker",
+        "interceptor": "sxonix-marker",
+        "scout": "sxonix-marker",
+        "trapper": "sxonix-marker"
+      },
+      "coverColor": "#0000AA",
+      "enemyShape": "orb",
+      "family": "company",
+      "id": "sxonix-classic-theme",
+      "labels": {
+        "ability": "Shield",
+        "boss": "Border Patrol",
+        "currency": "Score",
+        "enemy": "Field Spark",
+        "objective": "Area",
+        "supply": "Safe Base"
+      },
+      "name": "SXoniX (1994)",
+      "palette": {
+        "accent": "#FF0000",
+        "danger": "#FF0000",
+        "field": "#0000AA",
+        "grid": "#0000AA",
+        "ink": "#000000",
+        "land": "#000088",
+        "muted": "#555555",
+        "paper": "#FFFFFF",
+        "safe": "#00AA00",
+        "sky": "#000055"
+      },
+      "patrolShape": "spark",
+      "player": "sxonix-marker",
+      "scene": "network",
+      "soundtrack": {
+        "genre": "chiptune",
+        "id": "sxonix-arcade-score",
+        "name": "SXoniX Arcade",
+        "root": 60,
+        "scale": "major",
+        "tempo": 120
+      },
+      "subtitle": "Classic 1994 VGA Arcade Experience"
+    }
+  ],
+  "version": "xonix-themes.v1"
+}

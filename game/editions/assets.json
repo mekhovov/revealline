@@ -69,7 +69,9 @@
     "bytes": 10429,
     "publication": "public",
     "approved": true,
-    "dependencies": ["droneaid-logo"],
+    "dependencies": [
+      "droneaid-logo"
+    ],
     "derivative": {
       "sourceAssetId": "droneaid-logo",
       "sourceSha256": "66dc87ce501a118189c768e81f665a0393e2452e000846374ba5c5e197cb7e1e",
@@ -91,7 +93,10 @@
     "bytes": 42167,
     "publication": "public",
     "approved": true,
-    "dependencies": ["droneaid-logo", "droneaid-icon-192"],
+    "dependencies": [
+      "droneaid-logo",
+      "droneaid-icon-192"
+    ],
     "derivative": {
       "sourceAssetId": "droneaid-logo",
       "sourceSha256": "66dc87ce501a118189c768e81f665a0393e2452e000846374ba5c5e197cb7e1e",
@@ -122,7 +127,9 @@
     "bytes": 1245,
     "publication": "public",
     "approved": true,
-    "dependencies": ["droneaid-nl-logo-source"]
+    "dependencies": [
+      "droneaid-nl-logo-source"
+    ]
   },
   {
     "id": "droneaid-nl-logo",
@@ -149,7 +156,9 @@
     "bytes": 6925,
     "publication": "public",
     "approved": true,
-    "dependencies": ["droneaid-nl-propeller"],
+    "dependencies": [
+      "droneaid-nl-propeller"
+    ],
     "derivative": {
       "sourceAssetId": "droneaid-nl-propeller",
       "sourceSha256": "dac6c71006d1bdf0b29cad9a7825a5ed2874936a29debccafaba2a6ddb765ef2",
@@ -171,7 +180,10 @@
     "bytes": 21710,
     "publication": "public",
     "approved": true,
-    "dependencies": ["droneaid-nl-propeller", "droneaid-nl-icon-192"],
+    "dependencies": [
+      "droneaid-nl-propeller",
+      "droneaid-nl-icon-192"
+    ],
     "derivative": {
       "sourceAssetId": "droneaid-nl-propeller",
       "sourceSha256": "dac6c71006d1bdf0b29cad9a7825a5ed2874936a29debccafaba2a6ddb765ef2",
@@ -2327,5 +2339,617 @@
     "publication": "public",
     "approved": true,
     "dependencies": []
+  },
+  {
+    "approved": true,
+    "bytes": 49145,
+    "dependencies": [],
+    "id": "sxonix-home",
+    "path": "game/editions/assets/sxonix/sxonix-home-1994.enc",
+    "publication": "public",
+    "sha256": "6090862d6079002ed03d2364951977c8048bfe676afcb558da749338b4800495"
+  },
+  {
+    "approved": true,
+    "bytes": 36932,
+    "dependencies": [],
+    "id": "sxonix-level-01-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_03.enc",
+    "publication": "public",
+    "sha256": "12b280becc234b84e9299588701407ded0410ba98ee72f782d764d53303bf24d"
+  },
+  {
+    "approved": true,
+    "bytes": 36770,
+    "dependencies": [],
+    "id": "sxonix-level-02-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_04.enc",
+    "publication": "public",
+    "sha256": "ef6ba1577509647f1b3bcd55faf3453d8c9aacb337795b5154ad07af475bdad3"
+  },
+  {
+    "approved": true,
+    "bytes": 43051,
+    "dependencies": [],
+    "id": "sxonix-level-03-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_05.enc",
+    "publication": "public",
+    "sha256": "bda1d19996520a1e4e12827fb8e27af561f9b418284f08723df11105382fccb2"
+  },
+  {
+    "approved": true,
+    "bytes": 52571,
+    "dependencies": [],
+    "id": "sxonix-level-04-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_06.enc",
+    "publication": "public",
+    "sha256": "5e83027d28d963dc46afbdb0b56d037a1458744eace925705e98dabbb4dd4827"
+  },
+  {
+    "approved": true,
+    "bytes": 43422,
+    "dependencies": [],
+    "id": "sxonix-level-05-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_07.enc",
+    "publication": "public",
+    "sha256": "5f26c3050acfc938b417c40cc23e32259fa8bca1fbb3335979c002743d59c85e"
+  },
+  {
+    "approved": true,
+    "bytes": 40783,
+    "dependencies": [],
+    "id": "sxonix-level-06-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_08.enc",
+    "publication": "public",
+    "sha256": "9744b2f1b1893aa5767de66a52d62bec2bbdc13c32ac7a0d507f27480f3c5693"
+  },
+  {
+    "approved": true,
+    "bytes": 37020,
+    "dependencies": [],
+    "id": "sxonix-level-07-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_09.enc",
+    "publication": "public",
+    "sha256": "31ddf3f10ae04b19d25531d5e52695dd9b3950eae4217718cb54cc6109365837"
+  },
+  {
+    "approved": true,
+    "bytes": 45044,
+    "dependencies": [],
+    "id": "sxonix-level-08-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_10.enc",
+    "publication": "public",
+    "sha256": "1b27a9794eaab6d78f7968ee639546a864c6aea2b3f7956a98014aa7c0e714d3"
+  },
+  {
+    "approved": true,
+    "bytes": 38063,
+    "dependencies": [],
+    "id": "sxonix-level-09-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_11.enc",
+    "publication": "public",
+    "sha256": "1a16e12f343a0cd717721028104ac85b2fb8450f14f5973cb44e229bc8ca3092"
+  },
+  {
+    "approved": true,
+    "bytes": 40357,
+    "dependencies": [],
+    "id": "sxonix-level-10-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_12.enc",
+    "publication": "public",
+    "sha256": "1ada9044f3053b43643875412b6c6014ca5af58bcae00300748583ed75a4c78f"
+  },
+  {
+    "approved": true,
+    "bytes": 1576572,
+    "dependencies": [],
+    "id": "sxonix-level-11-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_03.enc",
+    "publication": "public",
+    "sha256": "500d57f488894d9cd9468a686d9e3d89158ce31283a11d202d562354428549e0"
+  },
+  {
+    "approved": true,
+    "bytes": 1549172,
+    "dependencies": [],
+    "id": "sxonix-level-12-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_04.enc",
+    "publication": "public",
+    "sha256": "f764372f7cfb7219ecbf5ecd6f501f5210b856109463b314a8825377a5973bd7"
+  },
+  {
+    "approved": true,
+    "bytes": 2022766,
+    "dependencies": [],
+    "id": "sxonix-level-13-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_05.enc",
+    "publication": "public",
+    "sha256": "4567df7648a5644b892ada0b15e755dcb94784a05340cdc9311a8bbc3d969c4c"
+  },
+  {
+    "approved": true,
+    "bytes": 1810217,
+    "dependencies": [],
+    "id": "sxonix-level-14-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_06.enc",
+    "publication": "public",
+    "sha256": "42cf62cab666f6f51a4fd5d0fc699464d56c67534e6291d0cbe3349a0002ec0e"
+  },
+  {
+    "approved": true,
+    "bytes": 1649344,
+    "dependencies": [],
+    "id": "sxonix-level-15-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_07.enc",
+    "publication": "public",
+    "sha256": "18b3462b1307b1b51ea569fa83a556cf98d08c316d58f4f63d3439bc2ee6825c"
+  },
+  {
+    "approved": true,
+    "bytes": 1703280,
+    "dependencies": [],
+    "id": "sxonix-level-16-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_08.enc",
+    "publication": "public",
+    "sha256": "7e2d9e9ac85979bed05f8e8dd4ed5655dec1f21deedf937877eaea9f98eb0a24"
+  },
+  {
+    "approved": true,
+    "bytes": 1529134,
+    "dependencies": [],
+    "id": "sxonix-level-17-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_09.enc",
+    "publication": "public",
+    "sha256": "3cf39e41cd3bc122aa2a2e4a545cb15ccb8824bdc1c2c466f70980e783cf4d54"
+  },
+  {
+    "approved": true,
+    "bytes": 1787094,
+    "dependencies": [],
+    "id": "sxonix-level-18-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_10.enc",
+    "publication": "public",
+    "sha256": "7611e8f01b07d4a08768163bc8ae3a28d5b85ec571d9271e4487c9156c0f966f"
+  },
+  {
+    "approved": true,
+    "bytes": 1549314,
+    "dependencies": [],
+    "id": "sxonix-level-19-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_11.enc",
+    "publication": "public",
+    "sha256": "77e4d9231eb02f0049a3901e7b049d2ae38fd570785ebd0ffd4b1cdfa1cea82a"
+  },
+  {
+    "approved": true,
+    "bytes": 1449671,
+    "dependencies": [],
+    "id": "sxonix-level-20-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_12.enc",
+    "publication": "public",
+    "sha256": "6624091093621e96abd7ce0fbadc26c881ca14d33d90095686626d7419cc4948"
+  },
+  {
+    "approved": true,
+    "bytes": 94,
+    "dependencies": [],
+    "id": "sxonix-player-cursor",
+    "path": "game/editions/assets/sxonix/player_cursor.png",
+    "publication": "public",
+    "sha256": "097f017c6ebe2dfc2ec986b6fd9d3ed0731390f1e0f1ea1a0fd7183832ffe86f"
+  },
+  {
+    "approved": true,
+    "bytes": 139,
+    "dependencies": [],
+    "id": "sxonix-bouncer-ring",
+    "path": "game/editions/assets/sxonix/bouncer_ring.png",
+    "publication": "public",
+    "sha256": "71cafc08e690af325a486f738e5171121a852984b76a0e1096668e326f212555"
+  },
+  {
+    "approved": true,
+    "bytes": 109,
+    "dependencies": [],
+    "id": "sxonix-patrol-spark",
+    "path": "game/editions/assets/sxonix/patrol_spark.png",
+    "publication": "public",
+    "sha256": "9250b33f35aa34013c9e66e538bef2ab2273bedd44a264b715d318ebb0c382a2"
+  },
+  {
+    "approved": true,
+    "bytes": 38182,
+    "dependencies": [],
+    "id": "sxonix-level-21-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_01.enc",
+    "publication": "public",
+    "sha256": "c66ccc2aad439dd12649a62f2c5aa8dd459f92c8dfaaabfe7d01dd170ff1d9f6"
+  },
+  {
+    "approved": true,
+    "bytes": 35335,
+    "dependencies": [],
+    "id": "sxonix-level-22-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_02.enc",
+    "publication": "public",
+    "sha256": "cd93d83326292a3a6e131e32453e3f4f1af8f1cc11c6e684f89cdc50adfd9ec5"
+  },
+  {
+    "approved": true,
+    "bytes": 2550163,
+    "dependencies": [],
+    "id": "sxonix-level-23-studio-picture",
+    "path": "game/editions/assets/sxonix/hd_image_21.enc",
+    "publication": "public",
+    "sha256": "53cacd11faace507f3fa249d03eb442c21463aeb38cabefb4140a974d4b21cd8"
+  },
+  {
+    "approved": true,
+    "bytes": 2195891,
+    "dependencies": [],
+    "id": "sxonix-level-24-studio-picture",
+    "path": "game/editions/assets/sxonix/hd_image_22.enc",
+    "publication": "public",
+    "sha256": "2c86957bfd88d147bec9e8a776069fd6cc1b3dbde7c54a258a1a439baebc652b"
+  },
+  {
+    "approved": true,
+    "bytes": 2101467,
+    "dependencies": [],
+    "id": "sxonix-level-25-studio-picture",
+    "path": "game/editions/assets/sxonix/hd_image_23.enc",
+    "publication": "public",
+    "sha256": "66b756d532085268c07081cd46dd0baf572897505775f3167971a33f05dca0b1"
+  },
+  {
+    "approved": true,
+    "bytes": 827926,
+    "dependencies": [],
+    "id": "sxonix-level-26-studio-picture",
+    "path": "game/editions/assets/sxonix/hd_image_24.enc",
+    "publication": "public",
+    "sha256": "e55270e73ec26148a86c6037776e536e1b76e29aca0a80c1c26df93607a7c1fe"
+  },
+  {
+    "approved": true,
+    "bytes": 855967,
+    "dependencies": [],
+    "id": "sxonix-level-27-studio-picture",
+    "path": "game/editions/assets/sxonix/hd_image_25.enc",
+    "publication": "public",
+    "sha256": "9f606d7709d4c175e88104794c4c3f7e74eda806da1a9dc6bfc5a400eec3df25"
+  },
+  {
+    "approved": true,
+    "bytes": 700964,
+    "dependencies": [],
+    "id": "sxonix-level-28-studio-picture",
+    "path": "game/editions/assets/sxonix/hd_image_26.enc",
+    "publication": "public",
+    "sha256": "310577afef0d11660b95bfbb0a457f6caf711b9a9e5a88631ac25a60344fdf44"
+  },
+  {
+    "approved": true,
+    "bytes": 1013005,
+    "dependencies": [],
+    "id": "sxonix-level-29-studio-picture",
+    "path": "game/editions/assets/sxonix/hd_image_27.enc",
+    "publication": "public",
+    "sha256": "2a45d48a21bd3998d722621a60f2993ee6368b616dacf883d2a57646ba352c90"
+  },
+  {
+    "approved": true,
+    "bytes": 716712,
+    "dependencies": [],
+    "id": "sxonix-level-30-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_01.enc",
+    "publication": "public",
+    "sha256": "fccc9f70a6fa86416cc6476c1cc78827f5150a7a7f62feb8963a078ac3f1a5ed"
+  },
+  {
+    "approved": true,
+    "bytes": 439265,
+    "dependencies": [],
+    "id": "sxonix-level-31-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_02.enc",
+    "publication": "public",
+    "sha256": "133eaae277dee318f9a400f44fb770c29fe601f9756af42a7b95a276fcb0f05c"
+  },
+  {
+    "approved": true,
+    "bytes": 43637,
+    "dependencies": [],
+    "id": "sxonix-level-32-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_00.enc",
+    "publication": "public",
+    "sha256": "97339d2f33a6f646245ae40f653fed1689690aebb5ba0d868eed768d450c70f1"
+  },
+  {
+    "approved": true,
+    "bytes": 1625122,
+    "dependencies": [],
+    "id": "sxonix-level-33-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_00.enc",
+    "publication": "public",
+    "sha256": "1ee2e355f03dddcc299ba32c18619c81c8148fbfd2f5eaa541987f4dfe10ae94"
+  },
+  {
+    "approved": true,
+    "bytes": 86740,
+    "dependencies": [],
+    "id": "sxonix-level-34-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_21.enc",
+    "publication": "public",
+    "sha256": "f3e6fd700326a8e555360445d1cb4b5f8ac2c0a82b4f2d3ba5069faab36cd8a0"
+  },
+  {
+    "approved": true,
+    "bytes": 94909,
+    "dependencies": [],
+    "id": "sxonix-level-35-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_22.enc",
+    "publication": "public",
+    "sha256": "a48e144c4b31a556bb8611c6bd301d5213b7502aeeb5bc685af17d377757131b"
+  },
+  {
+    "approved": true,
+    "bytes": 82625,
+    "dependencies": [],
+    "id": "sxonix-level-36-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_23.enc",
+    "publication": "public",
+    "sha256": "3e6d7c049ad49ae6b918f417821550df028205174b2987c9eea824a29925ed4c"
+  },
+  {
+    "approved": true,
+    "bytes": 86312,
+    "dependencies": [],
+    "id": "sxonix-level-37-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_24.enc",
+    "publication": "public",
+    "sha256": "4f9dbe52991085a5fe0230e2c9b636d25c5e8484baea4bce62e9a1558ff9cf66"
+  },
+  {
+    "approved": true,
+    "bytes": 75297,
+    "dependencies": [],
+    "id": "sxonix-level-38-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_25.enc",
+    "publication": "public",
+    "sha256": "6e2cd0694197194c96a526a3db4be1125f9fa6a29c2c2a11e79e2ed02fae4390"
+  },
+  {
+    "approved": true,
+    "bytes": 67785,
+    "dependencies": [],
+    "id": "sxonix-level-39-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_26.enc",
+    "publication": "public",
+    "sha256": "5a76323d8ff17c098eebe57bb3545ca939195cc4824b8311b9aed55e1a06943e"
+  },
+  {
+    "approved": true,
+    "bytes": 65173,
+    "dependencies": [],
+    "id": "sxonix-level-40-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_27.enc",
+    "publication": "public",
+    "sha256": "3826e3c00f2dc411d91a6349bddfe63310a5bbb0e4650bfea235b4688930e002"
+  },
+  {
+    "approved": true,
+    "bytes": 790394,
+    "dependencies": [],
+    "id": "sxonix-level-41-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_31.enc",
+    "publication": "public",
+    "sha256": "83cd3e73dbc0c478c6b7a5b03bc3dae19d389240d460ff0132d77e7637c76c49"
+  },
+  {
+    "approved": true,
+    "bytes": 1342110,
+    "dependencies": [],
+    "id": "sxonix-level-42-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_32.enc",
+    "publication": "public",
+    "sha256": "0b98f83cfc233948d6b7c6eb784ca9ac9cda128a0608261f9c814141e8b7fb2c"
+  },
+  {
+    "approved": true,
+    "bytes": 857361,
+    "dependencies": [],
+    "id": "sxonix-level-43-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_33.enc",
+    "publication": "public",
+    "sha256": "210a1a4d60a95ccb6d855997c3b3b8d60eed00d689c64a15ba5142a0d6120cde"
+  },
+  {
+    "approved": true,
+    "bytes": 1320854,
+    "dependencies": [],
+    "id": "sxonix-level-44-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_34.enc",
+    "publication": "public",
+    "sha256": "66dacc4d3e789feb4c17201efb2c677e674a4ac5f11c77d8ffd844c3983ef22d"
+  },
+  {
+    "approved": true,
+    "bytes": 854003,
+    "dependencies": [],
+    "id": "sxonix-level-45-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_35.enc",
+    "publication": "public",
+    "sha256": "49986887945670dad796c52d226c99b66a50c9de7b88b04c2d49cb08832d569f"
+  },
+  {
+    "approved": true,
+    "bytes": 403410,
+    "dependencies": [],
+    "id": "sxonix-level-46-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_36.enc",
+    "publication": "public",
+    "sha256": "aa44da81d8d0faed9b64995762c4574ca535c2c7ef6bbcb765eb2bb5f8b22878"
+  },
+  {
+    "approved": true,
+    "bytes": 417887,
+    "dependencies": [],
+    "id": "sxonix-level-47-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_37.enc",
+    "publication": "public",
+    "sha256": "b465bbc1fea5da573e034b7597e634cfb791762b9587a149880de5d135cd9dc6"
+  },
+  {
+    "approved": true,
+    "bytes": 162269,
+    "dependencies": [],
+    "id": "sxonix-level-48-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_38.enc",
+    "publication": "public",
+    "sha256": "7699285bdc73d65d8689ce86a726e98d93637e2d1bacf721e466bdd15b523e91"
+  },
+  {
+    "approved": true,
+    "bytes": 174294,
+    "dependencies": [],
+    "id": "sxonix-level-49-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_39.enc",
+    "publication": "public",
+    "sha256": "2470f6aa45963da033788760a79ef87968fa052b0e7da9d859afd8025294bdc0"
+  },
+  {
+    "approved": true,
+    "bytes": 307902,
+    "dependencies": [],
+    "id": "sxonix-level-50-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_40.enc",
+    "publication": "public",
+    "sha256": "9142cb43b0bdce6f27de508fc753ee48aef8374deff325c85c7508587056fbdf"
+  },
+  {
+    "approved": true,
+    "bytes": 334373,
+    "dependencies": [],
+    "id": "sxonix-level-51-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_41.enc",
+    "publication": "public",
+    "sha256": "075b88e6776b12665b07d12a417da4e6b6984600a2342684623f91280e097a4c"
+  },
+  {
+    "approved": true,
+    "bytes": 1241904,
+    "dependencies": [],
+    "id": "sxonix-level-52-hd-picture",
+    "path": "game/editions/assets/sxonix/hd_image_42.enc",
+    "publication": "public",
+    "sha256": "7522ca9b965576c279d6f26674a7989ed62418384af004ff80861be20b665e4d"
+  },
+  {
+    "approved": true,
+    "bytes": 71532,
+    "dependencies": [],
+    "id": "sxonix-level-53-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_31.enc",
+    "publication": "public",
+    "sha256": "fa70256d33ad4d5849784214cb5bee10856eef39c3adedeed640539a53791d05"
+  },
+  {
+    "approved": true,
+    "bytes": 96068,
+    "dependencies": [],
+    "id": "sxonix-level-54-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_32.enc",
+    "publication": "public",
+    "sha256": "a9cabd2de6761790410f14913776de7ec7e672d770f0de8d6a7ef1e55e622505"
+  },
+  {
+    "approved": true,
+    "bytes": 64367,
+    "dependencies": [],
+    "id": "sxonix-level-55-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_33.enc",
+    "publication": "public",
+    "sha256": "557ac6afd1bbb817ee32d0a1f2e03c964e567b22e5be5d435b67a5d8b33c0716"
+  },
+  {
+    "approved": true,
+    "bytes": 111950,
+    "dependencies": [],
+    "id": "sxonix-level-56-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_34.enc",
+    "publication": "public",
+    "sha256": "5b67686a7950e3f432b510b7ef3e271d0f9b1cd0b2a7e6dd7051034059644d3a"
+  },
+  {
+    "approved": true,
+    "bytes": 70920,
+    "dependencies": [],
+    "id": "sxonix-level-57-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_35.enc",
+    "publication": "public",
+    "sha256": "744c809368da2a89a6f06e3df9618c6bd7815f3e65f37d90d967695d8eb1b76d"
+  },
+  {
+    "approved": true,
+    "bytes": 39651,
+    "dependencies": [],
+    "id": "sxonix-level-58-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_36.enc",
+    "publication": "public",
+    "sha256": "161e76c16a86c7cb09172cfe99ffcc4c342608c4287f7d9fcea55373dfed14e2"
+  },
+  {
+    "approved": true,
+    "bytes": 42867,
+    "dependencies": [],
+    "id": "sxonix-level-59-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_37.enc",
+    "publication": "public",
+    "sha256": "fc73588e6db89ccb78bc1eb6a807534c6b0e1bdd5f7711bbd08cca5fb4af7c38"
+  },
+  {
+    "approved": true,
+    "bytes": 28671,
+    "dependencies": [],
+    "id": "sxonix-level-60-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_38.enc",
+    "publication": "public",
+    "sha256": "1a8d14c3b318015b8e46f2bee86f45f51c26e4df93b45b4b61093a7bc21c97e2"
+  },
+  {
+    "approved": true,
+    "bytes": 30364,
+    "dependencies": [],
+    "id": "sxonix-level-61-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_39.enc",
+    "publication": "public",
+    "sha256": "00b394b731cc26360fa88a31ecd2d0f72c2073e9a8dc9c216f5ff368e24cd4c7"
+  },
+  {
+    "approved": true,
+    "bytes": 49515,
+    "dependencies": [],
+    "id": "sxonix-level-62-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_40.enc",
+    "publication": "public",
+    "sha256": "dfcd5cb788516605eeefc67ddfc6a9d2eef84b581d1c349850a74ca4eae313b4"
+  },
+  {
+    "approved": true,
+    "bytes": 50235,
+    "dependencies": [],
+    "id": "sxonix-level-63-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_41.enc",
+    "publication": "public",
+    "sha256": "ea0e99779f4fbcc756085bb528bc752817996552523ba9c43ab07f39447e5100"
+  },
+  {
+    "approved": true,
+    "bytes": 122385,
+    "dependencies": [],
+    "id": "sxonix-level-64-classic-picture",
+    "path": "game/editions/assets/sxonix/classic_image_42.enc",
+    "publication": "public",
+    "sha256": "626d88139e284392965cb8ef0c964c644c0112b7d81783346cd0c089a449cef6"
   }
 ]

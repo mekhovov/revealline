@@ -1,5 +1,5 @@
 import { boundedJSON, exactKeys } from '../data-json.mjs';
-import { journeyPreset } from '../content-design/catalogs.mjs';
+import { journeyPreset, PRESSURE_DIFFICULTY_CATALOG_V3 } from '../content-design/catalogs.mjs';
 
 export const JOURNEY_PREFERENCES_KEY = 'revealline.journey-preferences.v1';
 export const JOURNEY_PREFERENCES_VERSION = 'JourneyPreferencesV1';
@@ -9,7 +9,7 @@ export function validateJourneyPreferences(source) {
   exactKeys(value, ['format', 'difficulty'], 'Journey preferences');
   if (value.format !== JOURNEY_PREFERENCES_VERSION || typeof value.difficulty !== 'string')
     throw new TypeError('Unsupported Journey preferences.');
-  journeyPreset(value.difficulty);
+  journeyPreset(value.difficulty, PRESSURE_DIFFICULTY_CATALOG_V3.id);
   return Object.freeze(value);
 }
 

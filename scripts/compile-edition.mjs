@@ -582,7 +582,7 @@ export async function compileEdition({
       'Build-time company registries cannot enter a player edition.',
     );
     required(
-      (!/\.(?:png|jpe?g|webp|svg|ttf|otf|woff2?|mp3|ogg|wav|m4a|mp4|webm|vtt)$/i.test(file) &&
+      (!/\.(?:png|jpe?g|webp|enc|pic|svg|ttf|otf|woff2?|mp3|ogg|wav|m4a|mp4|webm|vtt)$/i.test(file) &&
         !/^game\/editions\/assets\/.*\.txt$/i.test(file)) ||
         selectedMedia.has(file),
       'Player media must belong to the approved asset closure.',
