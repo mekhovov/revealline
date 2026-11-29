@@ -1349,8 +1349,8 @@ export async function startServer({ root = PROJECT_ROOT, port = 8768, host = '12
       respond(405, 'Method not allowed');
       return;
     }
+    let requestPath = '';
     try {
-      let requestPath;
       try {
         requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
       } catch {
@@ -1402,6 +1402,19 @@ export async function startServer({ root = PROJECT_ROOT, port = 8768, host = '12
         stream.pipe(res);
       }
     } catch (e) {
+      if (requestPath === '/' && e.code === 'ENOENT') {
+        try {
+          const siteTarget = await noSymlinkPath(root, 'site/index.html');
+          if ((await fs.stat(siteTarget)).isFile()) {
+            const query = (req.url || '').includes('?') ? `?${req.url.split('?')[1]}` : '';
+            res.writeHead(302, { Location: `/site/${query}` });
+            res.end();
+            return;
+          }
+        } catch {
+          // Fall through to 404 when no site entry exists.
+        }
+      }
       respond(e.code === 'ENOENT' || e.code === 'ENOTDIR' ? 404 : 403, 'File unavailable');
     }
   });
