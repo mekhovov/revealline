@@ -329,6 +329,28 @@ canvas {
     gap: 4px;
   }
 }
+#room-reaction-caption .reaction-live-caption {
+  --reaction-portrait-size: 1.75rem;
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  inline-size: max-content;
+  max-inline-size: min(26rem, calc(100vw - 24px));
+  margin: 0;
+  z-index: 8;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(6px);
+}
+#room-reaction-caption .reaction-live-caption[data-reaction-background='true'] {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+#room-reaction-caption .reaction-live-caption[data-reaction-background='false'] {
+  box-shadow: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+}
 /* Match room-input's layout boundary, including narrow keyboard/hybrid windows. */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 899px),
   (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {

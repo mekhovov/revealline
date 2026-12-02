@@ -290,7 +290,7 @@ export function attachContextualReactions({
   panel.className = 'reaction-live-caption';
   panel.hidden = true;
   panel.style.cssText =
-    'display:none;align-items:center;gap:.65rem;max-width:100%;padding:.5rem .7rem;border-radius:.4rem;box-sizing:border-box;pointer-events:none;';
+    'display:none;align-items:center;gap:.5rem;padding:.3rem .65rem;border-radius:.45rem;box-sizing:border-box;pointer-events:none;user-select:none;';
   portrait.setAttribute('aria-hidden', 'true');
   portrait.alt = '';
   portrait.style.cssText =
@@ -300,7 +300,7 @@ export function attachContextualReactions({
   actorPortrait.style.cssText = portrait.style.cssText;
   actorPortrait.hidden = true;
   caption.style.cssText =
-    'font-family:var(--fk-font-ui,system-ui,sans-serif);line-height:1.45;overflow-wrap:anywhere;min-width:0;';
+    'font-family:var(--fk-font-ui,system-ui,sans-serif);line-height:1.3;overflow-wrap:anywhere;min-width:0;';
   panel.append(portrait, actorPortrait, caption);
   container.append(panel);
   // The optional reader belongs to this accepted-caption owner, not a second
@@ -549,10 +549,15 @@ export function attachContextualReactions({
           getLocale(),
         );
         readerText.style.fontSize = `calc(${state.scale}rem * var(--primary-text-scale, 1) * var(--overflight-text-scale, 1))`;
-        readerText.style.background = state.background ? 'var(--fk-panel-raised, var(--panel-bg, #172126))' : 'transparent';
+        readerText.style.background = state.background
+          ? 'var(--fk-panel-raised, var(--panel-bg, #172126))'
+          : 'transparent';
       }
     }
-    panel.style.background = state.background ? 'var(--fk-panel-raised, var(--panel-bg, #172126))' : 'transparent';
+    panel.dataset.reactionBackground = String(state.background);
+    panel.style.background = state.background
+      ? 'var(--reaction-live-bg, rgba(16, 24, 34, 0.86))'
+      : 'transparent';
     panel.style.color = 'var(--fk-text, var(--text-color, #fff))';
     caption.style.fontSize = `calc(${state.scale}rem * var(--primary-text-scale, 1) * var(--overflight-text-scale, 1))`;
     if (current) {

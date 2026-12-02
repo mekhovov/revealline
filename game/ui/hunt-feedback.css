@@ -19,7 +19,60 @@
   text-align: center;
 }
 .reaction-live-caption {
-  margin-block: 0.25rem;
+  --reaction-portrait-size: 1.75rem;
+  position: fixed;
+  top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 6px);
+  right: calc(var(--safe-right, env(safe-area-inset-right, 0px)) + 58px);
+  left: auto;
+  bottom: auto;
+  transform: none;
+  inline-size: max-content;
+  max-inline-size: min(26rem, calc(50vw - 220px));
+  margin: 0;
+  z-index: 8;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(6px);
+}
+.reaction-live-caption > span {
+  font-size: clamp(0.78rem, 1.3vw, 0.9rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reaction-live-caption[data-reaction-background='true'] {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.reaction-live-caption[data-reaction-background='false'] {
+  box-shadow: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+}
+body.race-focus .reaction-live-caption,
+body.playing .reaction-live-caption {
+  right: calc(var(--safe-right, env(safe-area-inset-right, 0px)) + 12px);
+}
+@media (max-width: 899px), (orientation: portrait) {
+  .reaction-live-caption {
+    top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 54px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-inline-size: min(
+      30rem,
+      calc(100vw - 24px - var(--safe-left, 0px) - var(--safe-right, 0px))
+    );
+  }
+  .reaction-live-caption > span {
+    white-space: normal;
+  }
+}
+@media (max-width: 719px) and (orientation: portrait) {
+  body.game-shell:is([data-flight-state='running'], [data-flight-layout='preparing'])
+    .reaction-live-caption {
+    top: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 104px);
+  }
 }
 .reaction-result-caption,
 .field-kit .reaction-result-caption {
@@ -29,8 +82,8 @@
   margin-block: 0.5rem;
   padding: 0.5rem 0.7rem;
   border-radius: 0.4rem;
-  font:
-    calc(var(--reaction-caption-size, 1rem) * var(--primary-text-scale, 1)) / 1.45 var(--fk-font-ui, system-ui, sans-serif);
+  font: calc(var(--reaction-caption-size, 1rem) * var(--primary-text-scale, 1)) / 1.45
+    var(--fk-font-ui, system-ui, sans-serif);
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
