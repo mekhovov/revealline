@@ -200,13 +200,12 @@ async function loadArtwork(
           bytes.set(chunk, offset);
           offset += chunk.length;
         }
-        // Decrypt if stored with SXoniX XOR 0x55 cipher (symmetric — same op for encrypt/decrypt).
-        // sha256 in the asset catalog always reflects the plaintext PNG bytes.
-        const rawBytes = decryptSxonixBytes(bytes);
-        const hash = Array.from(new Uint8Array(await digest(rawBytes)), (b) =>
+        const hash = Array.from(new Uint8Array(await digest(bytes)), (b) =>
           b.toString(16).padStart(2, '0'),
         ).join('');
         required(hash === asset.sha256, 'Artwork digest differs from its pinned revision.');
+        // Decrypt after verifying the pinned on-disk bytes (supports both encrypted and original).
+        const rawBytes = decryptSxonixBytes(bytes);
         const mime = assetRevisionMime(asset);
         const image = inspectImageBytes(rawBytes, mime);
         required(
