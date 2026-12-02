@@ -104,9 +104,25 @@ export const PRESSURE_DIFFICULTY_CATALOG = freezeDesign({
   },
 });
 
+export const PRESSURE_DIFFICULTY_CATALOG_V3 = freezeDesign({
+  format: 'DifficultyCatalogV1',
+  id: 'journey-difficulty-v3',
+  presets: {
+    ...PRESSURE_DIFFICULTY_CATALOG.presets,
+    extreme: {
+      lives: 1,
+      enemySpeedFactor: 2.5,
+      attackRestFactor: 0.35,
+      failingDeadline: true,
+      description: 'One life, enemies 150% faster than base, near-instant attack repeats. No mercy.',
+    },
+  },
+});
+
 export function journeyDifficultyCatalog(id = DIFFICULTY_CATALOG.id) {
   if (id === DIFFICULTY_CATALOG.id) return DIFFICULTY_CATALOG;
   if (id === PRESSURE_DIFFICULTY_CATALOG.id) return PRESSURE_DIFFICULTY_CATALOG;
+  if (id === PRESSURE_DIFFICULTY_CATALOG_V3.id) return PRESSURE_DIFFICULTY_CATALOG_V3;
   throw new Error('Project must pin a registered difficulty catalog.');
 }
 

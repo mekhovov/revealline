@@ -1,0 +1,7432 @@
+{
+  "version": "xonix-campaign.v1",
+  "id": "sxonix-1994-classic",
+  "revision": "1",
+  "title": "SXoniX (1994)",
+  "levels": [
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-01",
+      "revision": "1",
+      "name": "Level 1 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          100,
+          195
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 1.697,
+          "vy": 1.697
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -1.803,
+          "vy": 1.803
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.2,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-02",
+      "revision": "1",
+      "name": "Level 2 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          110,
+          210
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 1.853,
+          "vy": 1.853
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -1.959,
+          "vy": 1.959
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.065,
+          "vy": -2.065
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.38,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-03",
+      "revision": "1",
+      "name": "Level 3 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          120,
+          225
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.008,
+          "vy": 2.008
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.114,
+          "vy": 2.114
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.22,
+          "vy": -2.22
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.008,
+          "vy": -2.008
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.56,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-04",
+      "revision": "1",
+      "name": "Level 4 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          130,
+          240
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.164,
+          "vy": 2.164
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.27,
+          "vy": 2.27
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.376,
+          "vy": -2.376
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.164,
+          "vy": -2.164
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.27,
+          "vy": 2.27
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.74,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-05",
+      "revision": "1",
+      "name": "Level 5 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          140,
+          255
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.319,
+          "vy": 2.319
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.531,
+          "vy": -2.531
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.531,
+          "vy": 2.531
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.92,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-06",
+      "revision": "1",
+      "name": "Level 6 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          150,
+          270
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.475,
+          "vy": 2.475
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.581,
+          "vy": 2.581
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.687,
+          "vy": -2.687
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.475,
+          "vy": -2.475
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.581,
+          "vy": 2.581
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.687,
+          "vy": 2.687
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.475,
+          "vy": -2.475
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.1,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-07",
+      "revision": "1",
+      "name": "Level 7 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          160,
+          285
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.63,
+          "vy": 2.63
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.737,
+          "vy": 2.737
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.843,
+          "vy": -2.843
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.63,
+          "vy": -2.63
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.737,
+          "vy": 2.737
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.843,
+          "vy": 2.843
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.63,
+          "vy": -2.63
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -2.737,
+          "vy": -2.737
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.28,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-08",
+      "revision": "1",
+      "name": "Level 8 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          170,
+          300
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.786,
+          "vy": 2.786
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.892,
+          "vy": 2.892
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.998,
+          "vy": -2.998
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.892,
+          "vy": 2.892
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.998,
+          "vy": 2.998
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -2.892,
+          "vy": -2.892
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 2.998,
+          "vy": 2.998
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.46,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-09",
+      "revision": "1",
+      "name": "Level 9 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          180,
+          315
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.942,
+          "vy": 2.942
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -3.048,
+          "vy": 3.048
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 3.154,
+          "vy": -3.154
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.942,
+          "vy": -2.942
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 3.048,
+          "vy": 3.048
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -3.154,
+          "vy": 3.154
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.942,
+          "vy": -2.942
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -3.048,
+          "vy": -3.048
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 3.154,
+          "vy": 3.154
+        },
+        {
+          "id": "bouncer-10",
+          "type": "bouncer",
+          "x": 39.8,
+          "y": 20.2,
+          "vx": -2.942,
+          "vy": 2.942
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.64,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-10",
+      "revision": "1",
+      "name": "Level 10 (Classic)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          190,
+          330
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 3.097,
+          "vy": 3.097
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -3.203,
+          "vy": 3.203
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 3.309,
+          "vy": -3.309
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -3.097,
+          "vy": -3.097
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 3.203,
+          "vy": 3.203
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -3.309,
+          "vy": 3.309
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 3.097,
+          "vy": -3.097
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -3.203,
+          "vy": -3.203
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 3.309,
+          "vy": 3.309
+        },
+        {
+          "id": "bouncer-10",
+          "type": "bouncer",
+          "x": 39.8,
+          "y": 20.2,
+          "vx": -3.097,
+          "vy": 3.097
+        },
+        {
+          "id": "bouncer-11",
+          "type": "bouncer",
+          "x": 53.5,
+          "y": 9.5,
+          "vx": 3.203,
+          "vy": -3.203
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.82,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-11",
+      "revision": "1",
+      "name": "Level 11 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          100,
+          195
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 1.909,
+          "vy": 1.909
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.015,
+          "vy": 2.015
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.4,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-12",
+      "revision": "1",
+      "name": "Level 12 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          110,
+          210
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.065,
+          "vy": 2.065
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.171,
+          "vy": 2.171
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.277,
+          "vy": -2.277
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.58,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-13",
+      "revision": "1",
+      "name": "Level 13 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          120,
+          225
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.22,
+          "vy": 2.22
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.326,
+          "vy": 2.326
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.432,
+          "vy": -2.432
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.22,
+          "vy": -2.22
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.76,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-14",
+      "revision": "1",
+      "name": "Level 14 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          130,
+          240
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.376,
+          "vy": 2.376
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.482,
+          "vy": 2.482
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.588,
+          "vy": -2.588
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.376,
+          "vy": -2.376
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.482,
+          "vy": 2.482
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.94,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-15",
+      "revision": "1",
+      "name": "Level 15 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          140,
+          255
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.531,
+          "vy": 2.531
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.638,
+          "vy": 2.638
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.744,
+          "vy": -2.744
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.531,
+          "vy": -2.531
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.638,
+          "vy": 2.638
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.744,
+          "vy": 2.744
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.12,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-16",
+      "revision": "1",
+      "name": "Level 16 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          150,
+          270
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.687,
+          "vy": 2.687
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.793,
+          "vy": 2.793
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.899,
+          "vy": -2.899
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.687,
+          "vy": -2.687
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.793,
+          "vy": 2.793
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.899,
+          "vy": 2.899
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.687,
+          "vy": -2.687
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.3,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-17",
+      "revision": "1",
+      "name": "Level 17 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          160,
+          285
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.843,
+          "vy": 2.843
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.949,
+          "vy": 2.949
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 3.055,
+          "vy": -3.055
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.843,
+          "vy": -2.843
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.949,
+          "vy": 2.949
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -3.055,
+          "vy": 3.055
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.843,
+          "vy": -2.843
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -2.949,
+          "vy": -2.949
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.48,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-18",
+      "revision": "1",
+      "name": "Level 18 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          170,
+          300
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.998,
+          "vy": 2.998
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -3.104,
+          "vy": 3.104
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 3.21,
+          "vy": -3.21
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.998,
+          "vy": -2.998
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 3.104,
+          "vy": 3.104
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -3.21,
+          "vy": 3.21
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.998,
+          "vy": -2.998
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -3.104,
+          "vy": -3.104
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 3.21,
+          "vy": 3.21
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.66,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-19",
+      "revision": "1",
+      "name": "Level 19 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          180,
+          315
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 3.154,
+          "vy": 3.154
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -3.26,
+          "vy": 3.26
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 3.366,
+          "vy": -3.366
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -3.154,
+          "vy": -3.154
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 3.26,
+          "vy": 3.26
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -3.366,
+          "vy": 3.366
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 3.154,
+          "vy": -3.154
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -3.26,
+          "vy": -3.26
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 3.366,
+          "vy": 3.366
+        },
+        {
+          "id": "bouncer-10",
+          "type": "bouncer",
+          "x": 39.8,
+          "y": 20.2,
+          "vx": -3.154,
+          "vy": 3.154
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.84,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-20",
+      "revision": "1",
+      "name": "Level 20 (HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          190,
+          330
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 3.309,
+          "vy": 3.309
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -3.415,
+          "vy": 3.415
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 3.521,
+          "vy": -3.521
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -3.309,
+          "vy": -3.309
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 3.415,
+          "vy": 3.415
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -3.521,
+          "vy": 3.521
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 3.309,
+          "vy": -3.309
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -3.415,
+          "vy": -3.415
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 3.521,
+          "vy": 3.521
+        },
+        {
+          "id": "bouncer-10",
+          "type": "bouncer",
+          "x": 39.8,
+          "y": 20.2,
+          "vx": -3.309,
+          "vy": 3.309
+        },
+        {
+          "id": "bouncer-11",
+          "type": "bouncer",
+          "x": 53.5,
+          "y": 9.5,
+          "vx": 3.415,
+          "vy": -3.415
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 4.02,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-21",
+      "revision": "1",
+      "name": "Level 21 (Classic Archive 1)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          100,
+          195
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 1.697,
+          "vy": 1.697
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -1.803,
+          "vy": 1.803
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.2,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-22",
+      "revision": "1",
+      "name": "Level 22 (Classic Archive 2)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          110,
+          210
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 1.853,
+          "vy": 1.853
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -1.959,
+          "vy": 1.959
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.065,
+          "vy": -2.065
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.38,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-23",
+      "revision": "1",
+      "name": "Level 23 (Studio 03)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          120,
+          225
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.008,
+          "vy": 2.008
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.114,
+          "vy": 2.114
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.22,
+          "vy": -2.22
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.008,
+          "vy": -2.008
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.56,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-24",
+      "revision": "1",
+      "name": "Level 24 (Studio 03 Alternate)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          130,
+          240
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.164,
+          "vy": 2.164
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.27,
+          "vy": 2.27
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.376,
+          "vy": -2.376
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.164,
+          "vy": -2.164
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.27,
+          "vy": 2.27
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.74,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-25",
+      "revision": "1",
+      "name": "Level 25 (Studio 04)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          140,
+          255
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.319,
+          "vy": 2.319
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.531,
+          "vy": -2.531
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.531,
+          "vy": 2.531
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.92,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-26",
+      "revision": "1",
+      "name": "Level 26 (Studio 07)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          150,
+          270
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.475,
+          "vy": 2.475
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.581,
+          "vy": 2.581
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.687,
+          "vy": -2.687
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.475,
+          "vy": -2.475
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.581,
+          "vy": 2.581
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.687,
+          "vy": 2.687
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.475,
+          "vy": -2.475
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.1,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-27",
+      "revision": "1",
+      "name": "Level 27 (Studio 08)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          160,
+          285
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.63,
+          "vy": 2.63
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.737,
+          "vy": 2.737
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.843,
+          "vy": -2.843
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.63,
+          "vy": -2.63
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.737,
+          "vy": 2.737
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.843,
+          "vy": 2.843
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.63,
+          "vy": -2.63
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -2.737,
+          "vy": -2.737
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.28,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-28",
+      "revision": "1",
+      "name": "Level 28 (Studio 08 Pose 2)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          170,
+          300
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.786,
+          "vy": 2.786
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -2.892,
+          "vy": 2.892
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 2.998,
+          "vy": -2.998
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 2.892,
+          "vy": 2.892
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -2.998,
+          "vy": 2.998
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -2.892,
+          "vy": -2.892
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 2.998,
+          "vy": 2.998
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.46,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-29",
+      "revision": "1",
+      "name": "Level 29 (Studio 08 Pose 3)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          180,
+          315
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.5,
+          "y": 8.5,
+          "vx": 2.942,
+          "vy": 2.942
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.2,
+          "y": 15.8,
+          "vx": -3.048,
+          "vy": 3.048
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 39.9,
+          "y": 23.1,
+          "vx": 3.154,
+          "vy": -3.154
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.6,
+          "y": 12.4,
+          "vx": -2.942,
+          "vy": -2.942
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.3,
+          "y": 19.7,
+          "vx": 3.048,
+          "vy": 3.048
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.0,
+          "y": 9.0,
+          "vx": -3.154,
+          "vy": 3.154
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 16.3,
+          "vx": 2.942,
+          "vy": -2.942
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 23.6,
+          "vx": -3.048,
+          "vy": -3.048
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 12.9,
+          "vx": 3.154,
+          "vy": 3.154
+        },
+        {
+          "id": "bouncer-10",
+          "type": "bouncer",
+          "x": 39.8,
+          "y": 20.2,
+          "vx": -2.942,
+          "vy": 2.942
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.64,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-30",
+      "revision": "1",
+      "name": "Level 30 (HD Poolside Remaster)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          90,
+          180
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 57.5,
+          "y": 23.5,
+          "vx": 1.98,
+          "vy": 1.98
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 23.2,
+          "y": 12.8,
+          "vx": -2.086,
+          "vy": 2.086
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 36.9,
+          "y": 20.1,
+          "vx": 2.192,
+          "vy": -2.192
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 50.6,
+          "y": 9.4,
+          "vx": -1.98,
+          "vy": -1.98
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.4,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-31",
+      "revision": "1",
+      "name": "Level 31 (HD Magenta Studio Remaster)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          100,
+          195
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.6,
+          "y": 25.8,
+          "vx": 2.319,
+          "vy": 2.319
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.3,
+          "y": 15.1,
+          "vx": -2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 40.0,
+          "y": 22.4,
+          "vx": 2.531,
+          "vy": -2.531
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.7,
+          "y": 11.7,
+          "vx": -2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.4,
+          "y": 19.0,
+          "vx": 2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.74,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-32",
+      "revision": "1",
+      "name": "Level 32 (Title Model \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          110,
+          210
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 15.7,
+          "y": 10.1,
+          "vx": 2.447,
+          "vy": 2.447
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 29.4,
+          "y": 17.4,
+          "vx": -2.553,
+          "vy": 2.553
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 43.1,
+          "y": 24.7,
+          "vx": 2.659,
+          "vy": -2.659
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 56.8,
+          "y": 14.0,
+          "vx": -2.447,
+          "vy": -2.447
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 22.5,
+          "y": 21.3,
+          "vx": 2.553,
+          "vy": 2.553
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 36.2,
+          "y": 10.6,
+          "vx": -2.659,
+          "vy": 2.659
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.88,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-33",
+      "revision": "1",
+      "name": "Level 33 (Title Model \u00b7 HD Remaster)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          120,
+          225
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 18.8,
+          "y": 12.4,
+          "vx": 2.574,
+          "vy": 2.574
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 32.5,
+          "y": 19.7,
+          "vx": -2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 46.2,
+          "y": 9.0,
+          "vx": 2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 59.9,
+          "y": 16.3,
+          "vx": -2.574,
+          "vy": -2.574
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 25.6,
+          "y": 23.6,
+          "vx": 2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 39.3,
+          "y": 12.9,
+          "vx": -2.786,
+          "vy": 2.786
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 53.0,
+          "y": 20.2,
+          "vx": 2.574,
+          "vy": -2.574
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.02,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-34",
+      "revision": "1",
+      "name": "Level 34 (Studio 03 \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          130,
+          240
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 21.9,
+          "y": 14.7,
+          "vx": 2.701,
+          "vy": 2.701
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 35.6,
+          "y": 22.0,
+          "vx": -2.807,
+          "vy": 2.807
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 49.3,
+          "y": 11.3,
+          "vx": 2.913,
+          "vy": -2.913
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 15.0,
+          "y": 18.6,
+          "vx": -2.701,
+          "vy": -2.701
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 28.7,
+          "y": 25.9,
+          "vx": 2.807,
+          "vy": 2.807
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 42.4,
+          "y": 15.2,
+          "vx": -2.913,
+          "vy": 2.913
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 56.1,
+          "y": 22.5,
+          "vx": 2.701,
+          "vy": -2.701
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 21.8,
+          "y": 11.8,
+          "vx": -2.807,
+          "vy": -2.807
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.16,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-35",
+      "revision": "1",
+      "name": "Level 35 (Studio 03 Pose 2 \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          140,
+          255
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 25.0,
+          "y": 17.0,
+          "vx": 2.828,
+          "vy": 2.828
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 38.7,
+          "y": 24.3,
+          "vx": -2.935,
+          "vy": 2.935
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 52.4,
+          "y": 13.6,
+          "vx": 3.041,
+          "vy": -3.041
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 18.1,
+          "y": 20.9,
+          "vx": -2.828,
+          "vy": -2.828
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 31.8,
+          "y": 10.2,
+          "vx": 2.935,
+          "vy": 2.935
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 45.5,
+          "y": 17.5,
+          "vx": -3.041,
+          "vy": 3.041
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 59.2,
+          "y": 24.8,
+          "vx": 2.828,
+          "vy": -2.828
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 24.9,
+          "y": 14.1,
+          "vx": -2.935,
+          "vy": -2.935
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 38.6,
+          "y": 21.4,
+          "vx": 3.041,
+          "vy": 3.041
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.3,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-36",
+      "revision": "1",
+      "name": "Level 36 (Studio 04 \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          150,
+          270
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 28.1,
+          "y": 19.3,
+          "vx": 2.956,
+          "vy": 2.956
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 41.8,
+          "y": 8.6,
+          "vx": -3.062,
+          "vy": 3.062
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 55.5,
+          "y": 15.9,
+          "vx": 3.168,
+          "vy": -3.168
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 21.2,
+          "y": 23.2,
+          "vx": -2.956,
+          "vy": -2.956
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.44,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-37",
+      "revision": "1",
+      "name": "Level 37 (Studio 07 \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          160,
+          285
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 31.2,
+          "y": 21.6,
+          "vx": 3.083,
+          "vy": 3.083
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 44.9,
+          "y": 10.9,
+          "vx": -3.189,
+          "vy": 3.189
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 58.6,
+          "y": 18.2,
+          "vx": 3.295,
+          "vy": -3.295
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 24.3,
+          "y": 25.5,
+          "vx": -3.083,
+          "vy": -3.083
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 38.0,
+          "y": 14.8,
+          "vx": 3.189,
+          "vy": 3.189
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.58,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-38",
+      "revision": "1",
+      "name": "Level 38 (Studio 08 \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          170,
+          300
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 34.3,
+          "y": 23.9,
+          "vx": 3.21,
+          "vy": 3.21
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 48.0,
+          "y": 13.2,
+          "vx": -3.316,
+          "vy": 3.316
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 13.7,
+          "y": 20.5,
+          "vx": 3.422,
+          "vy": -3.422
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 27.4,
+          "y": 9.8,
+          "vx": -3.21,
+          "vy": -3.21
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 41.1,
+          "y": 17.1,
+          "vx": 3.316,
+          "vy": 3.316
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 54.8,
+          "y": 24.4,
+          "vx": -3.422,
+          "vy": 3.422
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.72,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-39",
+      "revision": "1",
+      "name": "Level 39 (Studio 08 Pose 2 \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          180,
+          315
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 37.4,
+          "y": 26.2,
+          "vx": 3.338,
+          "vy": 3.338
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 51.1,
+          "y": 15.5,
+          "vx": -3.444,
+          "vy": 3.444
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 16.8,
+          "y": 22.8,
+          "vx": 3.55,
+          "vy": -3.55
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 30.5,
+          "y": 12.1,
+          "vx": -3.338,
+          "vy": -3.338
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 44.2,
+          "y": 19.4,
+          "vx": 3.444,
+          "vy": 3.444
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 57.9,
+          "y": 8.7,
+          "vx": -3.55,
+          "vy": 3.55
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 23.6,
+          "y": 16.0,
+          "vx": 3.338,
+          "vy": -3.338
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.86,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-40",
+      "revision": "1",
+      "name": "Level 40 (Studio 08 Pose 3 \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          90,
+          180
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 40.5,
+          "y": 10.5,
+          "vx": 2.192,
+          "vy": 2.192
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 54.2,
+          "y": 17.8,
+          "vx": -2.298,
+          "vy": 2.298
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 19.9,
+          "y": 25.1,
+          "vx": 2.404,
+          "vy": -2.404
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 33.6,
+          "y": 14.4,
+          "vx": -2.192,
+          "vy": -2.192
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 47.3,
+          "y": 21.7,
+          "vx": 2.298,
+          "vy": 2.298
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 13.0,
+          "y": 11.0,
+          "vx": -2.404,
+          "vy": 2.404
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 26.7,
+          "y": 18.3,
+          "vx": 2.192,
+          "vy": -2.192
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 40.4,
+          "y": 25.6,
+          "vx": -2.298,
+          "vy": -2.298
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.6,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-41",
+      "revision": "1",
+      "name": "Level 41 (1991 Gulf Beach \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          100,
+          195
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 43.6,
+          "y": 12.8,
+          "vx": 2.319,
+          "vy": 2.319
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 57.3,
+          "y": 20.1,
+          "vx": -2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 23.0,
+          "y": 9.4,
+          "vx": 2.531,
+          "vy": -2.531
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 36.7,
+          "y": 16.7,
+          "vx": -2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 50.4,
+          "y": 24.0,
+          "vx": 2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 16.1,
+          "y": 13.3,
+          "vx": -2.531,
+          "vy": 2.531
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 29.8,
+          "y": 20.6,
+          "vx": 2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 43.5,
+          "y": 9.9,
+          "vx": -2.425,
+          "vy": -2.425
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 57.2,
+          "y": 17.2,
+          "vx": 2.531,
+          "vy": 2.531
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.74,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-42",
+      "revision": "1",
+      "name": "Level 42 (Golden Hour Dunes \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          110,
+          210
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 46.7,
+          "y": 15.1,
+          "vx": 2.447,
+          "vy": 2.447
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 60.4,
+          "y": 22.4,
+          "vx": -2.553,
+          "vy": 2.553
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 26.1,
+          "y": 11.7,
+          "vx": 2.659,
+          "vy": -2.659
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 39.8,
+          "y": 19.0,
+          "vx": -2.447,
+          "vy": -2.447
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.88,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-43",
+      "revision": "1",
+      "name": "Level 43 (Morning Loungewear \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          120,
+          225
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 49.8,
+          "y": 17.4,
+          "vx": 2.574,
+          "vy": 2.574
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 15.5,
+          "y": 24.7,
+          "vx": -2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 29.2,
+          "y": 14.0,
+          "vx": 2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 42.9,
+          "y": 21.3,
+          "vx": -2.574,
+          "vy": -2.574
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 56.6,
+          "y": 10.6,
+          "vx": 2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.02,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-44",
+      "revision": "1",
+      "name": "Level 44 (DaisyField Meadow \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          130,
+          240
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 52.9,
+          "y": 19.7,
+          "vx": 2.701,
+          "vy": 2.701
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 18.6,
+          "y": 9.0,
+          "vx": -2.807,
+          "vy": 2.807
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 32.3,
+          "y": 16.3,
+          "vx": 2.913,
+          "vy": -2.913
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 46.0,
+          "y": 23.6,
+          "vx": -2.701,
+          "vy": -2.701
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 59.7,
+          "y": 12.9,
+          "vx": 2.807,
+          "vy": 2.807
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 25.4,
+          "y": 20.2,
+          "vx": -2.913,
+          "vy": 2.913
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.16,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-45",
+      "revision": "1",
+      "name": "Level 45 (Sunset Boudoir \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          140,
+          255
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 56.0,
+          "y": 22.0,
+          "vx": 2.828,
+          "vy": 2.828
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 21.7,
+          "y": 11.3,
+          "vx": -2.935,
+          "vy": 2.935
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 35.4,
+          "y": 18.6,
+          "vx": 3.041,
+          "vy": -3.041
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 49.1,
+          "y": 25.9,
+          "vx": -2.828,
+          "vy": -2.828
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 14.8,
+          "y": 15.2,
+          "vx": 2.935,
+          "vy": 2.935
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 28.5,
+          "y": 22.5,
+          "vx": -3.041,
+          "vy": 3.041
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 42.2,
+          "y": 11.8,
+          "vx": 2.828,
+          "vy": -2.828
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.3,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-46",
+      "revision": "1",
+      "name": "Level 46 (Midnight Lace \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          150,
+          270
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 59.1,
+          "y": 24.3,
+          "vx": 2.956,
+          "vy": 2.956
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 24.8,
+          "y": 13.6,
+          "vx": -3.062,
+          "vy": 3.062
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 38.5,
+          "y": 20.9,
+          "vx": 3.168,
+          "vy": -3.168
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 52.2,
+          "y": 10.2,
+          "vx": -2.956,
+          "vy": -2.956
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 17.9,
+          "y": 17.5,
+          "vx": 3.062,
+          "vy": 3.062
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 31.6,
+          "y": 24.8,
+          "vx": -3.168,
+          "vy": 3.168
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 45.3,
+          "y": 14.1,
+          "vx": 2.956,
+          "vy": -2.956
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 59.0,
+          "y": 21.4,
+          "vx": -3.062,
+          "vy": -3.062
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.44,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-47",
+      "revision": "1",
+      "name": "Level 47 (Sheer Silhouette \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          160,
+          285
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 14.2,
+          "y": 8.6,
+          "vx": 3.083,
+          "vy": 3.083
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 27.9,
+          "y": 15.9,
+          "vx": -3.189,
+          "vy": 3.189
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 41.6,
+          "y": 23.2,
+          "vx": 3.295,
+          "vy": -3.295
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 55.3,
+          "y": 12.5,
+          "vx": -3.083,
+          "vy": -3.083
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 21.0,
+          "y": 19.8,
+          "vx": 3.189,
+          "vy": 3.189
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 34.7,
+          "y": 9.1,
+          "vx": -3.295,
+          "vy": 3.295
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 48.4,
+          "y": 16.4,
+          "vx": 3.083,
+          "vy": -3.083
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 14.1,
+          "y": 23.7,
+          "vx": -3.189,
+          "vy": -3.189
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 27.8,
+          "y": 13.0,
+          "vx": 3.295,
+          "vy": 3.295
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.58,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-48",
+      "revision": "1",
+      "name": "Level 48 (Studio Noir \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          170,
+          300
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 17.3,
+          "y": 10.9,
+          "vx": 3.21,
+          "vy": 3.21
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 31.0,
+          "y": 18.2,
+          "vx": -3.316,
+          "vy": 3.316
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 44.7,
+          "y": 25.5,
+          "vx": 3.422,
+          "vy": -3.422
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 58.4,
+          "y": 14.8,
+          "vx": -3.21,
+          "vy": -3.21
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.72,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-49",
+      "revision": "1",
+      "name": "Level 49 (Amber Portrait \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          180,
+          315
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 20.4,
+          "y": 13.2,
+          "vx": 3.338,
+          "vy": 3.338
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 34.1,
+          "y": 20.5,
+          "vx": -3.444,
+          "vy": 3.444
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 47.8,
+          "y": 9.8,
+          "vx": 3.55,
+          "vy": -3.55
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 13.5,
+          "y": 17.1,
+          "vx": -3.338,
+          "vy": -3.338
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 27.2,
+          "y": 24.4,
+          "vx": 3.444,
+          "vy": 3.444
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.86,
+          "clockwise": true
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-50",
+      "revision": "1",
+      "name": "Level 50 (Midnight Water Shoot \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          90,
+          180
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 23.5,
+          "y": 15.5,
+          "vx": 2.192,
+          "vy": 2.192
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 37.2,
+          "y": 22.8,
+          "vx": -2.298,
+          "vy": 2.298
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 50.9,
+          "y": 12.1,
+          "vx": 2.404,
+          "vy": -2.404
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 16.6,
+          "y": 19.4,
+          "vx": -2.192,
+          "vy": -2.192
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 30.3,
+          "y": 8.7,
+          "vx": 2.298,
+          "vy": 2.298
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 44.0,
+          "y": 16.0,
+          "vx": -2.404,
+          "vy": 2.404
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.6,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 2.6,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-51",
+      "revision": "1",
+      "name": "Level 51 (Cascading Rain \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          100,
+          195
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 26.6,
+          "y": 17.8,
+          "vx": 2.319,
+          "vy": 2.319
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 40.3,
+          "y": 25.1,
+          "vx": -2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 54.0,
+          "y": 14.4,
+          "vx": 2.531,
+          "vy": -2.531
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 19.7,
+          "y": 21.7,
+          "vx": -2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 33.4,
+          "y": 11.0,
+          "vx": 2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 47.1,
+          "y": 18.3,
+          "vx": -2.531,
+          "vy": 2.531
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 12.8,
+          "y": 25.6,
+          "vx": 2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.74,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 2.74,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-52",
+      "revision": "1",
+      "name": "Level 52 (Natural Sunlight \u00b7 HD)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          110,
+          210
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 29.7,
+          "y": 20.1,
+          "vx": 2.447,
+          "vy": 2.447
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 43.4,
+          "y": 9.4,
+          "vx": -2.553,
+          "vy": 2.553
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 57.1,
+          "y": 16.7,
+          "vx": 2.659,
+          "vy": -2.659
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 22.8,
+          "y": 24.0,
+          "vx": -2.447,
+          "vy": -2.447
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 36.5,
+          "y": 13.3,
+          "vx": 2.553,
+          "vy": 2.553
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 50.2,
+          "y": 20.6,
+          "vx": -2.659,
+          "vy": 2.659
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 15.9,
+          "y": 9.9,
+          "vx": 2.447,
+          "vy": -2.447
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 29.6,
+          "y": 17.2,
+          "vx": -2.553,
+          "vy": -2.553
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.88,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 2.88,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-53",
+      "revision": "1",
+      "name": "Level 53 (1991 Gulf Beach \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          120,
+          225
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 32.8,
+          "y": 22.4,
+          "vx": 2.574,
+          "vy": 2.574
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 46.5,
+          "y": 11.7,
+          "vx": -2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 60.2,
+          "y": 19.0,
+          "vx": 2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 25.9,
+          "y": 26.3,
+          "vx": -2.574,
+          "vy": -2.574
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 39.6,
+          "y": 15.6,
+          "vx": 2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 53.3,
+          "y": 22.9,
+          "vx": -2.786,
+          "vy": 2.786
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 19.0,
+          "y": 12.2,
+          "vx": 2.574,
+          "vy": -2.574
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 32.7,
+          "y": 19.5,
+          "vx": -2.68,
+          "vy": -2.68
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 46.4,
+          "y": 8.8,
+          "vx": 2.786,
+          "vy": 2.786
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.02,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.02,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-54",
+      "revision": "1",
+      "name": "Level 54 (Golden Hour Dunes \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          130,
+          240
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 35.9,
+          "y": 24.7,
+          "vx": 2.701,
+          "vy": 2.701
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 49.6,
+          "y": 14.0,
+          "vx": -2.807,
+          "vy": 2.807
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 15.3,
+          "y": 21.3,
+          "vx": 2.913,
+          "vy": -2.913
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 29.0,
+          "y": 10.6,
+          "vx": -2.701,
+          "vy": -2.701
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.16,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.16,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-55",
+      "revision": "1",
+      "name": "Level 55 (Morning Loungewear \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          140,
+          255
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 39.0,
+          "y": 9.0,
+          "vx": 2.828,
+          "vy": 2.828
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 52.7,
+          "y": 16.3,
+          "vx": -2.935,
+          "vy": 2.935
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 18.4,
+          "y": 23.6,
+          "vx": 3.041,
+          "vy": -3.041
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 32.1,
+          "y": 12.9,
+          "vx": -2.828,
+          "vy": -2.828
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 45.8,
+          "y": 20.2,
+          "vx": 2.935,
+          "vy": 2.935
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.3,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.3,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-56",
+      "revision": "1",
+      "name": "Level 56 (DaisyField Meadow \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          150,
+          270
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 42.1,
+          "y": 11.3,
+          "vx": 2.956,
+          "vy": 2.956
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 55.8,
+          "y": 18.6,
+          "vx": -3.062,
+          "vy": 3.062
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 21.5,
+          "y": 25.9,
+          "vx": 3.168,
+          "vy": -3.168
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 35.2,
+          "y": 15.2,
+          "vx": -2.956,
+          "vy": -2.956
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 48.9,
+          "y": 22.5,
+          "vx": 3.062,
+          "vy": 3.062
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 14.6,
+          "y": 11.8,
+          "vx": -3.168,
+          "vy": 3.168
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.44,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.44,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-57",
+      "revision": "1",
+      "name": "Level 57 (Sunset Boudoir \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          160,
+          285
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 45.2,
+          "y": 13.6,
+          "vx": 3.083,
+          "vy": 3.083
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 58.9,
+          "y": 20.9,
+          "vx": -3.189,
+          "vy": 3.189
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 24.6,
+          "y": 10.2,
+          "vx": 3.295,
+          "vy": -3.295
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 38.3,
+          "y": 17.5,
+          "vx": -3.083,
+          "vy": -3.083
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 52.0,
+          "y": 24.8,
+          "vx": 3.189,
+          "vy": 3.189
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 17.7,
+          "y": 14.1,
+          "vx": -3.295,
+          "vy": 3.295
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 31.4,
+          "y": 21.4,
+          "vx": 3.083,
+          "vy": -3.083
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.58,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.58,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-58",
+      "revision": "1",
+      "name": "Level 58 (Midnight Lace \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          170,
+          300
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 48.3,
+          "y": 15.9,
+          "vx": 3.21,
+          "vy": 3.21
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 14.0,
+          "y": 23.2,
+          "vx": -3.316,
+          "vy": 3.316
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 27.7,
+          "y": 12.5,
+          "vx": 3.422,
+          "vy": -3.422
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 41.4,
+          "y": 19.8,
+          "vx": -3.21,
+          "vy": -3.21
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 55.1,
+          "y": 9.1,
+          "vx": 3.316,
+          "vy": 3.316
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 20.8,
+          "y": 16.4,
+          "vx": -3.422,
+          "vy": 3.422
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 34.5,
+          "y": 23.7,
+          "vx": 3.21,
+          "vy": -3.21
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 48.2,
+          "y": 13.0,
+          "vx": -3.316,
+          "vy": -3.316
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.72,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.72,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-59",
+      "revision": "1",
+      "name": "Level 59 (Sheer Silhouette \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          180,
+          315
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 51.4,
+          "y": 18.2,
+          "vx": 3.338,
+          "vy": 3.338
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 17.1,
+          "y": 25.5,
+          "vx": -3.444,
+          "vy": 3.444
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 30.8,
+          "y": 14.8,
+          "vx": 3.55,
+          "vy": -3.55
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 44.5,
+          "y": 22.1,
+          "vx": -3.338,
+          "vy": -3.338
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 58.2,
+          "y": 11.4,
+          "vx": 3.444,
+          "vy": 3.444
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 23.9,
+          "y": 18.7,
+          "vx": -3.55,
+          "vy": 3.55
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 37.6,
+          "y": 26.0,
+          "vx": 3.338,
+          "vy": -3.338
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 51.3,
+          "y": 15.3,
+          "vx": -3.444,
+          "vy": -3.444
+        },
+        {
+          "id": "bouncer-9",
+          "type": "bouncer",
+          "x": 17.0,
+          "y": 22.6,
+          "vx": 3.55,
+          "vy": 3.55
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.86,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.86,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-60",
+      "revision": "1",
+      "name": "Level 60 (Studio Noir \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          90,
+          180
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 54.5,
+          "y": 20.5,
+          "vx": 2.192,
+          "vy": 2.192
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 20.2,
+          "y": 9.8,
+          "vx": -2.298,
+          "vy": 2.298
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 33.9,
+          "y": 17.1,
+          "vx": 2.404,
+          "vy": -2.404
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 47.6,
+          "y": 24.4,
+          "vx": -2.192,
+          "vy": -2.192
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.6,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 2.6,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-61",
+      "revision": "1",
+      "name": "Level 61 (Amber Portrait \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          100,
+          195
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 57.6,
+          "y": 22.8,
+          "vx": 2.319,
+          "vy": 2.319
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 23.3,
+          "y": 12.1,
+          "vx": -2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 37.0,
+          "y": 19.4,
+          "vx": 2.531,
+          "vy": -2.531
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 50.7,
+          "y": 8.7,
+          "vx": -2.319,
+          "vy": -2.319
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 16.4,
+          "y": 16.0,
+          "vx": 2.425,
+          "vy": 2.425
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.74,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 2.74,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-62",
+      "revision": "1",
+      "name": "Level 62 (Midnight Water Shoot \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          110,
+          210
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 12.7,
+          "y": 25.1,
+          "vx": 2.447,
+          "vy": 2.447
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 26.4,
+          "y": 14.4,
+          "vx": -2.553,
+          "vy": 2.553
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 40.1,
+          "y": 21.7,
+          "vx": 2.659,
+          "vy": -2.659
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 53.8,
+          "y": 11.0,
+          "vx": -2.447,
+          "vy": -2.447
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 19.5,
+          "y": 18.3,
+          "vx": 2.553,
+          "vy": 2.553
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 33.2,
+          "y": 25.6,
+          "vx": -2.659,
+          "vy": 2.659
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 2.88,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 2.88,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-63",
+      "revision": "1",
+      "name": "Level 63 (Cascading Rain \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          120,
+          225
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 15.8,
+          "y": 9.4,
+          "vx": 2.574,
+          "vy": 2.574
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 29.5,
+          "y": 16.7,
+          "vx": -2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 43.2,
+          "y": 24.0,
+          "vx": 2.786,
+          "vy": -2.786
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 56.9,
+          "y": 13.3,
+          "vx": -2.574,
+          "vy": -2.574
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 22.6,
+          "y": 20.6,
+          "vx": 2.68,
+          "vy": 2.68
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 36.3,
+          "y": 9.9,
+          "vx": -2.786,
+          "vy": 2.786
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 50.0,
+          "y": 17.2,
+          "vx": 2.574,
+          "vy": -2.574
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.02,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.02,
+          "clockwise": false
+        }
+      ]
+    },
+    {
+      "version": "xonix-level.v5",
+      "id": "sxonix-1994-classic-64",
+      "revision": "1",
+      "name": "Level 64 (Natural Sunlight \u00b7 Classic VGA)",
+      "width": 72,
+      "height": 36,
+      "spawn": {
+        "x": 36.5,
+        "y": 0.5
+      },
+      "walls": [],
+      "foundations": [],
+      "hangars": [],
+      "supplies": [],
+      "signalZones": [],
+      "objectives": [],
+      "goal": {
+        "coverage": 0.7
+      },
+      "rules": {
+        "lives": 5,
+        "moveSpeed": 12,
+        "boostMultiplier": 1.0,
+        "respawnSeconds": 0.65,
+        "graceSeconds": 0.8,
+        "playerRadius": 0.18,
+        "pointsPerCell": 10,
+        "objectivePoints": 0,
+        "timeLimitSeconds": 0,
+        "cutTimeLimitSeconds": 0,
+        "maxTrailCells": 0,
+        "stopOnCapture": true,
+        "switchCooldownSeconds": 2,
+        "timeMedals": [
+          130,
+          240
+        ]
+      },
+      "classic": {
+        "version": "classic.v1",
+        "terrain": [],
+        "powerups": [],
+        "lineImpact": {
+          "version": "line-impact.v1",
+          "speed": 28
+        },
+        "arcadeActions": {
+          "version": "arcade-actions.v1"
+        }
+      },
+      "encounter": null,
+      "enemies": [
+        {
+          "id": "bouncer-1",
+          "type": "bouncer",
+          "x": 18.9,
+          "y": 11.7,
+          "vx": 2.701,
+          "vy": 2.701
+        },
+        {
+          "id": "bouncer-2",
+          "type": "bouncer",
+          "x": 32.6,
+          "y": 19.0,
+          "vx": -2.807,
+          "vy": 2.807
+        },
+        {
+          "id": "bouncer-3",
+          "type": "bouncer",
+          "x": 46.3,
+          "y": 26.3,
+          "vx": 2.913,
+          "vy": -2.913
+        },
+        {
+          "id": "bouncer-4",
+          "type": "bouncer",
+          "x": 60.0,
+          "y": 15.6,
+          "vx": -2.701,
+          "vy": -2.701
+        },
+        {
+          "id": "bouncer-5",
+          "type": "bouncer",
+          "x": 25.7,
+          "y": 22.9,
+          "vx": 2.807,
+          "vy": 2.807
+        },
+        {
+          "id": "bouncer-6",
+          "type": "bouncer",
+          "x": 39.4,
+          "y": 12.2,
+          "vx": -2.913,
+          "vy": 2.913
+        },
+        {
+          "id": "bouncer-7",
+          "type": "bouncer",
+          "x": 53.1,
+          "y": 19.5,
+          "vx": 2.701,
+          "vy": -2.701
+        },
+        {
+          "id": "bouncer-8",
+          "type": "bouncer",
+          "x": 18.8,
+          "y": 8.8,
+          "vx": -2.807,
+          "vy": -2.807
+        },
+        {
+          "id": "patrol-1",
+          "type": "border-patrol",
+          "x": 36.5,
+          "y": 35.5,
+          "speed": 3.16,
+          "clockwise": true
+        },
+        {
+          "id": "patrol-2",
+          "type": "border-patrol",
+          "x": 18.5,
+          "y": 0.5,
+          "speed": 3.16,
+          "clockwise": false
+        }
+      ]
+    }
+  ]
+}

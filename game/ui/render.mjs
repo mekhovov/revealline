@@ -49,7 +49,6 @@ import { createAnimationState, advanceAnimation } from '../../authoring/motion-l
 import { fittedBodySize, paintCharacter } from '../../authoring/motion-lab/render-character.mjs';
 import { playerBodyOffset } from './player-body-layout.mjs';
 import { bodyMotionPose } from './body-motion.mjs';
-import { createBodyBackingOwner } from './body-backing.mjs';
 import { createSceneArt } from './scene-art.mjs';
 import { createEnemyBodyAssets } from './enemy-body-assets.mjs';
 import {
@@ -255,7 +254,6 @@ export class BoardPainter {
       onContextLoss: (event) => this.onContextLoss(event),
       onContextRestored: (event) => this.onContextRestored(event),
     };
-    this.bodyBacking = createBodyBackingOwner(contextCallbacks);
     this.layerCanvasFactory = layerCanvasFactory;
     this.layers = new Map();
     this.preparationGeneration = 0;
@@ -312,7 +310,6 @@ export class BoardPainter {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    this.bodyBacking.dispose();
     this.invalidate();
     ++this.preparationGeneration;
     this.battlefieldGround.clear();
@@ -345,7 +342,6 @@ export class BoardPainter {
   // source theme, picture, body preset or any simulation-owned reference.
   setPresentation(snapshot = null) {
     if (snapshot !== this.presentation) {
-      this.bodyBacking.clear();
       ++this.paintRevision;
       this.arcadeAdapter.clear();
       this.actorDefeats.reset();
@@ -367,7 +363,6 @@ export class BoardPainter {
     return this.lookReady;
   }
   async loadLook(theme, bodyId, overrides = {}) {
-    this.bodyBacking.clear();
     this.invalidate();
     ++this.preparationGeneration;
     this.pictureFilter.clear();
@@ -400,6 +395,11 @@ export class BoardPainter {
     this.body = body;
     this.recipe = this.presets.animationRecipes[body.animationRecipe];
     this.image = null;
+    const isRetro =
+      theme?.family === 'retro' ||
+      theme?.id?.includes('sxonix') ||
+      theme?.id?.includes('retro') ||
+      theme?.enemyShape === 'orb';
     const jobs = [
       [
         'player',
@@ -408,8 +408,22 @@ export class BoardPainter {
             ? new URL(`../../authoring/motion-lab/${body.src}`, import.meta.url).href
             : null),
       ],
+      [
+        'enemy',
+        overrides.enemy?.dataUrl ||
+          (isRetro
+            ? new URL('../../game/editions/assets/sxonix/bouncer_ring.png', import.meta.url).href
+            : null),
+      ],
+      [
+        'patrol',
+        overrides.patrol?.dataUrl ||
+          (isRetro
+            ? new URL('../../game/editions/assets/sxonix/patrol_spark.png', import.meta.url).href
+            : null),
+      ],
       ...Object.entries(overrides)
-        .filter(([role]) => role !== 'player')
+        .filter(([role]) => !['player', 'enemy', 'patrol'].includes(role))
         .map(([role, v]) => [role, v.dataUrl]),
     ];
     const requested = jobs.filter(([, src]) => src);
@@ -487,8 +501,6 @@ export class BoardPainter {
   }
   invalidate() {
     ++this.paintRevision;
-    // Loss callbacks may invalidate caches; keep their recovery obligation live.
-    this.bodyBacking.clear({ preserveLost: true });
     const retired = [...this.layers.entries()];
     this.layers.clear();
     for (const [name, layer] of retired) this.retireLayer(name, layer);
@@ -764,7 +776,6 @@ export class BoardPainter {
     level = {},
     { seed = 0, arcadeCollection = undefined, artRevision = runtimeActorArtRevision() } = {},
   ) {
-    this.bodyBacking.clear();
     this.invalidate();
     ++this.preparationGeneration;
     this.acceptEnemyArtwork({ artRevision, arcadeCollection });
@@ -949,6 +960,11 @@ export class BoardPainter {
     const p = presentation?.canvas.palette || this.theme.palette,
       time = state.time;
     const classic = fullReveal ? null : classicView(state);
+    const isRetroTheme =
+      this.theme?.family === 'retro' ||
+      this.theme?.id?.includes('sxonix') ||
+      this.theme?.id?.includes('retro') ||
+      this.theme?.enemyShape === 'orb';
     const canvasCSSWidth =
       Number.isFinite(displayCSSWidth) && displayCSSWidth > 0
         ? displayCSSWidth
@@ -997,7 +1013,7 @@ export class BoardPainter {
         'relay-sentinel': 'boss',
       })) {
         const sprite = actorPresentation.image(`enemy.${type}`);
-        if (sprite && !this.overrides[role] && !actorSkins[type]) {
+        if (sprite && !this.overrides[role] && !this.images[role] && !actorSkins[type]) {
           enemySprites[type] = sprite;
           images[role] = sprite.image;
           images.presentationSprites[role] = sprite.geometry;
@@ -1363,24 +1379,26 @@ export class BoardPainter {
         ctx.fillRect(cx - 4, cy + 6, 8, 2);
         ctx.restore();
       }
-      for (const hangar of state.hangars || []) {
-        const x = hangar.x * CELL,
-          y = hangar.y * CELL,
-          r = (hangar.radius || 2) * CELL;
-        ctx.save();
-        ctx.strokeStyle = p.safe;
-        ctx.globalAlpha = 0.65;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 4]);
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, TAU);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = p.safe;
-        ctx.fillRect(x - 7, y - 7, 3, 14);
-        ctx.fillRect(x + 4, y - 7, 3, 14);
-        ctx.fillRect(x - 4, y - 1, 8, 2);
-        ctx.restore();
+      if (!isRetroTheme) {
+        for (const hangar of state.hangars || []) {
+          const x = hangar.x * CELL,
+            y = hangar.y * CELL,
+            r = (hangar.radius || 2) * CELL;
+          ctx.save();
+          ctx.strokeStyle = p.safe;
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, TAU);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = p.safe;
+          ctx.fillRect(x - 7, y - 7, 3, 14);
+          ctx.fillRect(x + 4, y - 7, 3, 14);
+          ctx.fillRect(x - 4, y - 1, 8, 2);
+          ctx.restore();
+        }
       }
       for (const e of state.enemies) {
         drawLaneAttack(ctx, e, p, {
@@ -1485,6 +1503,11 @@ export class BoardPainter {
           body?.image,
           body?.geometry,
           body?.record,
+          {
+            showBodyCues: !isRetroTheme,
+            showRotors: !isRetroTheme,
+            diameter: isRetroTheme ? CELL : undefined,
+          },
         );
         ctx.globalAlpha = 1;
         drawEncounterCore(ctx, state, e, p, reduced);
@@ -1501,6 +1524,7 @@ export class BoardPainter {
         time: this.time,
         reduced,
         screenScale: canvasCSSWidth / W,
+        cleanTrail: isRetroTheme,
       });
       drawLineImpacts(ctx, classic, {
         screenScale: canvasCSSWidth / W,
@@ -1545,6 +1569,11 @@ export class BoardPainter {
           body?.image,
           body?.geometry,
           body?.record,
+          {
+            showBodyCues: !isRetroTheme,
+            showRotors: !isRetroTheme,
+            diameter: isRetroTheme ? CELL : undefined,
+          },
         );
         ctx.globalAlpha = 1;
         if ((state.ability.scanUntil || 0) > time && e.type === 'bouncer' && !stunned) {
@@ -1621,7 +1650,7 @@ export class BoardPainter {
         height: rows,
         margin: W / (canvasCSSWidth * CELL),
       });
-      if (bodyOffset.x !== 0 || bodyOffset.y !== 0) {
+      if (!isRetroTheme && (bodyOffset.x !== 0 || bodyOffset.y !== 0)) {
         // A quiet connector identifies the real contact point, not a second hitbox.
         ctx.save();
         ctx.globalAlpha = 0.55;
@@ -1639,10 +1668,14 @@ export class BoardPainter {
         ctx.globalAlpha = reduced ? 0.6 : 0.35 + 0.35 * Math.sin(this.time * 15);
       paintCharacter(ctx, {
         ...playerPose,
-        bodyBackingOwner: this.bodyBacking,
+        heading: isRetroTheme ? 0 : playerPose.heading,
+        bank: isRetroTheme ? 0 : playerPose.bank,
+        scale: isRetroTheme
+          ? 1 / Math.max(playerBody?.widthCells || 1, playerBody?.heightCells || 1)
+          : playerPose.scale,
         colors: { body: p.safe, accent: p.accent },
-        x: state.player.x + bodyOffset.x,
-        y: state.player.y + bodyOffset.y,
+        x: state.player.x + (isRetroTheme ? 0 : bodyOffset.x),
+        y: state.player.y + (isRetroTheme ? 0 : bodyOffset.y),
         // Only prepared bodies declare separate rotor geometry. Uploaded and
         // historical originals may contain baked blades and keep their path.
         showRotors: Boolean(playerGeometry),
@@ -1650,23 +1683,25 @@ export class BoardPainter {
       ctx.restore();
       // This ring stays at the simulation contact radius, independent of body
       // size, source padding, banking and display scale. It is not a larger hitbox.
-      ctx.save();
-      ctx.globalAlpha = state.status === 'respawning' ? 0.55 : 0.85;
-      ctx.beginPath();
-      ctx.arc(
-        state.player.x * CELL,
-        state.player.y * CELL,
-        state.rules.playerRadius * CELL,
-        0,
-        TAU,
-      );
-      ctx.strokeStyle = PRESENTATION_PLATE;
-      ctx.lineWidth = playerGeometry ? contactCueUnderstroke(feedbackComparison?.contactStyle) : 3;
-      ctx.stroke();
-      ctx.strokeStyle = debug ? '#ffffff' : PRESENTATION_INK;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
+      if (!isRetroTheme) {
+        ctx.save();
+        ctx.globalAlpha = state.status === 'respawning' ? 0.55 : 0.85;
+        ctx.beginPath();
+        ctx.arc(
+          state.player.x * CELL,
+          state.player.y * CELL,
+          state.rules.playerRadius * CELL,
+          0,
+          TAU,
+        );
+        ctx.strokeStyle = PRESENTATION_PLATE;
+        ctx.lineWidth = playerGeometry ? contactCueUnderstroke(feedbackComparison?.contactStyle) : 3;
+        ctx.stroke();
+        ctx.strokeStyle = debug ? '#ffffff' : PRESENTATION_INK;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
       if ((state.ability.shieldUntil || 0) > time || state.player.graceUntil > time) {
         ctx.strokeStyle = p.safe;
         ctx.lineWidth = 2;

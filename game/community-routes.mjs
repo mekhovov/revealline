@@ -3,12 +3,25 @@ import { editionIdentityId } from './edition-context.mjs';
 /** Public navigation aliases never replace edition, save or presentation identities. */
 export const COMMUNITY_ROUTES = Object.freeze(
   [
-    ...['social-drone-ua', 'victory-drones', 'ukraine-culture', 'fpv-learning'].map((id) => ({
+    ...['social-drone-ua', 'victory-drones', 'ukraine-culture', 'fpv-learning', 'sxonix'].map((id) => ({
       slug: id,
       brandId: id,
-      editionId: id,
-      editionIds: [id],
+      editionId: id === 'sxonix' ? 'sxonix-1994-classic' : id,
+      editionIds: [id === 'sxonix' ? 'sxonix-1994-classic' : id],
     })),
+    {
+      slug: 'coupa',
+      brandId: 'coupa',
+      editionId: 'coupa-all',
+      editionIds: [
+        'coupa-all',
+        'coupa-adventure',
+        'coupa-culture',
+        'coupa-foundations',
+        'coupa-operations',
+        'coupa-developers',
+      ],
+    },
     {
       slug: 'droneaid',
       brandId: 'droneaid-nl',

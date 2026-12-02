@@ -473,7 +473,7 @@ export function createEditionRuntimeCatalog(source) {
     required(byBrand.has(campaign.brandId), 'Campaign brand is missing.');
     if (campaign.heroAssetId)
       required(
-        /\.(?:png|jpe?g|webp)$/i.test(byAsset.get(campaign.heroAssetId).path),
+        /\.(?:png|jpe?g|webp|enc|pic)$/i.test(byAsset.get(campaign.heroAssetId).path),
         'Campaign artwork requires a supported static raster image.',
       );
   }

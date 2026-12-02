@@ -71,6 +71,19 @@ const recipes = Object.freeze({
       ctx.restore();
     }
   },
+  'retro-ring'(ctx, _frame, _colors) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.arc(0, 0, 3.5, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+  },
+  'retro-spark'(ctx, _frame, _colors) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.fillStyle = '#FF0000';
+    ctx.fillRect(-3, -3, 6, 6);
+  },
 });
 export const ACTOR_RECIPE_IDS = Object.freeze([
   ...Object.keys(recipes),

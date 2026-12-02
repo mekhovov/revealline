@@ -59,11 +59,16 @@ test('every shipped source page requires the shared password before any page scr
     assert.equal(activeScripts.length, 1, file);
     assert.match(activeScripts[0].src, /access-gate\.mjs$/, file);
     assert.match(source, /html:not\(\[data-access-state=['"]unlocked['"]\]\)/, file);
-    assert.equal(nodes.find((n) => n.name === 'revealline-access-id').content, 'revealline', file);
+    const expectedId = file === 'game/communities/sxonix/index.html' ? 'sxonix' : 'revealline';
+    assert.equal(nodes.find((n) => n.name === 'revealline-access-id').content, expectedId, file);
+    const expectedVerifier =
+      file === 'game/communities/sxonix/index.html'
+        ? 'cxM5i9cP3bYX7RXjOeoHmAudapMxTrwru5nkPmIic9c'
+        : elements(await read('../index.html')).find((n) => n.name === 'revealline-access-verifier')
+            .content;
     assert.equal(
       nodes.find((n) => n.name === 'revealline-access-verifier').content,
-      elements(await read('../index.html')).find((n) => n.name === 'revealline-access-verifier')
-        .content,
+      expectedVerifier,
       file,
     );
   }

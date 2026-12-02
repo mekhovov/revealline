@@ -63,7 +63,7 @@ function sourceSet(value, base) {
  * DOMParser keeps scripts inert until the validated document is written once. */
 export function prepareCommunityDocument(
   source,
-  { documentURL, recoveryURL = null, DOMParserClass = globalThis.DOMParser } = {},
+  { documentURL, recoveryURL = null, accessMeta = null, DOMParserClass = globalThis.DOMParser } = {},
 ) {
   if (typeof source !== 'string' || new TextEncoder().encode(source).length > MAX_DOCUMENT_BYTES)
     throw new Error('The shared game document is too large.');
@@ -106,6 +106,12 @@ export function prepareCommunityDocument(
       config[key] = target.href;
     }
     marker.setAttribute('content', JSON.stringify(config));
+  }
+  if (accessMeta) {
+    for (const [name, content] of Object.entries(accessMeta)) {
+      if (typeof content === 'string' && content)
+        parsed.querySelector(`meta[name="${name}"]`)?.setAttribute('content', content);
+    }
   }
   if (recoveryURL) parsed.querySelector('#boot-online')?.setAttribute('href', recoveryURL);
   return `<!doctype html>\n${parsed.documentElement.outerHTML}`;
@@ -155,9 +161,15 @@ export async function loadCommunityEntry({
     const declaredSize = Number(response.headers.get('content-length'));
     if (declaredSize > MAX_DOCUMENT_BYTES)
       throw new Error('The shared game document is too large.');
+    const accessMeta = Object.fromEntries(
+      [...(documentRef?.querySelectorAll?.('meta[name^="revealline-access-"]') ?? [])]
+        .map((node) => [node.getAttribute('name'), node.getAttribute('content')])
+        .filter(([name, content]) => name && content),
+    );
     const markup = prepareCommunityDocument(await response.text(), {
       documentURL: shared,
       recoveryURL: selected.href,
+      accessMeta: Object.keys(accessMeta).length ? accessMeta : null,
       DOMParserClass,
     });
     if (controller.signal.aborted || locationRef.href !== href) return false;

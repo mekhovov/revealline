@@ -15,6 +15,9 @@ export function protectPageHTML(source, page, configSource, accessDirectory = 'g
   const configByName = new Map(
     config.map((tag) => [tag.match(/name="([^"]+)"/)[1], tag.match(/content="([^"]*)"/)[1]]),
   );
+  const customAccess =
+    protectedPage &&
+    /<meta\s+name="revealline-access-id"\s+content="(?!revealline")[^"]+"/i.test(source);
   const edits = [];
   const visit = (node) => {
     const loc = node.sourceCodeLocation;
@@ -26,6 +29,7 @@ export function protectPageHTML(source, page, configSource, accessDirectory = 'g
         (node.tagName === 'link' && /(?:^|\/)access-gate\.css$/.test(attrs.href || ''));
       if (
         protectedPage &&
+        !customAccess &&
         node.tagName === 'meta' &&
         configByName.has(attrs.name) &&
         attrs.content !== configByName.get(attrs.name)
