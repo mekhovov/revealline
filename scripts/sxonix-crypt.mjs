@@ -2,7 +2,7 @@
 /**
  * SXoniX Image Cipher CLI
  *
- * Encrypt or decrypt SXoniX campaign images using the XOR 0x55 cipher.
+ * Encrypt or decrypt SXoniX campaign images using the original game's XOR 0x55 cipher.
  * The algorithm is symmetric — the same XOR operation both encrypts and decrypts.
  *
  * Usage (from the go_test repo root):

@@ -4,12 +4,6 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 
 export function protectPageHTML(source, page, configSource, accessDirectory = 'game') {
-  // Dedicated community gates define their own password identity and verifier.
-  if (
-    page?.includes('communities/sxonix') ||
-    source.includes('name="revealline-access-id" content="sxonix"')
-  )
-    return source;
   // Regenerate only the gate block; authored document bytes stay intact.
   if (!/<html\b/i.test(source))
     source = '<!doctype html><html>' + source.replace(/<!doctype[^>]*>/i, '') + '</html>';
@@ -21,6 +15,9 @@ export function protectPageHTML(source, page, configSource, accessDirectory = 'g
   const configByName = new Map(
     config.map((tag) => [tag.match(/name="([^"]+)"/)[1], tag.match(/content="([^"]*)"/)[1]]),
   );
+  const customAccess =
+    protectedPage &&
+    /<meta\s+name="revealline-access-id"\s+content="(?!revealline")[^"]+"/i.test(source);
   const edits = [];
   const visit = (node) => {
     const loc = node.sourceCodeLocation;
@@ -32,6 +29,7 @@ export function protectPageHTML(source, page, configSource, accessDirectory = 'g
         (node.tagName === 'link' && /(?:^|\/)access-gate\.css$/.test(attrs.href || ''));
       if (
         protectedPage &&
+        !customAccess &&
         node.tagName === 'meta' &&
         configByName.has(attrs.name) &&
         attrs.content !== configByName.get(attrs.name)

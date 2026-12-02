@@ -1,4 +1,3 @@
-import { drawBrandActor } from '../presentation/brand-actors.mjs';
 import { sampleActorAnimation } from '../presentation/actor-animation.mjs';
 import { aliasSafePhase } from '../../authoring/motion-lab/animation.mjs';
 import { paintRotor } from './rotor-presentation.mjs';
@@ -21,9 +20,9 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const finite = (n, fallback = 0) => (Number.isFinite(n) ? n : fallback);
 const angleDelta = (a, b) => ((((a - b + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 const family = (id, fallback) =>
-  ['fpv', 'ukraine', 'retro'].includes(id)
+  ['fpv', 'ukraine', 'retro', 'coupa'].includes(id)
     ? id
-    : ({ fpv: 'fpv', atlas: 'ukraine', retro: 'retro' }[fallback] ?? 'retro');
+    : ({ fpv: 'fpv', atlas: 'ukraine', retro: 'retro', navi: 'coupa' }[fallback] ?? 'retro');
 export const ACTOR_PRESENTATION_LIMITS = Object.freeze({
   actors: 64,
   tailPoints: 3,
@@ -249,7 +248,7 @@ export function createActorPresentation() {
           locked || reduced
             ? (old?.rotorPhase ?? 0)
             : aliasSafePhase(old?.rotorPhase ?? 0, 1.1 + Math.min(speed, 12) * 0.1, elapsed, 4)
-                .phase;
+              .phase;
         const travelPhase =
           (old?.travelPhase ?? 0) + (locked || reduced ? 0 : elapsed * Math.min(speed, 12) * 0.45);
         const surfacePhase = advanceEnemySurfacePhase(
@@ -281,7 +280,7 @@ export function createActorPresentation() {
           old?.animationState !== animationState
             ? 0
             : (old.animationTimeMs ?? 0) +
-              (paused || detail?.frozen || stunned || reduced ? 0 : elapsed * 1000);
+            (paused || detail?.frozen || stunned || reduced ? 0 : elapsed * 1000);
         const record = {
           x: actor.x,
           y: actor.y,
@@ -499,6 +498,43 @@ function retro(c, f, colors) {
     }
   }
 }
+function coupa(c, f, colors) {
+  const compact = f.style === 'microtile',
+    step = f.reduced ? 0 : Math.floor(f.travelPhase * 6) % 2;
+  if (f.role === 'boss' || f.role === 'eroder') {
+    for (let i = 0; i < 4; i++) {
+      c.save();
+      c.rotate((i * Math.PI) / 2);
+      rect(c, colors.dark, -4, -13, 8, 8);
+      rect(c, colors.trim, -3, -12, 6, 6);
+      if (!compact) rect(c, colors.light, -2, -11, 2, 2);
+      c.restore();
+    }
+    rect(c, colors.dark, -7, -7, 14, 14);
+    rect(c, colors.body, -5, -5, 10, 10);
+  } else if (f.role === 'patrol' || f.role === 'contour') {
+    rect(c, colors.dark, -13, -13, 26, 26);
+    rect(c, colors.body, -12, -12, 24, 24);
+    rect(c, colors.light, -12, -12, 24, 2);
+    rect(c, colors.trim, -2, -12, 4, 24);
+    rect(c, colors.dark, -4, -2, 8, 4);
+    rect(c, colors.light, -2, -2, 4, 2);
+    rect(c, colors.trim, -5, 10 + step, 3, 2);
+    rect(c, colors.trim, 2, 11 - step, 3, 2);
+  } else {
+    rect(c, colors.dark, -9, -12, 18, 24);
+    rect(c, colors.light, -7, -12, 14, 24);
+    rect(c, colors.body, -7, -10, 14, 4);
+    rect(c, colors.trim, 3, -10, 4, 4);
+    for (let y = -2; y < 7; y += 4) rect(c, colors.dark, -4, y, compact ? 6 : 8, 1);
+    rect(c, colors.body, -11, 4 + step, 3, 6);
+    rect(c, colors.body, 8, 5 - step, 3, 6);
+    if (f.role === 'rover') {
+      rect(c, colors.dark, -10, 11, 7, 3);
+      rect(c, colors.dark, 3, 11, 7, 3);
+    }
+  }
+}
 
 export function roleColor(type) {
   return (
@@ -697,11 +733,10 @@ function distinctBody(c, f, k) {
 
 /** Original body-only skin; caller owns placement/size and functional badges. */
 export function drawEnemySilhouette(ctx, frame, colors) {
-  if (drawBrandActor(ctx, frame, colors)) return;
   if (drawActorRecipe(ctx, frame, colors)) return;
   if (drawJourneyActorMaterial(ctx, frame, colors)) return;
   if (!distinctBody(ctx, frame, colors))
-    (({ fpv, ukraine, retro })[frame.themeId] ?? retro)(ctx, frame, colors);
+    (({ fpv, ukraine, retro, coupa })[frame.themeId] ?? retro)(ctx, frame, colors);
 }
 
 /** Image roles override only the body; collision-center cues retain their physical size. */
@@ -723,7 +758,7 @@ export function drawPresentedActor(
   };
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  if (!frame.reduced)
+  if (!frame.reduced && frame.themeId !== 'retro' && palette.field !== '#0000AA')
     for (let i = frame.tail.length - 1; i >= 0; i--) {
       const point = frame.tail[i];
       ctx.globalAlpha = 0.12 + (3 - i) * 0.035;
@@ -743,8 +778,11 @@ export function drawPresentedActor(
     ctx.translate(bodyOffset.x, bodyOffset.y);
   }
   ctx.save();
-  ctx.rotate(frame.heading);
-  ctx.scale(1 - frame.bank * 0.35, 1 + frame.bank * 0.2);
+  const isRetro = frame.themeId === 'retro' || palette.field === '#0000AA';
+  if (!isRetro) {
+    ctx.rotate(frame.heading);
+    ctx.scale(1 - frame.bank * 0.35, 1 + frame.bank * 0.2);
+  }
   const d = diameter ?? frame.diameter;
   let bodyPaintDiameter = d;
   if (image && geometry) {
@@ -793,8 +831,11 @@ export function drawPresentedActor(
       });
       ctx.restore();
     }
-  } else if (image) ctx.drawImage(image, -d / 2, -d / 2, d, d);
-  else {
+  } else if (image) {
+    const isRetro = frame.themeId === 'retro' || palette.field === '#0000AA';
+    const drawD = isRetro ? CELL : d;
+    ctx.drawImage(image, -drawD / 2, -drawD / 2, drawD, drawD);
+  } else {
     ctx.scale(d / 28, d / 28);
     drawEnemySilhouette(ctx, frame, colors);
   }
@@ -848,19 +889,21 @@ export function drawActiveTrail(
 ) {
   const s = clamp(finite(screenScale, 1), 0.1, 4);
   if (cleanTrail) {
+    if (!segments.length) return;
     ctx.save();
-    ctx.lineCap = 'square';
+    ctx.lineCap = 'butt';
     ctx.lineJoin = 'miter';
+    ctx.miterLimit = 4;
+    ctx.strokeStyle = palette.accent;
     ctx.fillStyle = palette.accent;
     ctx.globalAlpha = 1;
-    for (const p of points) ctx.fillRect(Math.floor(p.x) * CELL, Math.floor(p.y) * CELL, CELL, CELL);
-    ctx.strokeStyle = palette.accent;
     ctx.lineWidth = CELL;
     ctx.beginPath();
-    for (const seg of segments) {
-      ctx.moveTo(seg.x1 * CELL, seg.y1 * CELL);
-      ctx.lineTo(seg.x2 * CELL, seg.y2 * CELL);
+    ctx.moveTo(segments[0].x1 * CELL, segments[0].y1 * CELL);
+    for (let i = 0; i < segments.length; i++) {
+      ctx.lineTo(segments[i].x2 * CELL, segments[i].y2 * CELL);
     }
+    ctx.lineTo(player.x * CELL, player.y * CELL);
     ctx.stroke();
     ctx.restore();
     return;
@@ -1056,6 +1099,9 @@ export function drawCapturePulse(
     if (family === 'atlas') {
       ctx.fillRect(x * CELL + 3, y * CELL + 7, CELL - 6, 2);
       ctx.fillRect(x * CELL + 7, y * CELL + 3, 2, CELL - 6);
+    } else if (family === 'navi') {
+      ctx.fillRect(x * CELL + 2, y * CELL + 3, CELL - 4, 2);
+      ctx.fillRect(x * CELL + 2, y * CELL + 8, CELL - 7, 2);
     } else if (family === 'retro') {
       ctx.fillRect(x * CELL + 3, y * CELL + 3, CELL - 6, CELL - 6);
     } else ctx.fillRect(x * CELL, y * CELL, CELL, CELL);

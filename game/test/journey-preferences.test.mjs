@@ -191,7 +191,7 @@ test('storage read denial and later corruption never overwrite recoverable bytes
 test('invalid choices do not mutate state or storage; observers cannot discard newer intent', () => {
   const f = fixture();
   const before = f.preferences.snapshot();
-  assert.throws(() => f.preferences.choose('extreme'));
+  assert.throws(() => f.preferences.choose('godmode'));
   assert.deepEqual(f.preferences.snapshot(), before);
   assert.deepEqual(f.writes, []);
   let redirect = true;

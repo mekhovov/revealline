@@ -11,7 +11,7 @@ import {
 import * as historical from './gameplay-tuning-v1.mjs';
 import * as v2 from './gameplay-tuning-v2.mjs';
 import * as v3 from './gameplay-tuning-v3.mjs';
-import { COLLISION_COURSE_VERSION } from './core/field-course.mjs';
+import { COLLISION_COURSE_VERSION, FIELD_COURSE_VERSION } from './core/field-course.mjs';
 import { CLASSES } from './core/registry.mjs';
 import { huntTargetKind } from './hunt/rules.mjs';
 import { prepareRunningEnemyLevel, runningEnemyBaseLevel } from './hunt/running-enemies.mjs';
@@ -38,6 +38,7 @@ export const GAMEPLAY_PRESSURE_PRESETS = Object.freeze({
   gentle: Object.freeze({ enemySpeed: 0.75, playerSpeed: 1, enemyDensity: 0 }),
   standard: Object.freeze({ enemySpeed: 1, playerSpeed: 1, enemyDensity: 0 }),
   expert: Object.freeze({ enemySpeed: 1.2, playerSpeed: 1, enemyDensity: 0.5 }),
+  extreme: Object.freeze({ enemySpeed: 1.6, playerSpeed: 1.05, enemyDensity: 1.0 }),
 });
 // Approximate observations, not claimed Xposed source constants. See research.
 // Units are original playable short-field lengths per second; never shrink as
@@ -139,7 +140,7 @@ export function gameplayTuningDescription(snapshot) {
   );
 }
 
-const difficultyCodes = Object.freeze({ gentle: 'g', standard: 's', expert: 'e' });
+const difficultyCodes = Object.freeze({ gentle: 'g', standard: 's', expert: 'e', extreme: 'x' });
 function overrideBits(overrides) {
   const view = new DataView(new ArrayBuffer(24));
   fields.forEach((key, index) => view.setFloat64(index * 8, overrides[key]));
@@ -156,7 +157,7 @@ export function recoverGameplayTuning(level) {
   if (previous) return previous;
   const match =
     typeof level?.revision === 'string' &&
-    /^gp4([gse])-([a-f0-9]{48})-([a-f0-9]{16})$/.exec(level.revision);
+    /^gp4([gsex])-([a-f0-9]{48})-([a-f0-9]{16})$/.exec(level.revision);
   if (!match) return null;
   try {
     const bytes = Uint8Array.from(match[2].match(/../g), (byte) => Number.parseInt(byte, 16));
@@ -462,7 +463,7 @@ function tuneGameplay(source, snapshot, vectorMagnitude) {
       : prepareRunningEnemyLevel(tuned, options);
   }
   required(
-    !/^gp[1234][gse]-/.test(String(owned?.revision)),
+    !/^gp[1234][gsex]-/.test(String(owned?.revision)),
     'Gameplay tuning must apply exactly once per attempt.',
   );
   if (tuning.version === 'gameplay-pressure.v1')
@@ -482,10 +483,12 @@ function tuneGameplay(source, snapshot, vectorMagnitude) {
   }
   const sourceIdentity = dataIdentity(level);
   const shortField = Math.min(level.width - 2, level.height - 2);
-  const unmeasuredSpeed = historical.resolveGameplayTuning(
-    tuning.difficulty,
-    tuning.overrides,
-  ).enemySpeed;
+  // For difficulties known to v1 (gentle/standard/expert) use its preset factors for
+  // authored (non-reference-motion) enemies. For newer presets (e.g. extreme) fall back
+  // to the v4 enemySpeed, which is the closest analogue for unmeasured actors.
+  const unmeasuredSpeed = Object.hasOwn(historical.GAMEPLAY_PRESSURE_PRESETS, tuning.difficulty)
+    ? historical.resolveGameplayTuning(tuning.difficulty, tuning.overrides).enemySpeed
+    : tuning.enemySpeed;
   level.rules = {
     ...level.rules,
     moveSpeed: clamp(shortField * REFERENCE_MOTION_RATES.craft * tuning.playerSpeed, 1, 20),
@@ -553,7 +556,10 @@ function tuneGameplay(source, snapshot, vectorMagnitude) {
   addKeepers(level, tuning, team);
   for (const enemy of level.enemies)
     if (enemy.type === (team ? 'drifter' : 'bouncer') && Math.hypot(enemy.vx, enemy.vy) > 0)
-      enemy.course = COLLISION_COURSE_VERSION;
+      // SXoniX / retro levels must use pure billiard-ball 45° diagonal movement
+      // (no mid-flight angle drift, no random bounce variance) — leave course unset.
+      if (!(level.id?.startsWith('sxonix') || level.themeId === 'retro'))
+        enemy.course = COLLISION_COURSE_VERSION;
   level.revision = `gp4${difficultyCodes[tuning.difficulty]}-${overrideBits(tuning.overrides)}-${dataIdentity({ sourceIdentity, tuning })}`;
   if (team) {
     const validation = validateCoopLevel(level);

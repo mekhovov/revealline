@@ -97,6 +97,15 @@ export function planClassicPlayer(state, input, duration) {
 /** Earliest domain boundary; collected indices make erosion requests deterministic. */
 function domainHit(state, a, b, radius, domain) {
   let best = null;
+  const resolveNormal = (entry) => {
+    if (entry.faceNx || entry.faceNy) {
+      entry.nx = entry.faceNx;
+      entry.ny = entry.faceNy;
+    } else {
+      entry.nx = entry.cornerNx;
+      entry.ny = entry.cornerNy;
+    }
+  };
   const visit = (box, index) => {
     const t = boxTime(a, b, box);
     if (t === null) return;
@@ -113,10 +122,27 @@ function domainHit(state, a, b, radius, domain) {
     const p = pointAt(a, b, t),
       nx = Math.abs(p.x - box.x) < 1e-7 ? -1 : Math.abs(p.x - box.x - box.w) < 1e-7 ? 1 : 0;
     const ny = Math.abs(p.y - box.y) < 1e-7 ? -1 : Math.abs(p.y - box.y - box.h) < 1e-7 ? 1 : 0;
-    if (!best || t < best.t - EPS) best = { t, nx, ny, indices: [index] };
-    else if (Math.abs(t - best.t) < EPS) {
-      best.nx ||= nx;
-      best.ny ||= ny;
+    const isCorner = nx !== 0 && ny !== 0;
+    if (!best || t < best.t - EPS) {
+      best = {
+        t,
+        nx,
+        ny,
+        faceNx: isCorner ? 0 : nx,
+        faceNy: isCorner ? 0 : ny,
+        cornerNx: isCorner ? nx : 0,
+        cornerNy: isCorner ? ny : 0,
+        indices: [index],
+      };
+    } else if (Math.abs(t - best.t) < EPS) {
+      if (!isCorner) {
+        best.faceNx ||= nx;
+        best.faceNy ||= ny;
+      } else {
+        best.cornerNx ||= nx;
+        best.cornerNy ||= ny;
+      }
+      resolveNormal(best);
       best.indices.push(index);
     }
   };

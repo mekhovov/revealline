@@ -63,12 +63,7 @@ function sourceSet(value, base) {
  * DOMParser keeps scripts inert until the validated document is written once. */
 export function prepareCommunityDocument(
   source,
-  {
-    documentURL,
-    recoveryURL = null,
-    accessMeta = null,
-    DOMParserClass = globalThis.DOMParser,
-  } = {},
+  { documentURL, recoveryURL = null, accessMeta = null, DOMParserClass = globalThis.DOMParser } = {},
 ) {
   if (typeof source !== 'string' || new TextEncoder().encode(source).length > MAX_DOCUMENT_BYTES)
     throw new Error('The shared game document is too large.');
@@ -112,13 +107,13 @@ export function prepareCommunityDocument(
     }
     marker.setAttribute('content', JSON.stringify(config));
   }
-  if (recoveryURL) parsed.querySelector('#boot-online')?.setAttribute('href', recoveryURL);
   if (accessMeta) {
     for (const [name, content] of Object.entries(accessMeta)) {
-      const meta = parsed.querySelector(`meta[name="${name}"]`);
-      if (meta && content) meta.setAttribute('content', content);
+      if (typeof content === 'string' && content)
+        parsed.querySelector(`meta[name="${name}"]`)?.setAttribute('content', content);
     }
   }
+  if (recoveryURL) parsed.querySelector('#boot-online')?.setAttribute('href', recoveryURL);
   return `<!doctype html>\n${parsed.documentElement.outerHTML}`;
 }
 
@@ -167,15 +162,14 @@ export async function loadCommunityEntry({
     if (declaredSize > MAX_DOCUMENT_BYTES)
       throw new Error('The shared game document is too large.');
     const accessMeta = Object.fromEntries(
-      [...documentRef.querySelectorAll('meta[name^="revealline-access-"]')].map((el) => [
-        el.getAttribute('name'),
-        el.getAttribute('content'),
-      ]),
+      [...(documentRef?.querySelectorAll?.('meta[name^="revealline-access-"]') ?? [])]
+        .map((node) => [node.getAttribute('name'), node.getAttribute('content')])
+        .filter(([name, content]) => name && content),
     );
     const markup = prepareCommunityDocument(await response.text(), {
       documentURL: shared,
       recoveryURL: selected.href,
-      accessMeta,
+      accessMeta: Object.keys(accessMeta).length ? accessMeta : null,
       DOMParserClass,
     });
     if (controller.signal.aborted || locationRef.href !== href) return false;
