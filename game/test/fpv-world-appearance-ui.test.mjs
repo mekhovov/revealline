@@ -22,6 +22,12 @@ import {
   initWorldRuntime,
 } from '../../optional-practice/civilian-fpv/world-model.mjs';
 import {
+  evaluateWorldResult,
+  medalTargets,
+  worldMedalGoal,
+  worldMedalGoalText,
+} from '../../optional-practice/civilian-fpv/world-progress.mjs';
+import {
   resolveSimThemeProfile,
   snapshotSimThemeProfile,
 } from '../../optional-practice/civilian-fpv/world-themes.mjs';
@@ -100,7 +106,7 @@ function registerOfflineFeedbackTests() {
 const requireAuthoring = createRequire(
   new URL('../../authoring/fpv-worlds/package.json', import.meta.url),
 );
-const { IDBFactory } = requireAuthoring('fake-indexeddb');
+const { IDBFactory, IDBDatabase } = requireAuthoring('fake-indexeddb');
 const html = parse(
   await readFile(new URL('../../optional-practice/fpv-worlds/index.html', import.meta.url), 'utf8'),
 );
@@ -2079,6 +2085,49 @@ test('World mission launch cannot steal Home focus after deferred scene preparat
   assert.equal(h.app.snapshot().state.status, 'active');
 });
 
+for (const rejected of [false, true])
+  test(`SIM cancelled Fresh preserves its paused origin after delayed native preparation (${rejected ? 'rejected' : 'resolved'})`, async (t) => {
+    let releasePreparation, candidateSignal;
+    let defer = false;
+    const h = fixture(t, {
+      async industrialPreparationFactory(options) {
+        const prepared = await prepareNativeIndustrialAttempt(options);
+        if (!defer) return prepared;
+        candidateSignal = options.signal;
+        return new Promise((resolve, reject) => {
+          releasePreparation = () =>
+            rejected ? reject(new Error('Late native preparation failure')) : resolve(prepared);
+        });
+      },
+    });
+    await h.app.ready;
+    const entries = WORLD_CATALOGUE.filter((entry) => !entry.legacy && !entry.beginner);
+    await h.app.startFlight(entries[0], { mode: 'self-level' });
+    h.app.pause();
+    const origin = h.app.snapshot();
+    const rendered = h.rendered.length;
+    let current = true;
+    defer = true;
+    const launch = h.app.startFlight(entries[1], {
+      mode: 'self-level',
+      isCurrent: () => current,
+    });
+    await waitFor(() => releasePreparation);
+    current = false;
+    releasePreparation();
+    await launch;
+    assert.equal(h.app.snapshot().course, origin.course);
+    assert.deepEqual(h.app.snapshot().state, origin.state);
+    assert.deepEqual(h.app.snapshot().appearance.accepted, origin.appearance.accepted);
+    assert.equal(h.rendered.length, rendered, 'The candidate never replaces the accepted scene.');
+    assert.equal(candidateSignal.aborted, true);
+    assert.equal(h.$('world-arm').disabled, false);
+    h.$('world-arm').click();
+    assert.equal(h.app.snapshot().state.status, 'active');
+    h.tick(3);
+    assert.ok(h.app.snapshot().state.ticks > origin.state.ticks);
+  });
+
 test('World Hunt schemes expose actual targets, patrols and collision footprints without inventing an unordered route', (t) => {
   const h = fixture(t);
   const hunts = WORLD_CATALOGUE.slice(0, 6);
@@ -2265,6 +2314,88 @@ test('World tuning uses saved rates and camera only in a new flight, retaining t
   assert.equal(next.response.rates.axes.yaw.rate, 87);
   assert.equal(h.$('world-fov').value, '109');
   assert.equal(initial.response.format, 'FlightResponseProfile.v1');
+});
+
+test('SIM demo Fresh preserves exact course and response with saved custom aircraft tuning', async (t) => {
+  const tuning = await import('../../optional-practice/civilian-fpv/tuning-library.mjs');
+  const { simDemoInventory } = await import(
+    '../../optional-practice/civilian-fpv/demo-inventory.mjs'
+  );
+  const catalog = JSON.parse(
+    await readFile(
+      new URL('../../optional-practice/civilian-fpv/demo-data/index.json', import.meta.url),
+    ),
+  );
+  const inventory = simDemoInventory();
+  const storage = new Map();
+  const store = tuning.createTuningLibraryStore({
+    storage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+    },
+  });
+  await store.createPresetSetup({
+    presetId: 'meteor75-analog-2022',
+    setupId: 'custom-aircraft',
+    profileId: 'starter-rates',
+    rates: 'defaults',
+  });
+  const draft = store.effective();
+  draft.response.rates.axes.roll.rate = 73;
+  draft.camera = { tilt: 19, verticalFov: 91 };
+  await store.saveAircraftConfiguration({
+    setupId: 'custom-aircraft',
+    newProfileId: 'custom-rates',
+    advanced: draft.advanced,
+    response: draft.response,
+    camera: draft.camera,
+  });
+  const saved = store.export();
+  const h = fixture(t, { storage }),
+    blobs = [];
+  h.win.Worker = RegionalWorker;
+  await h.app.ready;
+  h.win.URL = {
+    createObjectURL(blob) {
+      blobs.push(blob);
+      return 'blob:demo-fresh-proof';
+    },
+    revokeObjectURL() {},
+  };
+  const responses = new Set();
+  for (const row of catalog.entries) {
+    if (responses.has(row.proof.responseIdentity)) continue;
+    responses.add(row.proof.responseIdentity);
+    const target = inventory.find(
+      (item) =>
+        item.levelId === row.levelId &&
+        item.variantId === row.variantId &&
+        item.sourceIdentity === row.sourceIdentity,
+    );
+    await h.app.startFlight(target.entry, {
+      mode: target.variantId,
+      demonstratedResponse: row.proof.response,
+    });
+    assert.equal(h.app.snapshot().state.status, 'disarmed');
+    assert.equal(h.app.snapshot().state.ticks, 0);
+    assert.equal(h.app.snapshot().state.advancedTelemetry, undefined);
+    const index = blobs.length;
+    h.$('export-flight').click();
+    await settleUntil(() => blobs.length > index, 'Fresh recording export should finish');
+    const proof = JSON.parse(await blobs[index].text()).records[0].proof;
+    assert.equal(proof.mode, row.proof.mode);
+    assert.equal(proof.courseIdentity, row.proof.courseIdentity);
+    assert.equal(proof.responseIdentity, row.proof.responseIdentity);
+    assert.deepEqual(proof.response, row.proof.response);
+    assert.equal(storage.get(tuning.TUNING_LIBRARY_KEY), saved);
+  }
+  await h.app.startFlight(BEGINNER_CATALOGUE[0], { mode: 'acro' });
+  const initialized = RegionalWorker.instances
+    .at(-1)
+    .messages.find((message) => message.type === 'init').options;
+  assert.deepEqual(initialized.aircraft, draft.advanced.aircraft);
+  assert.deepEqual(initialized.response, draft.response);
+  assert.equal(storage.get(tuning.TUNING_LIBRARY_KEY), saved);
 });
 
 test('World draft testing enters unscored free flight and returns to the unsaved camera and rate draft', async (t) => {
@@ -3906,6 +4037,143 @@ for (const kind of [
     assert.deepEqual(JSON.parse(data.get('revealline.flight-profiles.v1')).response, response);
   });
 }
+
+// Real host/model/record-store journey with an authored finite test course.
+// Renderer and DOM geometry remain fixtures, not a public catalogue/browser proof.
+test('World verified current medal guidance survives native language changes with the same result, records and actions', async (t) => {
+  const previousLocale = getLocale();
+  setLocale('en', { persist: false });
+  t.after(() => setLocale(previousLocale, { persist: false }));
+  const storage = new Map(),
+    h = fixture(t, { storage });
+  await h.app.ready;
+  const source = WORLD_CATALOGUE.find((item) => !item.legacy && !item.beginner);
+  const entry = {
+    ...source,
+    course: {
+      ...source.course,
+      spawn: { x: 0, y: 0, z: 0 },
+      bounds: { min: { x: -10000, y: 0, z: -10000 }, max: { x: 10000, y: 15000, z: 10000 } },
+      obstacles: [],
+      actors: [
+        {
+          id: 'medal-target',
+          type: 'drone',
+          position: { x: 0, y: 0, z: -2500 },
+          radius: 220,
+          health: 50,
+          fireEveryTicks: 0,
+        },
+      ],
+      steps: Object.fromEntries(
+        ['self-level', 'acro'].map((mode) => [
+          mode,
+          [{ type: 'eliminate', targets: ['medal-target'] }],
+        ]),
+      ),
+    },
+  };
+  await h.app.startFlight(entry);
+  h.$('world-arm').click();
+  h.$('world-fire').emit('pointerdown', { pointerId: 10 });
+  h.tick(60);
+  h.$('world-fire').emit('pointerup', { pointerId: 10 });
+  await waitFor(() => h.$('result-panel').textContent.includes('Recording verified.'));
+  const earlierGold = h.app.snapshot();
+  assert.equal(
+    evaluateWorldResult(entry.course, earlierGold.records[0].proof, earlierGold.state).medal,
+    'gold',
+  );
+  // Join the production launch preparation before starting the second attempt.
+  // The result's own Retry action is exercised separately after both grades.
+  await h.app.startFlight(entry);
+  h.$('world-arm').click();
+  h.tick(medalTargets(entry.course).goldTicks + 2);
+  assert.equal(h.app.snapshot().state.status, 'active');
+  h.$('world-fire').emit('pointerdown', { pointerId: 11 });
+  h.tick(60);
+  h.$('world-fire').emit('pointerup', { pointerId: 11 });
+  assert.equal(h.app.snapshot().state.status, 'complete');
+  const panel = h.$('result-panel'),
+    actions = panel.querySelector('.continuous-result-actions'),
+    retry = [...actions.querySelectorAll('button')].find(
+      (node) => node.textContent === 'Fly again',
+    );
+  retry.focus();
+  assert.equal(
+    panel.querySelector('[data-world-medal-goal]'),
+    null,
+    'No goal before verification.',
+  );
+  await waitFor(() => panel.querySelector('[data-world-medal-goal]'));
+  const state = h.app.snapshot().state,
+    records = h.app.snapshot().records,
+    accepted = records.find(
+      (record) =>
+        record.status === 'verified' &&
+        record.diagnostic === 'complete' &&
+        record.proof.frames.length === state.ticks,
+    );
+  assert.ok(accepted, 'The real record owner accepts the native completed proof.');
+  assert.ok(
+    records.some((record) => record.id === earlierGold.records[0].id),
+    'An earlier Gold remains stored while this attempt is explained as Silver.',
+  );
+  const result = evaluateWorldResult(entry.course, accepted.proof, state),
+    goal = worldMedalGoal(result, state.ticks),
+    node = panel.querySelector('[data-world-medal-goal]');
+  assert.equal(result.medal, 'silver');
+  assert.equal(node.textContent, worldMedalGoalText(goal, 'en'));
+  assert.match(node.textContent, /Next: Gold/);
+  assert.equal(node.parentElement, panel.children[0]);
+  assert.equal(h.doc.activeElement, retry);
+  const nonPreferenceStorage = () =>
+    [...storage].filter(([key]) => key !== 'revealline.fpv.world-settings.v1');
+  const stored = nonPreferenceStorage();
+  for (const language of ['uk', 'en']) {
+    h.$('world-language').value = language;
+    h.$('world-language').emit('change');
+    assert.equal(node.textContent, worldMedalGoalText(goal, language));
+    assert.equal(panel.querySelector('[data-world-medal-goal]'), node);
+    assert.equal(panel.querySelector('.continuous-result-actions'), actions);
+    assert.equal(h.doc.activeElement, retry);
+    assert.deepEqual(h.app.snapshot().state, state);
+    assert.deepEqual(h.app.snapshot().records, records);
+    assert.deepEqual(nonPreferenceStorage(), stored);
+  }
+  retry.click();
+  await waitFor(() => h.app.snapshot().state.status === 'disarmed');
+  assert.equal(h.app.snapshot().state.ticks, 0);
+  assert.equal(panel.hidden, true);
+  assert.deepEqual(h.app.snapshot().records, records);
+});
+
+test('World authoring preview keeps its no-award result without next-medal guidance', async (t) => {
+  const previousLocale = getLocale();
+  setLocale('en', { persist: false });
+  t.after(() => setLocale(previousLocale, { persist: false }));
+  const h = fixture(t);
+  await h.app.ready;
+  const source = WORLD_CATALOGUE.find((item) => !item.legacy);
+  const entry = {
+    ...source,
+    course: {
+      ...source.course,
+      actors: [],
+      steps: {
+        'self-level': [{ type: 'survive', ticks: 1 }],
+        acro: [{ type: 'survive', ticks: 1 }],
+      },
+    },
+  };
+  await h.app.startFlight(entry, { preview: true });
+  h.$('world-arm').click();
+  h.tick(3);
+  await waitFor(() => h.$('result-panel').textContent.includes('Authoring preview'));
+  assert.equal(h.app.snapshot().state.status, 'complete');
+  assert.equal(h.$('result-panel').querySelector('[data-world-medal-goal]'), null);
+  assert.deepEqual(h.app.snapshot().records, []);
+});
 
 test('actual World settings keep an unsaved menu animation choice and Retry the same checkbox', async (t) => {
   const priorLocale = getLocale();
@@ -6510,4 +6778,985 @@ test('foreground stalls keep every World activity active with bounded catch-up',
       h.win.emit('blur');
       assert.equal(h.app.snapshot().state.status, 'paused');
     });
+});
+
+const worldsSupportSettle = () => new Promise((resolve) => setImmediate(resolve));
+async function worldsSupportFixture(t, options = {}) {
+  const previous = getLocale();
+  setLocale('en', { persist: false });
+  t.after(() => setLocale(previous, { persist: false }));
+  const h = fixture(t, options);
+  await h.app.ready;
+  assert.ok(h.$('worlds-support-summary-root'));
+  let reads = 0;
+  const original = h.win.navigator.getGamepads;
+  t.mock.method(h.win.navigator, 'getGamepads', function () {
+    reads++;
+    return original.call(this);
+  });
+  return { ...h, supportReads: () => reads };
+}
+function openWorldsSupport(h) {
+  h.$('lobby-settings').click();
+  h.$('worlds-settings-tab-data').click();
+  assert.equal(h.$('sim-settings').open, true);
+  assert.equal(h.$('worlds-settings-panel-data').hidden, false);
+}
+async function prepareWorldsSupport(h) {
+  h.$('support-summary-prepare').focus();
+  h.$('support-summary-prepare').click();
+  await waitFor(() => !h.$('support-summary-download').disabled);
+  return JSON.parse(h.$('support-summary-json').textContent);
+}
+
+test('Worlds native lobby Data reports unknown owners using its actual environment without device polls', async (t) => {
+  const h = await worldsSupportFixture(t);
+  h.win.navigator.storage = {
+    persisted: async () => true,
+    estimate: async () => ({ usage: 1, quota: 2 }),
+  };
+  openWorldsSupport(h);
+  const before = h.app.snapshot(),
+    reads = h.supportReads();
+  const value = await prepareWorldsSupport(h);
+  assert.equal(value.scope, 'worlds-game-shell');
+  assert.equal(value.game.host, 'fpv-worlds');
+  assert.equal(value.game.state, 'idle');
+  assert.deepEqual(value.build, { version: null, sourceRevision: null, packaged: null });
+  assert.equal(value.controller.freshness, 'unavailable');
+  assert.equal(value.game.saving.writable, null);
+  assert.equal(value.offline.support, 'unavailable');
+  assert.equal(value.storage.retention, 'granted');
+  assert.equal(h.supportReads(), reads);
+  assert.deepEqual(h.app.snapshot(), before);
+});
+
+for (const owner of [
+  'category',
+  'compact-back',
+  'close',
+  'tuning',
+  'blur',
+  'hidden',
+  'bfcache',
+  'width',
+  'dispose',
+])
+  test(`Worlds native Data retires pending support across ${owner} away/back`, async (t) => {
+    let finish,
+      calls = 0;
+    const held = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const h = await worldsSupportFixture(t);
+    h.win.innerWidth = h.doc.defaultView.innerWidth = owner === 'compact-back' ? 390 : 1000;
+    h.doc.defaultView.emit('resize');
+    h.win.navigator.storage = { persisted: () => (++calls === 1 ? held : Promise.resolve(false)) };
+    openWorldsSupport(h);
+    const output = h.$('support-summary-json'),
+      prepare = h.$('support-summary-prepare'),
+      download = h.$('support-summary-download');
+    prepare.click();
+    await worldsSupportSettle();
+    let closing;
+    if (owner === 'category') {
+      h.$('worlds-settings-tab-data').emit('keydown', { key: 'ArrowUp' });
+      h.$('worlds-settings-tab-data').click();
+    } else if (owner === 'compact-back') {
+      h.$('close-sim-settings').click();
+      assert.equal(h.$('sim-settings').open, true);
+      assert.equal(h.$('sim-settings').getAttribute('data-settings-view'), 'categories');
+      h.$('worlds-settings-tab-data').click();
+    } else if (owner === 'close') {
+      h.$('sim-settings').close();
+      openWorldsSupport(h);
+    } else if (owner === 'tuning') {
+      await openWorldTuning(h);
+      prepare.click();
+      assert.equal(calls, 1, 'An overlaid Settings dialog cannot prepare a report.');
+      const tuning = h.doc.querySelector('.fpv-tuning');
+      h.doc.emit('keydown', { key: 'Escape', code: 'Escape', target: tuning.querySelector('h2') });
+      h.doc.emit('keyup', { key: 'Escape', code: 'Escape', target: h.doc.activeElement });
+      assert.equal(tuning.open, false);
+      assert.equal(h.$('sim-settings').open, true);
+      h.$('worlds-settings-tab-data').click();
+    } else if (owner === 'blur') {
+      h.doc.focused = false;
+      h.win.emit('blur');
+      prepare.click();
+      assert.equal(calls, 1);
+      h.doc.focused = true;
+      h.win.emit('focus');
+    } else if (owner === 'hidden') {
+      h.doc.hidden = true;
+      h.doc.visibilityState = 'hidden';
+      h.doc.emit('visibilitychange');
+      prepare.click();
+      assert.equal(calls, 1);
+      h.doc.hidden = false;
+      h.doc.visibilityState = 'visible';
+      h.doc.emit('visibilitychange');
+    } else if (owner === 'bfcache') {
+      h.win.emit('pagehide', { persisted: true });
+      prepare.click();
+      assert.equal(calls, 1, 'A history-cached page cannot prepare before pageshow.');
+      h.win.emit('pageshow', { persisted: true });
+    } else if (owner === 'width') {
+      h.$('worlds-settings-tab-data').focus();
+      h.win.innerWidth = h.doc.defaultView.innerWidth = 320;
+      h.doc.defaultView.emit('resize');
+      h.win.innerWidth = h.doc.defaultView.innerWidth = 1000;
+      h.doc.defaultView.emit('resize');
+    } else {
+      closing = h.app.dispose();
+      assert.equal(output.textContent, '');
+      assert.equal(
+        prepare.getAttribute('aria-busy'),
+        'false',
+        'Disposal retires before asynchronous cleanup.',
+      );
+    }
+    const focused = h.doc.activeElement;
+    finish(true);
+    await worldsSupportSettle();
+    await worldsSupportSettle();
+    assert.equal(output.textContent, '');
+    assert.equal(download.disabled, true);
+    assert.equal(h.doc.activeElement, focused);
+    if (owner === 'dispose') {
+      prepare.click();
+      download.click();
+      assert.equal(calls, 1);
+      await closing;
+    } else assert.equal((await prepareWorldsSupport(h)).storage.retention, 'not-granted');
+  });
+
+for (const preview of [false, true])
+  test(`Worlds support preserves a paused ${preview ? 'authoring preview' : 'flight'}, reuses physical presence and exports the exact EN/UK document`, async (t) => {
+    const writes = [];
+    const values = new Map();
+    const h = await worldsSupportFixture(t, {
+      storage: {
+        get: (key) => values.get(key),
+        set(key, value) {
+          writes.push(key);
+          values.set(key, value);
+        },
+      },
+    });
+    const pad = menuPad();
+    pad.id = 'private-worlds-controller';
+    h.pads.push(pad);
+    await h.app.startFlight(
+      WORLD_CATALOGUE.find((entry) => !entry.legacy && !entry.beginner),
+      { preview },
+    );
+    h.$('world-arm').click();
+    h.tick(5);
+    const recoveryKey = 'revealline.world-enemy-stats-recovery.v1',
+      beforePause = writes.length,
+      checkpointWrites = writes.filter((key) => key === recoveryKey).length;
+    h.app.pause();
+    assert.equal(h.app.snapshot().state.status, 'paused');
+    h.win.innerWidth = h.doc.defaultView.innerWidth = 1000;
+    h.doc.defaultView.emit('resize');
+    openWorldsSupport(h);
+    h.tick();
+    if (!preview) {
+      // Both native pause actions finish their existing IndexedDB checkpoint
+      // before saveRecovery writes this exact local metadata completion marker.
+      await waitFor(
+        () => writes.filter((key) => key === recoveryKey).length === checkpointWrites + 2,
+      );
+      assert.deepEqual(writes.slice(beforePause), [recoveryKey, recoveryKey]);
+    } else assert.deepEqual(writes.slice(beforePause), []);
+    const before = h.app.snapshot(),
+      reads = h.supportReads(),
+      saveWrites = writes.length;
+    const report = await prepareWorldsSupport(h);
+    assert.equal(report.game.state, 'paused');
+    assert.equal(report.controller.status, 'connected');
+    assert.equal(report.controller.assigned, null);
+    assert.equal(report.controller.neutral, null);
+    assert.equal(report.controller.confirmBlocked, null);
+    assert.equal(report.game.saving.writable, null);
+    assert.match(h.$('support-summary-controller').textContent, /Connected controller observed/);
+    assert.doesNotMatch(JSON.stringify(report), /private-worlds|buttons|axes|profile|devices/);
+    assert.equal(h.supportReads(), reads);
+    assert.equal(writes.length, saveWrites);
+    assert.deepEqual(h.app.snapshot().state, before.state);
+    assert.deepEqual(h.app.snapshot().records, before.records);
+    assert.deepEqual(h.app.snapshot().checkpointPractice, before.checkpointPractice);
+    h.tick(3);
+    assert.deepEqual(JSON.parse(h.$('support-summary-json').textContent), report);
+    h.$('worlds-settings-tab-data').focus();
+    h.win.innerWidth = h.doc.defaultView.innerWidth = 900;
+    h.doc.defaultView.emit('resize');
+    assert.deepEqual(JSON.parse(h.$('support-summary-json').textContent), report);
+    const blobs = [];
+    h.win.URL = {
+      createObjectURL(blob) {
+        blobs.push(blob);
+        return 'blob:worlds-support';
+      },
+      revokeObjectURL() {},
+    };
+    h.$('support-summary-download').focus();
+    h.$('support-summary-download').click();
+    await waitFor(() => blobs.length === 1);
+    assert.deepEqual(JSON.parse(await blobs[0].text()), report);
+    setLocale('uk', { persist: false });
+    assert.match(h.$('support-summary-controller').textContent, /Виявлено під’єднаний контролер/);
+    assert.equal(h.doc.activeElement, h.$('support-summary-download'));
+    assert.equal(writes.length, saveWrites);
+  });
+
+for (const section of [false, true])
+  test(`Worlds support distinguishes exhausted ${section ? 'section' : 'unfinished'} playback from flight completion`, async (t) => {
+    const h = await worldsSupportFixture(t);
+    await initWorldRuntime();
+    const entry = WORLD_CATALOGUE.find((item) => !item.legacy),
+      flight = createWorldFlight({ course: entry.course }),
+      recorder = createWorldRecorder(flight);
+    flight.arm();
+    for (let i = 0; i < 4; i++) {
+      flight.step({ roll: 0, pitch: 0, yaw: 0, throttle: 0, actions: 0 });
+      recorder.record();
+    }
+    assert.equal(flight.snapshot().status, 'active');
+    const proof = recorder.export(),
+      original = structuredClone(proof);
+    flight.dispose();
+    await h.app.startFlight(
+      entry,
+      section
+        ? { checkpoint: { mode: proof.mode, index: 0, proof, watch: true } }
+        : { replayProof: proof },
+    );
+    h.tick(12);
+    const before = h.app.snapshot();
+    assert.equal(before.replay.finished, true);
+    assert.equal(before.state.status, 'paused');
+    openWorldsSupport(h);
+    const reads = h.supportReads(),
+      report = await prepareWorldsSupport(h);
+    assert.equal(report.game.state, 'playback-ended');
+    assert.match(h.$('support-summary-game').textContent, /Playback ended/);
+    assert.deepEqual(h.app.snapshot().state, before.state);
+    assert.deepEqual(h.app.snapshot().records, before.records);
+    assert.deepEqual(h.app.snapshot().checkpointPractice, before.checkpointPractice);
+    assert.deepEqual(proof, original);
+    assert.equal(h.supportReads(), reads);
+    setLocale('uk', { persist: false });
+    assert.match(h.$('support-summary-game').textContent, /Перегляд завершено/);
+    assert.equal(h.doc.activeElement, h.$('support-summary-prepare'));
+  });
+
+test('Worlds support leaves in-progress playback paused until its existing Resume action', async (t) => {
+  const h = await worldsSupportFixture(t);
+  await initWorldRuntime();
+  const entry = WORLD_CATALOGUE.find((item) => !item.legacy),
+    flight = createWorldFlight({ course: entry.course }),
+    recorder = createWorldRecorder(flight);
+  flight.arm();
+  for (let i = 0; i < 8; i++) {
+    flight.step({ roll: 0, pitch: 0, yaw: 0, throttle: 0, actions: 0 });
+    recorder.record();
+  }
+  const proof = recorder.export();
+  flight.dispose();
+  await h.app.startFlight(entry, { replayProof: proof });
+  h.tick(3);
+  h.win.innerWidth = h.doc.defaultView.innerWidth = 1000;
+  h.doc.defaultView.emit('resize');
+  openWorldsSupport(h);
+  const before = h.app.snapshot();
+  assert.equal(before.replay.finished, false);
+  assert.equal(before.state.status, 'paused');
+  assert.equal((await prepareWorldsSupport(h)).game.state, 'paused');
+  assert.deepEqual(h.app.snapshot().state, before.state);
+  h.$('close-sim-settings').click();
+  assert.equal(h.$('sim-settings').open, false);
+  h.$('world-arm').click();
+  h.tick(2);
+  assert.ok(h.app.snapshot().state.ticks > before.state.ticks);
+  assert.deepEqual(h.app.snapshot().records, before.records);
+});
+
+test('Worlds support keeps native unscored regional preparation paused and unchanged', async (t) => {
+  const [{ createEnduranceFixture }, { regionalReviewEntry }] = await Promise.all([
+    import('../../authoring/fpv-worlds/regions/endurance-fixture.mjs'),
+    import('../../optional-practice/civilian-fpv/regional-session.mjs'),
+  ]);
+  const { terrain } = await createEnduranceFixture();
+  const h = await worldsSupportFixture(t, {
+    rendererFactory: () => ({
+      available: true,
+      setPresentation() {},
+      setCourse() {},
+      setQuality() {},
+      setDrone() {},
+      setGhost() {},
+      setPath() {},
+      draw() {},
+      dispose() {},
+      setRegional() {},
+      async prepareRegionalFrame() {},
+      async prepare() {
+        return true;
+      },
+    }),
+  });
+  await h.app.startFlight(
+    regionalReviewEntry({ manifest: terrain.manifest, source: terrain.source }),
+  );
+  openWorldsSupport(h);
+  h.tick();
+  const before = h.app.snapshot(),
+    reads = h.supportReads();
+  assert.equal(before.state.status, 'paused');
+  assert.equal(before.state.unscored, true);
+  const report = await prepareWorldsSupport(h);
+  assert.equal(report.game.state, 'paused');
+  assert.equal(report.game.saving.writable, null);
+  assert.equal(h.supportReads(), reads);
+  assert.deepEqual(h.app.snapshot().state, before.state);
+  assert.deepEqual(h.app.snapshot().records, before.records);
+  assert.deepEqual(h.app.snapshot().checkpointPractice, before.checkpointPractice);
+});
+
+test('Worlds support reports actual fatal contact as failed while the flight remains owned and inspectable', async (t) => {
+  const h = await worldsSupportFixture(t);
+  const source = WORLD_CATALOGUE.find((entry) => !entry.legacy && !entry.beginner),
+    course = structuredClone(source.course);
+  course.rules.playerHealth = 1;
+  course.rules.collisionDamage = 1000;
+  course.spawn.y = Math.min(course.bounds.max.y - 1000, course.bounds.min.y + 6000);
+  await h.app.startFlight(
+    { ...source, course, sourceCourse: course, appearanceCourse: course },
+    { preview: true },
+  );
+  h.$('world-arm').click();
+  for (let i = 0; i < 250 && h.app.snapshot().state.status === 'active'; i++) h.tick();
+  const failed = h.app.snapshot().state;
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.health, 0);
+  assert.ok(failed.ticks > 0, 'A real model transaction produced the failure before disposal.');
+  openWorldsSupport(h);
+  const before = h.app.snapshot();
+  const report = await prepareWorldsSupport(h);
+  assert.equal(report.game.state, 'failed');
+  assert.match(h.$('support-summary-game').textContent, /Flight failed/);
+  assert.deepEqual(h.app.snapshot().state, before.state);
+  setLocale('uk', { persist: false });
+  assert.match(h.$('support-summary-game').textContent, /Політ завершився невдачею/);
+  assert.equal(h.doc.activeElement, h.$('support-summary-prepare'));
+});
+
+test('Worlds retains exactly one explicit controller Arm observation and preparation cannot reuse it as a normal frame', async (t) => {
+  const h = await worldsSupportFixture(t);
+  await h.app.startFlight(WORLD_CATALOGUE.find((entry) => !entry.legacy && !entry.beginner));
+  h.pads.push(menuPad());
+  h.$('flight-source').value = 'controller';
+  h.$('flight-source').emit('change');
+  const before = h.supportReads();
+  h.$('world-arm').click();
+  assert.equal(
+    h.supportReads() - before,
+    1,
+    'The existing explicit Arm read has no added hardware poll.',
+  );
+  openWorldsSupport(h);
+  const reads = h.supportReads(),
+    report = await prepareWorldsSupport(h);
+  assert.equal(report.controller.freshness, 'unavailable');
+  assert.equal(h.supportReads(), reads);
+});
+
+for (const api of ['empty', 'missing', 'throwing'])
+  test(`Worlds support reports ${api} Gamepad API observations without new reads during Prepare`, async (t) => {
+    const h = await worldsSupportFixture(t);
+    openWorldsSupport(h);
+    let calls = 0;
+    if (api === 'missing') delete h.win.navigator.getGamepads;
+    else
+      h.win.navigator.getGamepads = function () {
+        assert.equal(this, h.win.navigator);
+        calls++;
+        if (api === 'throwing') throw new Error('private-worlds-api-error');
+        return [];
+      };
+    h.tick();
+    const before = calls,
+      report = await prepareWorldsSupport(h);
+    assert.equal(report.controller.status, api === 'empty' ? 'disconnected' : 'unavailable');
+    assert.equal(calls, before);
+    assert.equal(report.controller.assigned, null);
+    assert.equal(report.controller.neutral, null);
+    assert.equal(report.controller.confirmBlocked, null);
+    assert.doesNotMatch(JSON.stringify(report), /private-worlds-api-error/);
+    if (api === 'empty')
+      assert.equal(
+        h.$('support-summary-controller').textContent,
+        'No connected controller was observed.',
+      );
+  });
+
+const WORLD_STORAGE_COPY = {
+  ready: {
+    en: 'Worlds and recordings are saved on this device. Export backups before clearing browser data.',
+    uk: 'Світи та записи збережено на цьому пристрої. Експортуйте копії перед очищенням даних браузера.',
+  },
+  unavailable: {
+    en: 'Durable storage is unavailable. Export your work before leaving.',
+    uk: 'Постійне сховище недоступне. Експортуйте роботу перед виходом.',
+  },
+  granted: {
+    en: 'Persistent storage granted. Keep an exported backup too.',
+    uk: 'Постійне сховище надано. Зберігайте також експортовану копію.',
+  },
+  denied: {
+    en: 'Persistent storage was not granted. Export packs and recordings as backups.',
+    uk: 'Постійне сховище не надано. Експортуйте пакунки та записи.',
+  },
+};
+function worldStorageDeferred() {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+async function completeWorldStorageRequest(request, value, error = false) {
+  if (error) request.reject(value);
+  else request.resolve(value);
+  // Await the exact permission result and the native event wrapper's rejection
+  // continuation; no game frame, database refresh or arbitrary timer is needed.
+  await request.promise.catch(() => {});
+  await Promise.resolve();
+}
+function worldStorageFixture(t, { unavailable = [], holdHydration = false, ...options } = {}) {
+  const previous = getLocale();
+  setLocale('en', { persist: false });
+  t.after(() => setLocale(previous, { persist: false }));
+  const database = new IDBFactory(),
+    observations = [],
+    requests = [];
+  let releaseHydration,
+    hydrationReleased = false;
+  const release = () => {
+    hydrationReleased = true;
+    const finish = releaseHydration;
+    releaseHydration = null;
+    finish?.();
+  };
+  t.after(release);
+  const transaction = IDBDatabase.prototype.transaction;
+  t.mock.method(IDBDatabase.prototype, 'transaction', function (...args) {
+    observations.push(['transaction', this.name, args[0], args[1]]);
+    return transaction.apply(this, args);
+  });
+  const indexedDB = {
+    open(name, version) {
+      observations.push(['open', name]);
+      if (unavailable.includes(name)) throw new Error(`Unavailable test store: ${name}`);
+      const request = database.open(name, version);
+      if (holdHydration && name === 'revealline-fpv-worlds-v1')
+        request.addEventListener(
+          'success',
+          (event) => {
+            if (!hydrationReleased) {
+              event.stopImmediatePropagation();
+              releaseHydration = () => request.onsuccess.call(request, event);
+            }
+          },
+          { once: true },
+        );
+      return request;
+    },
+  };
+  const h = fixture(t, { indexedDB, ...options });
+  h.win.navigator.storage = {
+    persist() {
+      assert.equal(
+        this === h.win.navigator.storage,
+        true,
+        'The native storage API keeps its receiver.',
+      );
+      const request = worldStorageDeferred();
+      requests.push(request);
+      return request.promise;
+    },
+  };
+  return {
+    ...h,
+    observations,
+    requests,
+    releaseHydration: release,
+    hydrationHeld: () => Boolean(releaseHydration),
+  };
+}
+function worldStorageLanguage(h, language, expected) {
+  const field = h.$('world-language'),
+    before = h.observations.length,
+    prompts = h.requests.length;
+  field.focus();
+  field.value = language;
+  field.emit('change');
+  assert.equal(
+    h.$('storage-status').textContent,
+    expected ? WORLD_STORAGE_COPY[expected][language] : '',
+  );
+  assert.equal(
+    h.doc.activeElement === field,
+    true,
+    `Repainting status preserves language focus (actual #${h.doc.activeElement?.id ?? 'none'}).`,
+  );
+  assert.equal(
+    h.observations.length,
+    before,
+    'Language changes add no database open or transaction.',
+  );
+  assert.equal(h.requests.length, prompts, 'Language changes add no persistence request.');
+}
+for (const unavailable of [
+  [],
+  ['revealline-fpv-worlds-v1'],
+  ['revealline.fpv.world-records.v1'],
+  ['revealline-fpv-worlds-v1', 'revealline.fpv.world-records.v1'],
+])
+  test(`World storage status translates hydrated availability with ${unavailable.length ? unavailable.join('+') : 'both stores'}`, async (t) => {
+    const h = worldStorageFixture(t, { unavailable });
+    await h.app.ready;
+    const state = unavailable.length ? 'unavailable' : 'ready';
+    assert.equal(h.$('storage-status').textContent, WORLD_STORAGE_COPY[state].en);
+    for (const language of ['uk', 'en', 'uk']) worldStorageLanguage(h, language, state);
+  });
+for (const granted of [true, false])
+  test(`World storage status translates a pending and completed ${granted ? 'granted' : 'denied'} request without a second prompt`, async (t) => {
+    const h = worldStorageFixture(t);
+    await h.app.ready;
+    h.$('persistent-storage').click();
+    assert.equal(h.requests.length, 1);
+    worldStorageLanguage(h, 'uk', 'ready');
+    await completeWorldStorageRequest(h.requests[0], granted);
+    const state = granted ? 'granted' : 'denied';
+    assert.equal(h.$('storage-status').textContent, WORLD_STORAGE_COPY[state].uk);
+    for (const language of ['en', 'uk', 'en']) worldStorageLanguage(h, language, state);
+    assert.equal(h.requests.length, 1);
+  });
+for (const granted of [true, false])
+  test(`World storage status retains an early ${granted ? 'granted' : 'denied'} result when older hydration completes`, async (t) => {
+    const h = worldStorageFixture(t, { holdHydration: true });
+    await waitFor(h.hydrationHeld);
+    h.$('persistent-storage').click();
+    await completeWorldStorageRequest(h.requests[0], granted);
+    const state = granted ? 'granted' : 'denied';
+    worldStorageLanguage(h, 'uk', state);
+    h.releaseHydration();
+    await h.app.ready;
+    assert.equal(h.$('storage-status').textContent, WORLD_STORAGE_COPY[state].uk);
+    worldStorageLanguage(h, 'en', state);
+  });
+test('World storage status still hydrates while a permission request is pending and preserves that result on rejection', async (t) => {
+  const h = worldStorageFixture(t, { holdHydration: true });
+  await waitFor(h.hydrationHeld);
+  h.$('persistent-storage').click();
+  assert.equal(h.$('storage-status').textContent, '');
+  worldStorageLanguage(h, 'uk', null);
+  h.releaseHydration();
+  await h.app.ready;
+  worldStorageLanguage(h, 'uk', 'ready');
+  await completeWorldStorageRequest(h.requests[0], new Error('Permission test rejected'), true);
+  assert.equal(h.$('studio-status').textContent, 'Permission test rejected');
+  assert.equal(h.$('storage-status').textContent, WORLD_STORAGE_COPY.ready.uk);
+  worldStorageLanguage(h, 'en', 'ready');
+});
+for (const stale of ['granted', 'denied', 'error'])
+  test(`World storage status ignores an older ${stale} request after a newer accepted result`, async (t) => {
+    const h = worldStorageFixture(t);
+    await h.app.ready;
+    h.$('persistent-storage').click();
+    h.$('persistent-storage').click();
+    assert.equal(h.requests.length, 2);
+    const granted = stale !== 'granted',
+      state = granted ? 'granted' : 'denied';
+    await completeWorldStorageRequest(h.requests[1], granted);
+    worldStorageLanguage(h, 'uk', state);
+    const errorBefore = h.$('studio-status').textContent;
+    await completeWorldStorageRequest(
+      h.requests[0],
+      stale === 'error' ? new Error('Stale rejection') : stale === 'granted',
+      stale === 'error',
+    );
+    assert.equal(h.$('storage-status').textContent, WORLD_STORAGE_COPY[state].uk);
+    assert.equal(
+      h.$('studio-status').textContent,
+      errorBefore,
+      'A retired request cannot publish an error.',
+    );
+    worldStorageLanguage(h, 'en', state);
+  });
+test('World storage status preserves the previous accepted result when the newest request rejects', async (t) => {
+  const h = worldStorageFixture(t);
+  await h.app.ready;
+  h.$('persistent-storage').click();
+  await completeWorldStorageRequest(h.requests[0], true);
+  h.$('persistent-storage').click();
+  worldStorageLanguage(h, 'uk', 'granted');
+  await completeWorldStorageRequest(h.requests[1], new Error('Newest rejection'), true);
+  assert.equal(h.$('studio-status').textContent, 'Newest rejection');
+  worldStorageLanguage(h, 'en', 'granted');
+});
+test('World storage status cannot revive an older request after the latest request rejects', async (t) => {
+  const h = worldStorageFixture(t);
+  await h.app.ready;
+  h.$('persistent-storage').click();
+  h.$('persistent-storage').click();
+  await completeWorldStorageRequest(h.requests[1], new Error('Latest pending rejection'), true);
+  assert.equal(h.$('studio-status').textContent, 'Latest pending rejection');
+  worldStorageLanguage(h, 'uk', 'ready');
+  await completeWorldStorageRequest(h.requests[0], true);
+  worldStorageLanguage(h, 'en', 'ready');
+  assert.equal(h.$('studio-status').textContent, 'Latest pending rejection');
+});
+for (const missing of [true, false])
+  test(`World storage status preserves the existing ${missing ? 'missing persistence API' : 'synchronous API error'} behavior`, async (t) => {
+    const h = worldStorageFixture(t);
+    await h.app.ready;
+    if (missing) delete h.win.navigator.storage.persist;
+    else
+      h.win.navigator.storage.persist = () => {
+        throw new Error('Native persistence error');
+      };
+    h.$('persistent-storage').click();
+    if (missing)
+      await waitFor(() => h.$('storage-status').textContent === WORLD_STORAGE_COPY.denied.en);
+    else await waitFor(() => h.$('studio-status').textContent === 'Native persistence error');
+    worldStorageLanguage(h, 'uk', missing ? 'denied' : 'ready');
+    assert.equal(h.requests.length, 0);
+  });
+for (const rejected of [false, true])
+  test(`World storage status ignores ${rejected ? 'rejected' : 'granted'} permission completion after synchronous disposal`, async (t) => {
+    const h = worldStorageFixture(t);
+    await h.app.ready;
+    const output = h.$('storage-status'),
+      errors = h.$('studio-status');
+    h.$('persistent-storage').click();
+    const before = output.textContent,
+      errorBefore = errors.textContent;
+    const closing = h.app.dispose();
+    h.$('persistent-storage').click();
+    assert.equal(
+      h.requests.length,
+      1,
+      'Disposal blocks another prompt before async listener cleanup.',
+    );
+    await completeWorldStorageRequest(
+      h.requests[0],
+      rejected ? new Error('Disposed permission rejection') : true,
+      rejected,
+    );
+    assert.equal(output.textContent, before);
+    assert.equal(errors.textContent, errorBefore);
+    await closing;
+    assert.equal(output.textContent, before);
+  });
+test('World storage status language repaint preserves a real paused flight, checkpoint, records and native focus', async (t) => {
+  const values = new Map(),
+    writes = [];
+  const h = worldStorageFixture(t, {
+    storage: {
+      get: (key) => values.get(key),
+      set(key, value) {
+        writes.push(key);
+        values.set(key, value);
+      },
+    },
+  });
+  await h.app.ready;
+  await h.app.startFlight(WORLD_CATALOGUE.find((entry) => !entry.legacy && !entry.beginner));
+  h.$('world-arm').click();
+  h.tick(5);
+  const recoveryKey = 'revealline.world-enemy-stats-recovery.v1',
+    checkpointWrites = writes.filter((key) => key === recoveryKey).length;
+  h.app.pause();
+  openWorldsSupport(h);
+  await waitFor(() => writes.filter((key) => key === recoveryKey).length === checkpointWrites + 2);
+  const before = h.app.snapshot(),
+    checkpoint = values.get(recoveryKey);
+  assert.equal(before.state.status, 'paused');
+  for (const language of ['uk', 'en', 'uk']) worldStorageLanguage(h, language, 'ready');
+  const after = h.app.snapshot();
+  assert.deepEqual(after.state, before.state);
+  assert.deepEqual(after.records, before.records);
+  assert.deepEqual(after.checkpointPractice, before.checkpointPractice);
+  assert.equal(values.get(recoveryKey), checkpoint);
+  assert.equal(writes.filter((key) => key === recoveryKey).length, checkpointWrites + 2);
+  assert.equal(h.$('sim-settings').open, true);
+});
+
+for (const locale of ['en', 'uk'])
+  test(`World ${locale} comfort presets preserve the paused flight through preview, Retry and Undo`, async (t) => {
+    const priorLocale = getLocale();
+    setLocale(locale, { persist: false });
+    t.after(() => setLocale(priorLocale, { persist: false }));
+    const displayKey = 'revealline.display.v1',
+      menuKey = 'revealline.menu-animation.v1',
+      data = new Map(),
+      writes = [];
+    let working = true;
+    const h = fixture(t, {
+      url: `https://example.test/optional-practice/fpv-worlds/index.html?lang=${locale}`,
+      storage: {
+        get: (key) => data.get(key),
+        set(key, value) {
+          if ([displayKey, menuKey].includes(key)) {
+            writes.push([key, value]);
+            if (!working) throw new DOMException('Modeled full storage', 'QuotaExceededError');
+          }
+          data.set(key, value);
+        },
+      },
+    });
+    await h.app.ready;
+    await h.app.startFlight(
+      WORLD_CATALOGUE.find((item) => !item.legacy && !item.beginner && item.activity !== 'hunt'),
+    );
+    h.$('world-arm').click();
+    h.tick(4);
+    h.$('world-flight-menu').click();
+    h.$('worlds-shell-action-pause-settings').click();
+    h.$('worlds-settings-tab-accessibility').click();
+    const prefix = 'worlds-settings-panel-accessibility-comfort-',
+      preset = (suffix) => h.$(`${prefix}${suffix}`),
+      paused = h.app.snapshot(),
+      controls = ['flight-mode', 'flight-source', 'flight-camera', 'world-fov', 'world-tilt'],
+      configuration = controls.map((id) => h.$(id).value);
+    assert.equal(paused.state.status, 'paused');
+    assert.equal(preset('apply').closest('[hidden],[inert]'), null);
+    preset('choice').value = 'clear';
+    preset('choice').emit('change');
+    preset('choice').value = 'comfort';
+    preset('choice').emit('change');
+    assert.equal(
+      writes.length,
+      0,
+      'Opening and changing the preview must not persist preferences.',
+    );
+    working = false;
+    preset('apply').focus();
+    preset('apply').click();
+    assert.equal(h.$('worlds-global-textSize').value, 'large');
+    assert.equal(h.$('worlds-global-menuAnimation').checked, false);
+    assert.match(
+      preset('status').textContent,
+      locale === 'en' ? /Session only/ : /Лише в цьому сеансі/,
+    );
+    assert.equal(h.doc.activeElement, preset('apply'));
+    working = true;
+    preset('apply').click();
+    assert.deepEqual(JSON.parse(data.get(displayKey)), {
+      textFace: 'plain',
+      textSize: 'large',
+      reducedEffects: true,
+    });
+    assert.equal(data.get(menuKey), 'off');
+    assert.doesNotMatch(preset('status').textContent, /Session only|Лише в цьому сеансі/);
+    h.tick(4);
+    assert.deepEqual(h.app.snapshot().state, paused.state);
+    preset('undo').focus();
+    preset('undo').click();
+    assert.deepEqual(JSON.parse(data.get(displayKey)), {
+      textFace: 'pixel',
+      textSize: 'standard',
+      reducedEffects: false,
+    });
+    assert.equal(data.get(menuKey), 'on');
+    assert.equal(h.doc.activeElement, preset('apply'));
+    assert.deepEqual(
+      controls.map((id) => h.$(id).value),
+      configuration,
+    );
+    const after = h.app.snapshot();
+    for (const key of ['course', 'state', 'appearance', 'modePractice', 'records', 'inputDisplay'])
+      assert.deepEqual(after[key], paused[key], `${key} stays owned by the paused flight.`);
+    assert.equal(h.$('sim-settings').open, true);
+    const retainedApply = preset('apply');
+    await h.app.dispose();
+    const finalWrites = writes.length;
+    retainedApply.click();
+    h.win.emit('pageshow', { persisted: true });
+    assert.equal(writes.length, finalWrites);
+    assert.equal(h.doc.querySelector('.comfort-presets'), null);
+  });
+
+test('World ordinary result copy changes language in place before and after verification and retires on a new flight', async (t) => {
+  const priorLocale = getLocale();
+  setLocale('en', { persist: false });
+  t.after(() => setLocale(priorLocale, { persist: false }));
+  const storage = new Map(),
+    h = fixture(t, { storage });
+  await h.app.ready;
+  const source = WORLD_CATALOGUE.find((item) => !item.legacy && !item.beginner);
+  const entry = {
+    ...source,
+    course: {
+      ...source.course,
+      actors: [],
+      steps: {
+        'self-level': [{ type: 'survive', ticks: 1 }],
+        acro: [{ type: 'survive', ticks: 1 }],
+      },
+    },
+  };
+  await h.app.startFlight(entry);
+  h.$('world-arm').click();
+  h.tick(3);
+  const panel = h.$('result-panel'),
+    details = panel.children[0],
+    checking = details.querySelector('p'),
+    actions = panel.querySelector('.continuous-result-actions'),
+    choose = [...actions.querySelectorAll('button')].find(
+      (node) => node.textContent === 'Choose mission',
+    );
+  choose.focus();
+  const language = (value) => {
+    h.$('world-language').value = value;
+    h.$('world-language').emit('change');
+  };
+  language('uk');
+  assert.equal(details.querySelector('h2').textContent, 'Завдання виконано');
+  assert.equal(checking.textContent, 'Перевірка запису…');
+  assert.equal(choose.textContent, 'Вибрати місію');
+  assert.equal(h.doc.activeElement, choose);
+  assert.equal(panel.querySelector('.continuous-result-actions'), actions);
+  await waitFor(() => details.textContent.includes('Запис перевірено.'));
+  const state = h.app.snapshot().state,
+    records = h.app.snapshot().records,
+    nodes = [...panel.querySelectorAll('h2,p,small,button,summary,th,td,strong')],
+    verified = details.querySelector('p'),
+    metrics = details.querySelector('small'),
+    stars = details.querySelector('.result-stars'),
+    splits = panel.querySelector('.sector-summary');
+  assert.equal(records.length, 1);
+  assert.equal(records[0].status, 'verified');
+  assert.ok(splits, 'The real completed sector has a retained disclosure.');
+  splits.open = true;
+  const saved = () => [...storage].filter(([key]) => key !== 'revealline.fpv.world-settings.v1');
+  const stored = saved();
+  const buttonNames = [
+    'Fly again',
+    'Back to lobby',
+    'Random level',
+    'Choose mission',
+    'Home',
+    'Watch this section',
+    'Practise longest section',
+    'Watch your flight',
+    'Random next flight',
+  ];
+  for (const value of ['en', 'uk', 'en']) {
+    language(value);
+    assert.deepEqual([...panel.querySelectorAll('h2,p,small,button,summary,th,td,strong')], nodes);
+    assert.equal(h.doc.activeElement, choose);
+    assert.equal(splits.open, true);
+    assert.deepEqual(h.app.snapshot().state, state);
+    assert.deepEqual(h.app.snapshot().records, records);
+    assert.deepEqual(saved(), stored);
+    assert.equal(
+      verified.textContent,
+      value === 'uk' ? 'Запис перевірено.' : 'Recording verified.',
+    );
+    assert.equal(
+      metrics.textContent,
+      `${(state.ticks / 50).toFixed(2)} ${value === 'uk' ? 'с' : 's'} · 0 ${value === 'uk' ? 'контактів' : 'contacts'}`,
+    );
+    assert.equal(stars.getAttribute('aria-label'), value === 'uk' ? '3 з 3 зірок' : '3 of 3 stars');
+    assert.match(
+      details.textContent,
+      value === 'uk' ? /Медаль: золото · Бали: \d+/ : /Medal: gold · Score: \d+/,
+    );
+    assert.equal(
+      splits.querySelector('summary').textContent,
+      value === 'uk' ? 'Час пройдених ділянок' : 'Completed sector times',
+    );
+    const labels = [...panel.querySelectorAll('button')].map((node) => node.textContent);
+    if (value === 'en') for (const name of buttonNames) assert.ok(labels.includes(name), name);
+    else
+      for (const name of [
+        'Летіти ще раз',
+        'До меню',
+        'Випадковий рівень',
+        'Вибрати місію',
+        'Додому',
+        'Переглянути цю ділянку',
+        'Тренувати найдовшу ділянку',
+        'Переглянути свій політ',
+        'Випадковий наступний політ',
+      ])
+        assert.ok(labels.includes(name), name);
+    const flow = actions.querySelector('.continuous-play-controls');
+    assert.equal(
+      flow.querySelector('button').textContent,
+      value === 'uk' ? 'Залишитися тут' : 'Stay here',
+    );
+  }
+  const retired = details.querySelector('h2');
+  await h.app.startFlight(entry);
+  assert.equal(panel.hidden, true);
+  const nextAttempt = h.app.snapshot().state;
+  language('uk');
+  assert.equal(
+    retired.textContent,
+    'Challenge complete',
+    'Starting a new attempt retires the previous result bindings.',
+  );
+  assert.deepEqual(h.app.snapshot().state, nextAttempt);
+  assert.deepEqual(h.app.snapshot().records, records);
+});
+
+test('World ordinary preview defeat keeps its unscored result and action nodes across language changes', async (t) => {
+  const priorLocale = getLocale();
+  setLocale('en', { persist: false });
+  t.after(() => setLocale(priorLocale, { persist: false }));
+  const h = fixture(t);
+  await h.app.ready;
+  const source = WORLD_CATALOGUE.find((item) => !item.legacy && !item.beginner);
+  const entry = {
+    ...source,
+    course: { ...source.course, rules: { ...source.course.rules, maxTicks: 1 } },
+  };
+  await h.app.startFlight(entry, { preview: true });
+  h.$('world-arm').click();
+  h.tick(3);
+  const panel = h.$('result-panel'),
+    actions = panel.querySelector('.continuous-result-actions'),
+    retry = [...actions.querySelectorAll('button')].find(
+      (node) => node.textContent === 'Fly again',
+    );
+  await waitFor(() =>
+    panel.textContent.includes('Authoring preview · no rewards or completion earned.'),
+  );
+  const heading = panel.querySelector('h2'),
+    state = h.app.snapshot().state;
+  retry.focus();
+  for (const value of ['uk', 'en']) {
+    h.$('world-language').value = value;
+    h.$('world-language').emit('change');
+    assert.equal(panel.querySelector('h2'), heading);
+    assert.equal(heading.textContent, value === 'uk' ? 'Політ завершено' : 'Flight ended');
+    assert.match(
+      panel.textContent,
+      value === 'uk'
+        ? /Авторський перегляд · без нагород і зарахування./
+        : /Authoring preview · no rewards or completion earned./,
+    );
+    assert.equal(retry.textContent, value === 'uk' ? 'Летіти ще раз' : 'Fly again');
+    assert.equal(h.doc.activeElement, retry);
+    assert.equal(panel.querySelector('.continuous-result-actions'), actions);
+    assert.deepEqual(h.app.snapshot().state, state);
+    assert.deepEqual(h.app.snapshot().records, []);
+  }
 });

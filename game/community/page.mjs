@@ -2,6 +2,8 @@ import { createCreatorStore } from '../creator/installed.mjs';
 import { createCommunityAccountClient } from './account.mjs';
 import { createCommunityClient } from './client.mjs';
 import { attachCommunityReadiness, communityRequest, probeCommunityService } from './readiness.mjs';
+import { confirmCommunityRemoval } from './removal-review.mjs';
+import { captureCommunityActionFocus } from './action-focus.mjs';
 import { createCommunityDownloadStore } from './download-store.mjs';
 import { createCommunityLibrary } from './library.mjs';
 import { createCommunityPublisher } from './publisher.mjs';
@@ -69,7 +71,8 @@ localizedText($('open-installed'), () =>
 const selectedCatalog = () => ({ query: $('search').value, installed: $('filter').value });
 const sameCatalog = (left, right) =>
   left?.query === right.query && left?.installed === right.installed;
-const localCatalogSelected = () => $('filter').value === 'installed';
+localizedText($('open-recovery'), localizedMessage('interface:community.recovery.copies'));
+const localCatalogSelected = () => ['installed', 'recovery'].includes($('filter').value);
 const canBrowseCatalog = () => localCatalogSelected() || readiness.available();
 const renderPagination = () => {
   $('more').hidden = !nextCursor;
@@ -141,17 +144,54 @@ const action = (label, run, className = '') => {
   const button = text('button', label, className);
   button.type = 'button';
   button.onclick = async () => {
+    let restoreFocus;
+    const startedWithFocus = document.activeElement === button;
     button.disabled = true;
     try {
-      await run();
+      await run({
+        button,
+        startedWithFocus,
+        returnFocus: (restore) => {
+          restoreFocus = restore;
+        },
+      });
     } catch (error) {
       status(error.message, true);
     } finally {
       button.disabled = false;
+      restoreFocus?.();
     }
   };
   return button;
 };
+async function confirmRemoval(kind, edition, review, action, generation) {
+  const current = () => action.button.isConnected && generation === catalogGeneration;
+  const decision = await confirmCommunityRemoval({
+    document,
+    window,
+    kind,
+    edition,
+    review,
+    opener: action.button,
+    fallback: () => $('filter'),
+    isCurrent: current,
+  });
+  action.returnFocus(decision.restoreFocus);
+  if (!decision.confirmed || !current()) {
+    if (current()) status(localizedMessage('interface:community.removal.cancelled'));
+    return false;
+  }
+  return true;
+}
+async function prepareRemoval(read, action, generation) {
+  status(localizedMessage('interface:community.removal.checking'));
+  try {
+    return await read();
+  } catch (error) {
+    if (generation === catalogGeneration && action.button.isConnected) status(error.message, true);
+    return null;
+  }
+}
 function render({ append = false, start = 0 } = {}) {
   if (!append) {
     for (const url of previewURLs) URL.revokeObjectURL(url);
@@ -165,12 +205,13 @@ function render({ append = false, start = 0 } = {}) {
   for (const edition of rows.slice(start)) {
     const card = document.createElement('article');
     card.className = 'edition';
+    card.dataset.editionId = edition.editionId;
     card.append(text('h2', edition.title));
     card.append(
       text(
         'p',
         edition.description ||
-          (edition.localUnavailable
+          (edition.localUnavailable || edition.recoveryCopy
             ? () =>
                 getLocale() === 'uk'
                   ? 'На цьому пристрої є запис цього видання.'
@@ -268,7 +309,78 @@ function render({ append = false, start = 0 } = {}) {
     );
     const actions = document.createElement('div');
     actions.className = 'actions';
-    if (edition.localUnavailable) {
+    if (edition.recoveryCopy) {
+      if (edition.localUnavailable) {
+        actions.append(
+          text('p', localizedMessage('interface:community.recovery.unavailable'), 'meta'),
+        );
+      } else {
+        actions.append(
+          text('p', localizedMessage('interface:community.recovery.presence'), 'meta'),
+        );
+        actions.append(
+          text(
+            'p',
+            localizedMessage('interface:community.recovery.bytes', {
+              bytes: formatNumber(edition.retainedBytes),
+            }),
+            'meta',
+          ),
+        );
+        if (edition.installed && edition.playHref) {
+          const play = text('a', localizedMessage('interface:community.playOffline'));
+          play.href = edition.playHref;
+          actions.append(play);
+        }
+        actions.append(
+          action(localizedMessage('interface:community.reinstallExactEdition'), async (action) => {
+            const generation = catalogGeneration;
+            let focusGeneration = generation;
+            const focus = captureCommunityActionFocus({
+              document,
+              window,
+              opener: action.button,
+              startedWithFocus: action.startedWithFocus,
+              isCurrent: () => focusGeneration === catalogGeneration,
+            });
+            action.returnFocus(() => {
+              const replacement = [...$('catalog').querySelectorAll('article')].find(
+                (candidate) => candidate.dataset.editionId === edition.editionId,
+              );
+              focus.restore(
+                replacement?.querySelector('a') ??
+                  replacement?.querySelector('button') ??
+                  $('refresh'),
+              );
+            });
+            status(localizedMessage('interface:community.recovery.checking'));
+            let result;
+            try {
+              result = await library.restoreRetained(edition.editionId);
+            } catch (error) {
+              if (generation !== catalogGeneration || !action.button.isConnected) return;
+              status(
+                localizedMessage('interface:community.recovery.failed', { error: error.message }),
+                true,
+              );
+              return;
+            }
+            if (generation !== catalogGeneration || !action.button.isConnected) return;
+            await refresh({ reset: true });
+            if (generation + 1 !== catalogGeneration) return;
+            focusGeneration = catalogGeneration;
+            status(
+              localizedMessage(
+                result.journalComplete === false
+                  ? 'interface:community.recovery.journalIncomplete'
+                  : 'interface:community.recovery.restored',
+              ),
+              result.journalComplete === false,
+            );
+          }),
+        );
+      }
+    } else if (edition.localUnavailable) {
       actions.append(
         text(
           'p',
@@ -298,10 +410,35 @@ function render({ append = false, start = 0 } = {}) {
         actions.append(
           action(
             localizedMessage('interface:community.offloadInstalledMedia'),
-            async () => {
-              const review = await library.reviewInstalledOffload(edition);
-              await library.offloadInstalled(edition, review);
+            async (action) => {
+              const generation = catalogGeneration;
+              const review = await prepareRemoval(
+                () => library.reviewInstalledOffload(edition),
+                action,
+                generation,
+              );
+              if (!review) return;
+              if (!(await confirmRemoval('offload', edition, review, action, generation))) return;
+              let result;
+              try {
+                result = await library.offloadInstalled(edition, review);
+              } catch (error) {
+                if (generation !== catalogGeneration || !action.button.isConnected) return;
+                status(
+                  localizedMessage('interface:community.removal.unconfirmed', {
+                    error: error.message,
+                  }),
+                  true,
+                );
+                return;
+              }
+              if (generation !== catalogGeneration || !action.button.isConnected) return;
               await refresh({ reset: true });
+              if (generation + 1 !== catalogGeneration) return;
+              if (result?.journalComplete === false) {
+                status(localizedMessage('interface:community.removal.journalIncomplete'), true);
+                return;
+              }
               status(
                 review.localCopyRetained &&
                   ['overflight', 'overflight-hunt', 'overflight-riy'].includes(edition.family)
@@ -320,11 +457,31 @@ function render({ append = false, start = 0 } = {}) {
           ),
           action(
             localizedMessage('interface:community.removeRecoveryDownload'),
-            async () => {
-              const review = await library.reviewDownloadRemoval(edition);
-              await library.removeDownload(edition, review);
-              status(localizedMessage('interface:community.recoveryDownloadRemoved'));
+            async (action) => {
+              const generation = catalogGeneration;
+              const review = await prepareRemoval(
+                () => library.reviewDownloadRemoval(edition),
+                action,
+                generation,
+              );
+              if (!review) return;
+              if (!(await confirmRemoval('download', edition, review, action, generation))) return;
+              try {
+                await library.removeDownload(edition, review);
+              } catch (error) {
+                if (generation !== catalogGeneration || !action.button.isConnected) return;
+                status(
+                  localizedMessage('interface:community.removal.unconfirmed', {
+                    error: error.message,
+                  }),
+                  true,
+                );
+                return;
+              }
+              if (generation !== catalogGeneration || !action.button.isConnected) return;
               await refresh({ reset: true });
+              if (generation + 1 !== catalogGeneration) return;
+              status(localizedMessage('interface:community.recoveryDownloadRemoved'));
             },
             'secondary',
           ),
@@ -497,6 +654,12 @@ async function refresh({ reset = true } = {}) {
 $('refresh').onclick = () => (localCatalogSelected() ? refresh() : readiness.check());
 $('open-installed').onclick = () => {
   $('filter').value = 'installed';
+  readiness.render();
+  $('filter').focus();
+  return refresh();
+};
+$('open-recovery').onclick = () => {
+  $('filter').value = 'recovery';
   readiness.render();
   $('filter').focus();
   return refresh();

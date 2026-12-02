@@ -1,5 +1,8 @@
+import { demonstrationEntry, resolveFlightDemonstration } from './demonstration-resolver.mjs';
 import { getLocale, setLocale } from '../../game/i18n/index.mjs';
-import { exportJSONFile, onNativeInactive } from '../../game/platform.mjs';
+import { attachLocalSupportSummary } from '../../game/ui/local-support-summary.mjs';
+import { collectSupportSummary } from '../../game/local-support-summary.mjs';
+import { exportJSONFile, nativePlatform, onNativeInactive } from '../../game/platform.mjs';
 import {
   WORLD_CATALOGUE,
   BEGINNER_LESSONS,
@@ -47,6 +50,7 @@ import {
   createFlightGamepad,
   keyboardFlightPreset,
   keyboardFlightHelp,
+  gamepadFlightHelp,
   KEYBOARD_PRESET_KEY,
 } from './input.mjs';
 import { createRadioRuntime } from './radio-runtime.mjs';
@@ -86,6 +90,7 @@ import {
   mountSimPlayShell,
   mountSimModeSettings,
   mountSimGlobalSettings,
+  mountSimComfortPresets,
   attachSimMenuAudioSettings,
   readSimRadioAudio,
   SIM_RADIO_AUDIO_KEY,
@@ -102,6 +107,7 @@ import {
   DEFAULT_RESPONSE,
   createFlightProfileStore,
   responseIdentity,
+  validateFlightResponse,
   STICK_LAYOUTS,
   neutralFlightInput,
 } from './radio-profile.mjs';
@@ -190,6 +196,8 @@ import { mountWorldHuntReactions } from './world-reaction-runtime.mjs';
 import { mountWorldEnemyGuide, worldEnemyGuide } from './world-reaction-runtime.mjs';
 import {
   evaluateWorldResult,
+  worldMedalGoal,
+  worldMedalGoalText,
   createSectorTracker,
   compatibleGhost,
   prepareCheckpointPractice,
@@ -1230,6 +1238,7 @@ export function mountWorldApp({
   window: win = globalThis.window,
   document: doc = globalThis.document,
   rendererFactory = createFlightRenderer,
+  industrialPreparationFactory = prepareNativeIndustrialAttempt,
   globalToolsFactory = mountSimGlobalTools,
 } = {}) {
   const $ = (id) => doc.getElementById(id),
@@ -1263,6 +1272,9 @@ export function mountWorldApp({
     disposed = false,
     closing = null,
     playShell = null,
+    supportSummary = null,
+    supportController = null,
+    supportPageActive = true,
     cameraControls = null,
     flightSetup = null,
     flightComfort = null,
@@ -1277,6 +1289,8 @@ export function mountWorldApp({
     randomLevelChoice = 'auto',
     randomLevelControl = null,
     runtimeOfflineFeedback = null,
+    storageFeedback = null,
+    storageRequestGeneration = 0,
     regionalRecoveryControls = null,
     regionalStartControls = null,
     regionalAdvancedControls = null,
@@ -1308,6 +1322,10 @@ export function mountWorldApp({
     courseScopeProject = null;
   const courseScopes = new Map();
   let renderer = null,
+    demoHost = null,
+    demoActive = false,
+    demoDeparture = false,
+    lastDemoTime = null,
     flight = null,
     recorder = null,
     admittedRouteGuides = null,
@@ -1320,6 +1338,8 @@ export function mountWorldApp({
     industrialPreparation = null,
     flightToken = 0,
     finished = false,
+    resultMedalGoal = null,
+    resultCopy = null,
     sceneReady = false,
     scenePreparationGeneration = 0,
     qualityPreparing = false,
@@ -1520,6 +1540,7 @@ export function mountWorldApp({
     camera: { tilt: Number($('world-tilt').value), verticalFov: Number($('world-fov').value) },
   });
   const savePreferences = () => {
+    if (demoActive && !demoDeparture) return;
     try {
       const preferences = Object.fromEntries(
         preferenceIds
@@ -1557,91 +1578,16 @@ export function mountWorldApp({
   };
   const label = (entry) => entry.course.locales[locale].title;
   let demonstrationCache = new WeakMap();
-  function demonstrationEntry(entry) {
-    const course =
-      entry.appearanceCourse === entry.course ? (entry.sourceCourse ?? entry.course) : entry.course;
-    return {
-      ...entry,
-      course,
-      sourceCourse: course,
-      appearanceCourse: course,
-      presentation: undefined,
-    };
-  }
   function demonstrationFor(entry, mode) {
     if (!entry || entry.regional) return null;
     entry = demonstrationEntry(entry);
     const cache = demonstrationCache.get(entry.course) ?? new Map(),
       cacheKey = `${entry.projectId ?? ''}:${entry.packIdentity}:${mode}`;
     if (cache.has(cacheKey)) return cache.get(cacheKey);
-    if (!entry.legacy) {
-      const source = validateWorldCourse(entry.course),
-        sourceIdentity = dataIdentity(source);
-      const matchesRuntime = (proof) => {
-        try {
-          return (
-            proof?.format ===
-              (source.format === 'FlightCourse.v3' ? 'FlightAttempt.v3' : 'FlightAttempt.v2') &&
-            proof.session === 'demonstration' &&
-            proof.responseIdentity === responseIdentity(proof.response) &&
-            Object.entries(
-              worldFlightIdentity({ course: source, mode, response: proof.response }),
-            ).every(([key, value]) => proof[key] === value)
-          );
-        } catch {
-          return false;
-        }
-      };
-      let candidate =
-        !entry.projectId &&
-        WORLD_DEMONSTRATIONS.find(
-          (item) =>
-            item.proof.course === entry.id &&
-            item.proof.mode === mode &&
-            item.sourceIdentity === sourceIdentity,
-        );
-      if (!candidate && (!entry.projectId || /^fpv-pack:[a-f0-9]{64}$/.test(entry.packIdentity))) {
-        const saved = records.find((r) => {
-          if (
-            r.status !== 'verified' ||
-            r.diagnostic !== 'complete' ||
-            r.packIdentity !== entry.packIdentity ||
-            r.proof.course !== entry.id ||
-            r.proof.mode !== mode ||
-            r.proof.session !== 'demonstration'
-          )
-            return false;
-          try {
-            return (
-              dataIdentity(validateWorldCourse(r.course)) === sourceIdentity &&
-              matchesRuntime(r.proof)
-            );
-          } catch {
-            return false;
-          }
-        });
-        if (saved) candidate = { sourceIdentity, proof: saved.proof };
-      }
-      const proof = candidate?.proof;
-      // Catalogue availability must not initialize a physics world. The full
-      // normalized source fingerprint binds this data to the exact revision;
-      // the shared resolver checks the exact runtime contract without physics;
-      // replayWorldFlight verifies the final state before play.
-      const match =
-        matchesRuntime(proof) && candidate.sourceIdentity === sourceIdentity ? proof : null;
-      cache.set(cacheKey, match);
-      demonstrationCache.set(entry.course, cache);
-      return match;
-    }
-    const proof = FLIGHT_DEMONSTRATIONS.find(
-      (candidate) => candidate.course === entry.id && candidate.mode === mode,
-    );
-    if (!proof || proof.format !== 'FlightAttempt.v1' || proof.session !== 'demonstration')
-      return null;
-    const { identity } = createFlight({ course: entry.course, mode, response: proof.response });
-    const match = Object.entries(identity).every(([key, value]) => proof[key] === value)
-      ? proof
-      : null;
+    const match = resolveFlightDemonstration({
+      entry, mode, worldDemonstrations: WORLD_DEMONSTRATIONS,
+      flightDemonstrations: FLIGHT_DEMONSTRATIONS, records,
+    });
     cache.set(cacheKey, match);
     demonstrationCache.set(entry.course, cache);
     return match;
@@ -3956,6 +3902,29 @@ export function mountWorldApp({
     }
     if (id === 'creator') ensureSpatialEditor();
   }
+  function paintStorageStatus() {
+    if (disposed) return;
+    const messages = {
+      ready: [
+        'Worlds and recordings are saved on this device. Export backups before clearing browser data.',
+        'Світи та записи збережено на цьому пристрої. Експортуйте копії перед очищенням даних браузера.',
+      ],
+      unavailable: [
+        'Durable storage is unavailable. Export your work before leaving.',
+        'Постійне сховище недоступне. Експортуйте роботу перед виходом.',
+      ],
+      granted: [
+        'Persistent storage granted. Keep an exported backup too.',
+        'Постійне сховище надано. Зберігайте також експортовану копію.',
+      ],
+      denied: [
+        'Persistent storage was not granted. Export packs and recordings as backups.',
+        'Постійне сховище не надано. Експортуйте пакунки та записи.',
+      ],
+    };
+    const text = storageFeedback ? txt(...messages[storageFeedback]) : '';
+    if ($('storage-status').textContent !== text) $('storage-status').textContent = text;
+  }
   function paintRuntimeOfflineStatus() {
     const messages = {
       preparing: [
@@ -4029,8 +3998,15 @@ export function mountWorldApp({
     watchCombatFileButton.textContent = txt('Watch combat file', 'Переглянути файл бою');
     courseClassFilter?.refresh();
     paintRuntimeOfflineStatus();
+    paintStorageStatus();
     paintRegionalStarts();
     enemyStatsViews.forEach((view) => view.refresh());
+    if (resultMedalGoal?.node.isConnected)
+      resultMedalGoal.node.textContent = worldMedalGoalText(resultMedalGoal.goal, locale);
+    if (resultCopy?.token === flightToken) {
+      for (const { node, refresh } of resultCopy.bindings) if (node.isConnected) refresh();
+      flowControls?.setLocale(locale);
+    }
     const toolNames = {
       learn: txt('Flight School', 'Льотна школа'),
       playlists: txt('Playlists', 'Добірки'),
@@ -4235,11 +4211,7 @@ export function mountWorldApp({
     if (flight) updateHUD(readFlightState());
     (open ? $('world-flight-close-menu') : $('world-flight-resume')).focus({ preventScroll: true });
   }
-  const gamepadHelp = () =>
-    txt(
-      'A / Cross: arm · Y / Triangle: reset · Menu / B: pause · R3: camera. Left stick: yaw and throttle adjustment; centre to hold throttle. Right stick / D-pad: tilt. LB/RB: yaw · LT/RT: less/more throttle · X/Square: fire. Steam Input: use a Gamepad layout.',
-      'A / Cross: увімкнути · Y / Triangle: скинути · Menu / B: пауза · R3: камера. Лівий стік: поворот і зміна газу; центр утримує газ. Правий стік / D-pad: нахил. LB/RB: поворот · LT/RT: менше/більше газу · X/Square: вогонь. Steam Input: розкладка Gamepad.',
-    );
+  const gamepadHelp = () => gamepadFlightHelp(locale);
   function gamepadScope() {
     if (
       !flight ||
@@ -4263,13 +4235,28 @@ export function mountWorldApp({
       ? 'ready'
       : 'blocked';
   }
-  function readGamepad(now, scope = gamepadScope()) {
-    let pads = [];
+  function readGamepad(now, scope = gamepadScope(), observeSupport = false) {
+    let pads = [],
+      unavailable = false;
     try {
-      pads = win.navigator.getGamepads?.() ?? [];
+      const readPads = win.navigator?.getGamepads;
+      if (typeof readPads === 'function') pads = readPads.call(win.navigator) ?? [];
+      else unavailable = true;
     } catch {
+      unavailable = true;
       /* Other controls remain usable. */
     }
+    if (observeSupport)
+      supportController = {
+        sampledAt: win.performance?.now?.() ?? now,
+        status: unavailable
+          ? 'unavailable'
+          : Array.from(pads)
+                .slice(0, 32)
+                .some((pad) => pad?.connected === true)
+            ? 'connected'
+            : 'disconnected',
+      };
     return gamepad.poll({
       gamepads: pads,
       now,
@@ -4278,7 +4265,7 @@ export function mountWorldApp({
     });
   }
   function pollGamepad(now) {
-    const sampled = readGamepad(now);
+    const sampled = readGamepad(now, gamepadScope(), true);
     for (const action of sampled.actions) {
       if (action === 'arm') {
         if ($('flight-source').value !== 'controller') {
@@ -5304,10 +5291,10 @@ export function mountWorldApp({
     // Selection never supplies a simulation seed or bypasses scene preparation/arming.
     return startFlight(entry, { mode: $('flight-mode').value });
   }
-  function randomFlightControl(worldId, next = false) {
+  function randomFlightControl(worldId, next = false, bindCopy = (node) => node) {
     const candidates = randomFlightCandidates(worldId),
       entry = candidates[0] ?? catalogue.find((item) => !item.archived && item.world === worldId),
-      title =
+      title = () =>
         localized(FLIGHT_WORLDS.find((world) => world.id === worldId)?.title) ||
         installed.find((pack) => pack.id === entry?.projectId)?.project.title ||
         worldId,
@@ -5320,34 +5307,43 @@ export function mountWorldApp({
         () => startRandomFlight(worldId),
         'primary',
       );
+    bindCopy(action, () =>
+      next
+        ? txt('Random next flight', 'Випадковий наступний політ')
+        : txt('Random flight', 'Випадковий політ'),
+    );
     action.dataset.randomFlight = next ? 'next' : 'catalogue';
     action.disabled = candidates.length === 0;
-    if (title) action.setAttribute('aria-label', `${action.textContent}: ${title}`);
-    info.append(
-      el(
-        'strong',
-        title
-          ? `${txt('This world', 'Цей світ')}: ${title}`
-          : txt('No matching world', 'Немає відповідного світу'),
-      ),
-      el(
-        'small',
-        candidates.length === 0
+    if (title()) {
+      action.setAttribute('aria-label', `${action.textContent}: ${title()}`);
+      bindCopy(action, () => `${action.textContent}: ${title()}`, 'aria-label');
+    }
+    const heading = el('strong'),
+      description = el('small');
+    const readHeading = () =>
+      title()
+        ? `${txt('This world', 'Цей світ')}: ${title()}`
+        : txt('No matching world', 'Немає відповідного світу');
+    const readDescription = () =>
+      candidates.length === 0
+        ? txt(
+            'No matching flights. Change your filters.',
+            'Немає відповідних польотів. Змініть фільтри.',
+          )
+        : candidates.length === 1
           ? txt(
-              'No matching flights. Change your filters.',
-              'Немає відповідних польотів. Змініть фільтри.',
+              'Only one flight matches your filters.',
+              'Лише один політ відповідає вашим фільтрам.',
             )
-          : candidates.length === 1
-            ? txt(
-                'Only one flight matches your filters.',
-                'Лише один політ відповідає вашим фільтрам.',
-              )
-            : txt(
-                `${candidates.length} filtered flights. No immediate repeats.`,
-                `Польотів за фільтрами: ${candidates.length}. Без повторення поспіль.`,
-              ),
-      ),
-    );
+          : txt(
+              `${candidates.length} filtered flights. No immediate repeats.`,
+              `Польотів за фільтрами: ${candidates.length}. Без повторення поспіль.`,
+            );
+    heading.textContent = readHeading();
+    description.textContent = readDescription();
+    bindCopy(heading, readHeading);
+    bindCopy(description, readDescription);
+    info.append(heading, description);
     row.append(info, action);
     return row;
   }
@@ -7326,6 +7322,7 @@ export function mountWorldApp({
       return;
     }
     if (
+      (demoActive && !demoDeparture) ||
       !recordStore ||
       preview ||
       !flight ||
@@ -7373,6 +7370,8 @@ export function mountWorldApp({
   // Background checkpoint reads must not consume a deliberate Arm click.
   const pendingFlightSteps = new WeakSet();
   function pauseFlight(freezeRadio = true, reason = 'paused') {
+    supportController = null;
+    supportSummary?.invalidate();
     continuousPlay.cancel('paused');
     regionalManifestRequest?.abort();
     if (pausing) return;
@@ -7602,18 +7601,19 @@ export function mountWorldApp({
       }
     }
   }
-  function splitSummary(rows, reference) {
+  function splitSummary(rows, reference, bindCopy = (node) => node) {
+    const text = (tag, read) => bindCopy(el(tag, read()), read);
     const details = el('details', undefined, 'sector-summary');
-    details.append(el('summary', txt('Completed sector times', 'Час пройдених ділянок')));
+    details.append(text('summary', () => txt('Completed sector times', 'Час пройдених ділянок')));
     const table = el('table'),
       heading = el('tr');
     for (const title of [
-      txt('Sector', 'Ділянка'),
-      txt('Time', 'Час'),
-      txt('Split Δ', 'Δ ділянки'),
-      txt('Total Δ', 'Δ разом'),
+      ['Sector', 'Ділянка'],
+      ['Time', 'Час'],
+      ['Split Δ', 'Δ ділянки'],
+      ['Total Δ', 'Δ разом'],
     ]) {
-      const th = el('th', title);
+      const th = text('th', () => txt(...title));
       th.scope = 'col';
       heading.append(th);
     }
@@ -7623,13 +7623,17 @@ export function mountWorldApp({
     for (const sector of rows) {
       const row = el('tr'),
         baseline = reference?.sectors[sector.index];
-      row.append(el('td', String(sector.index + 1)), el('td', seconds(sector.ticks)));
+      row.append(
+        el('td', String(sector.index + 1)),
+        text('td', () => seconds(sector.ticks)),
+      );
       for (const value of [
         baseline ? sector.ticks - baseline.ticks : null,
         baseline ? sector.endTick - baseline.endTick : null,
       ]) {
         const cell = el('td');
         paintDelta(cell, '', value);
+        bindCopy(cell, () => ` ${deltaSeconds(value)}`);
         row.append(cell);
       }
       body.append(row);
@@ -8490,6 +8494,8 @@ export function mountWorldApp({
       return;
     }
     finished = true;
+    resultMedalGoal = null;
+    resultCopy = null;
     enemyStatistics.finish();
     input.enable(false);
     fire = false;
@@ -8660,6 +8666,23 @@ export function mountWorldApp({
         sectors: sectors.snapshot(),
       });
     $('result-panel').hidden = false;
+    // Locale refresh only paints accepted facts into the existing result nodes.
+    // Verification and navigation keep their own lifecycle and event handlers.
+    const copy = { token, bindings: [] };
+    resultCopy = copy;
+    const bindCopy = (node, read, attribute = null) => {
+      const refresh = () => {
+        const text = read();
+        if (attribute) {
+          if (node.getAttribute(attribute) !== text) node.setAttribute(attribute, text);
+        } else if (node.textContent !== text) node.textContent = text;
+      };
+      copy.bindings.push({ node, refresh });
+      refresh();
+      return node;
+    };
+    const resultEl = (tag, read, className) => bindCopy(el(tag, undefined, className), read);
+    const resultButton = (read, action, className) => bindCopy(button('', action, className), read);
     const resultDetails = el('div');
     // One host-owned view keeps live totals and the optional family breakdown
     // inside the result card without replacing or expanding its primary actions.
@@ -8667,41 +8690,45 @@ export function mountWorldApp({
     resultEnemyStatsView.refresh();
     $('result-panel').replaceChildren(resultDetails, resultEnemyStatsView.root);
     resultDetails.replaceChildren(
-      el(
-        'h2',
+      resultEl('h2', () =>
         state.status === 'complete'
           ? entry.beginner
             ? txt('Lesson complete', 'Урок виконано')
             : txt('Challenge complete', 'Завдання виконано')
           : txt('Flight ended', 'Політ завершено'),
       ),
-      el('p', txt('Checking recording…', 'Перевірка запису…')),
+      resultEl('p', () => txt('Checking recording…', 'Перевірка запису…')),
     );
     const resultActions = el('div', undefined, 'button-row continuous-result-actions');
-    const retryAction = button(
-      txt('Fly again', 'Летіти ще раз'),
+    const retryAction = resultButton(
+      () => txt('Fly again', 'Летіти ще раз'),
       () => $('world-retry').click(),
       'primary',
     );
     resultActions.append(retryAction);
     if (!$('world-next').disabled)
       resultActions.append(
-        button(txt('Next flight', 'Наступний політ'), () => $('world-next').click(), 'primary'),
+        resultButton(
+          () => txt('Next flight', 'Наступний політ'),
+          () => $('world-next').click(),
+          'primary',
+        ),
       );
     if (entry.beginner && state.status === 'complete' && !isPreview)
       resultActions.append(
-        button(
-          !nextLearningEntry(entry)
-            ? txt('Return to your course', 'Повернутися до курсу')
-            : txt('Next lesson', 'Наступний урок'),
+        resultButton(
+          () =>
+            !nextLearningEntry(entry)
+              ? txt('Return to your course', 'Повернутися до курсу')
+              : txt('Next lesson', 'Наступний урок'),
           () => nextLearningFlight(),
           'primary',
         ),
       );
     if (entry.beginner && state.status === 'complete' && !nextLearningEntry(entry))
       resultActions.append(
-        button(
-          txt('Explore more worlds', 'Досліджувати інші світи'),
+        resultButton(
+          () => txt('Explore more worlds', 'Досліджувати інші світи'),
           async () => {
             await closeFlight();
             showTab('explore');
@@ -8710,10 +8737,11 @@ export function mountWorldApp({
         ),
       );
     resultActions.append(
-      button(
-        entry.beginner
-          ? txt('Back to Flight School', 'До льотної школи')
-          : txt('Back to lobby', 'До меню'),
+      resultButton(
+        () =>
+          entry.beginner
+            ? txt('Back to Flight School', 'До льотної школи')
+            : txt('Back to lobby', 'До меню'),
         async () => {
           await closeFlight();
           if (entry.beginner) showTab('learn');
@@ -8721,16 +8749,25 @@ export function mountWorldApp({
       ),
     );
     resultActions.append(
-      button(txt('Random level', 'Випадковий рівень'), () => playShell.activate('random')),
-      button(txt('Choose mission', 'Вибрати місію'), () => {
-        continuousPlay.cancel('mission-choice');
-        openCatalogueTab('explore');
-      }),
-      button(txt('Home', 'Додому'), async () => {
-        continuousPlay.cancel('home');
-        await closeFlight();
-        playShell.openHome();
-      }),
+      resultButton(
+        () => txt('Random level', 'Випадковий рівень'),
+        () => playShell.activate('random'),
+      ),
+      resultButton(
+        () => txt('Choose mission', 'Вибрати місію'),
+        () => {
+          continuousPlay.cancel('mission-choice');
+          openCatalogueTab('explore');
+        },
+      ),
+      resultButton(
+        () => txt('Home', 'Додому'),
+        async () => {
+          continuousPlay.cancel('home');
+          await closeFlight();
+          playShell.openHome();
+        },
+      ),
     );
     $('result-panel').append(resultActions);
     flowControls?.dispose();
@@ -8822,16 +8859,14 @@ export function mountWorldApp({
       // Keep the action row connected while asynchronous verification updates
       // only its sibling details; keyboard/controller focus must stay usable.
       resultDetails.replaceChildren(
-        el(
-          'h2',
+        resultEl('h2', () =>
           state.status === 'complete'
             ? entry.beginner
               ? txt('Lesson complete', 'Урок виконано')
               : txt('Challenge complete', 'Завдання виконано')
             : txt('Flight ended', 'Політ завершено'),
         ),
-        el(
-          'p',
+        resultEl('p', () =>
           isPreview
             ? txt(
                 'Authoring preview · no rewards or completion earned.',
@@ -8839,9 +8874,9 @@ export function mountWorldApp({
               )
             : txt('Recording verified.', 'Запис перевірено.'),
         ),
-        el(
+        resultEl(
           'small',
-          `${(state.ticks / 50).toFixed(2)} s · ${state.contacts ?? 0} ${txt('contacts', 'контактів')}`,
+          () => `${seconds(state.ticks)} · ${state.contacts ?? 0} ${txt('contacts', 'контактів')}`,
         ),
       );
       if (
@@ -8851,18 +8886,26 @@ export function mountWorldApp({
       ) {
         const stars = { gold: 3, silver: 2, bronze: 1 }[resultSummary.medal];
         const rating = el('p', '★'.repeat(stars), 'result-stars');
-        rating.setAttribute('aria-label', txt(`${stars} of 3 stars`, `${stars} з 3 зірок`));
+        bindCopy(rating, () => txt(`${stars} of 3 stars`, `${stars} з 3 зірок`), 'aria-label');
         resultDetails.append(rating);
+      }
+      const medalGoal = !isPreview && worldMedalGoal(resultSummary, state.ticks);
+      if (medalGoal) {
+        const node = el('p', worldMedalGoalText(medalGoal, locale));
+        node.dataset.worldMedalGoal = '';
+        resultDetails.append(node);
+        resultMedalGoal = { node, goal: medalGoal };
       }
       if (!entry.beginner)
         resultDetails.append(
-          el(
+          resultEl(
             'p',
-            `${resultSummary.medal ? `${txt('Medal', 'Медаль')}: ${resultSummary.medal} · ` : ''}${txt('Score', 'Бали')}: ${resultSummary.score}${resultSummary.accuracy === null ? '' : ` · ${Math.round(resultSummary.accuracy * 100)}%`}`,
+            () =>
+              `${resultSummary.medal ? `${txt('Medal', 'Медаль')}: ${locale === 'uk' ? { gold: 'золото', silver: 'срібло', bronze: 'бронза' }[resultSummary.medal] : resultSummary.medal} · ` : ''}${txt('Score', 'Бали')}: ${resultSummary.score}${resultSummary.accuracy === null ? '' : ` · ${Math.round(resultSummary.accuracy * 100)}%`}`,
           ),
         );
       if (resultSummary.sectors.length)
-        resultDetails.append(splitSummary(resultSummary.sectors, completedReference));
+        resultDetails.append(splitSummary(resultSummary.sectors, completedReference, bindCopy));
       const lostSector = completedReference
         ? resultSummary.sectors
             .map((sector) => ({
@@ -8887,19 +8930,21 @@ export function mountWorldApp({
           suggestion = el('div');
         suggestion.dataset.coachLesson = lesson.id;
         suggestion.append(
-          el(
+          resultEl(
             'p',
-            `${txt('Section', 'Ділянка')} ${measured.index + 1}: ${seconds(measured.ticks)}. ${
-              lostSector
-                ? txt(
-                    `${seconds(lostSector.loss)} longer than the same section in your best flight with these settings.`,
-                    `На ${seconds(lostSector.loss)} довше за ту саму ділянку у вашому найкращому польоті з цими налаштуваннями.`,
-                  )
-                : txt('Your longest completed section.', 'Ваша найдовша пройдена ділянка.')
-            }`,
+            () =>
+              `${txt('Section', 'Ділянка')} ${measured.index + 1}: ${seconds(measured.ticks)}. ${
+                lostSector
+                  ? txt(
+                      `${seconds(lostSector.loss)} longer than the same section in your best flight with these settings.`,
+                      `На ${seconds(lostSector.loss)} довше за ту саму ділянку у вашому найкращому польоті з цими налаштуваннями.`,
+                    )
+                  : txt('Your longest completed section.', 'Ваша найдовша пройдена ділянка.')
+              }`,
           ),
-          button(
-            `${txt('Optional gate-sequence lesson', 'Необов’язковий урок проходження воріт')}: ${label(lesson)}`,
+          resultButton(
+            () =>
+              `${txt('Optional gate-sequence lesson', 'Необов’язковий урок проходження воріт')}: ${label(lesson)}`,
             () => {
               if (disposed || token !== flightToken || current !== entry) return;
               const original = demonstrationEntry(entry),
@@ -8931,24 +8976,27 @@ export function mountWorldApp({
       }
       const practiceActions = el('section', undefined, 'sim-flight-practice');
       practiceActions.append(
-        el('h3', txt('Watch → Try → Repeat', 'Дивіться → спробуйте → повторіть')),
+        resultEl('h3', () => txt('Watch → Try → Repeat', 'Дивіться → спробуйте → повторіть')),
       );
       if (!entry.legacy)
         practiceActions.append(
-          button(txt('Watch this section', 'Переглянути цю ділянку'), () =>
-            startFlight(entry, {
-              checkpoint: {
-                mode: proof.mode,
-                index: lostSector?.index ?? resultSummary.weakest,
-                proof,
-                watch: true,
-              },
-            }),
+          resultButton(
+            () => txt('Watch this section', 'Переглянути цю ділянку'),
+            () =>
+              startFlight(entry, {
+                checkpoint: {
+                  mode: proof.mode,
+                  index: lostSector?.index ?? resultSummary.weakest,
+                  proof,
+                  watch: true,
+                },
+              }),
           ),
-          button(
-            lostSector
-              ? txt('Practise biggest time loss', 'Тренувати ділянку з найбільшою втратою часу')
-              : txt('Practise longest section', 'Тренувати найдовшу ділянку'),
+          resultButton(
+            () =>
+              lostSector
+                ? txt('Practise biggest time loss', 'Тренувати ділянку з найбільшою втратою часу')
+                : txt('Practise longest section', 'Тренувати найдовшу ділянку'),
             () =>
               startFlight(entry, {
                 checkpoint: {
@@ -8961,33 +9009,43 @@ export function mountWorldApp({
         );
       if (demonstrationFor(entry, proof.mode))
         practiceActions.append(
-          button(txt('Watch example', 'Переглянути приклад'), () =>
-            watchDemonstration(entry, proof.mode),
+          resultButton(
+            () => txt('Watch example', 'Переглянути приклад'),
+            () => watchDemonstration(entry, proof.mode),
           ),
         );
       $('result-panel').append(practiceActions);
       const resultActions = el('div', undefined, 'button-row');
       resultActions.append(
-        button(txt('Fly again', 'Летіти ще раз'), () => $('world-retry').click(), 'primary'),
+        resultButton(
+          () => txt('Fly again', 'Летіти ще раз'),
+          () => $('world-retry').click(),
+          'primary',
+        ),
       );
       if (!$('world-next').disabled)
         resultActions.append(
-          button(txt('Next flight', 'Наступний політ'), () => $('world-next').click(), 'primary'),
+          resultButton(
+            () => txt('Next flight', 'Наступний політ'),
+            () => $('world-next').click(),
+            'primary',
+          ),
         );
       if (entry.beginner && state.status === 'complete' && !isPreview)
         resultActions.append(
-          button(
-            !nextLearningEntry(entry)
-              ? txt('Return to your course', 'Повернутися до курсу')
-              : txt('Next lesson', 'Наступний урок'),
+          resultButton(
+            () =>
+              !nextLearningEntry(entry)
+                ? txt('Return to your course', 'Повернутися до курсу')
+                : txt('Next lesson', 'Наступний урок'),
             () => nextLearningFlight(),
             'primary',
           ),
         );
       if (entry.beginner && state.status === 'complete' && !nextLearningEntry(entry))
         resultActions.append(
-          button(
-            txt('Explore more worlds', 'Досліджувати інші світи'),
+          resultButton(
+            () => txt('Explore more worlds', 'Досліджувати інші світи'),
             async () => {
               await closeFlight();
               showTab('explore');
@@ -8996,10 +9054,11 @@ export function mountWorldApp({
           ),
         );
       resultActions.append(
-        button(
-          entry.beginner
-            ? txt('Back to Flight School', 'До льотної школи')
-            : txt('Back to lobby', 'До меню'),
+        resultButton(
+          () =>
+            entry.beginner
+              ? txt('Back to Flight School', 'До льотної школи')
+              : txt('Back to lobby', 'До меню'),
           async () => {
             await closeFlight();
             if (entry.beginner) showTab('learn');
@@ -9008,11 +9067,12 @@ export function mountWorldApp({
       );
       $('result-panel').append(resultActions);
       if (!isPreview && !entry.beginner && !completedPlaylist)
-        $('result-panel').append(randomFlightControl(entry.world, true));
+        $('result-panel').append(randomFlightControl(entry.world, true, bindCopy));
       presentation.resume();
       practiceActions.append(
-        button(txt('Watch your flight', 'Переглянути свій політ'), () =>
-          startFlight(entry, { preview: true, replayProof: proof }),
+        resultButton(
+          () => txt('Watch your flight', 'Переглянути свій політ'),
+          () => startFlight(entry, { preview: true, replayProof: proof }),
         ),
       );
     } catch (error) {
@@ -9383,6 +9443,18 @@ export function mountWorldApp({
     }
   }
   function advanceFrame(now) {
+    const demoElapsed = lastDemoTime === null ? 0 : Math.max(0, (now - lastDemoTime) / 1000);
+    lastDemoTime = now;
+    demoHost?.update(demoElapsed);
+    if (demoHost?.active) {
+      let gamepads = [];
+      try { gamepads = win.navigator.getGamepads?.() ?? []; } catch { /* Keyboard and touch remain available. */ }
+      demoHost.controller({ gamepads, now });
+      lastTime = null;
+      lastExecutionTime = win.performance?.now?.() ?? now;
+      accumulator = 0;
+      return;
+    }
     const executedAt = win.performance?.now?.() ?? now,
       executionDelta = lastExecutionTime === null ? 0 : executedAt - lastExecutionTime;
     lastExecutionTime = executedAt;
@@ -9814,6 +9886,8 @@ export function mountWorldApp({
     $('flight-dialog').dataset.optionsOpen = 'false';
     $('world-replay-controls').hidden = true;
     $('result-panel').hidden = true;
+    resultMedalGoal = null;
+    resultCopy = null;
     $('flight-mode').disabled =
       $('flight-source').disabled =
       $('radio-setup-button').disabled =
@@ -9991,6 +10065,9 @@ export function mountWorldApp({
     }
   }
   async function startFlight(entry, options = {}) {
+    const demonstratedResponse = options.demonstratedResponse
+      ? validateFlightResponse(clone(options.demonstratedResponse))
+      : null;
     if (!options.tuningDraft) {
       tuning?.endDraftTest();
       activeTuningDraft = null;
@@ -10065,7 +10142,8 @@ export function mountWorldApp({
     if (!entry.legacy) await initWorldRuntime();
     if (!ownsLaunch()) return;
     const retained = Boolean(
-      options.recover ||
+      demonstratedResponse ||
+        options.recover ||
         options.replayProof ||
         options.checkpoint?.proof ||
         entry.course.world?.themeProfile?.format === 'ThemeProfile.v3',
@@ -10085,7 +10163,7 @@ export function mountWorldApp({
       const controller = new AbortController();
       industrialPreparation = controller;
       try {
-        acceptedEnvironment = await prepareNativeIndustrialAttempt({
+        acceptedEnvironment = await industrialPreparationFactory({
           entry: { ...entry, course: sourceCourse },
           mode: requestedMode,
           presentation: acceptedAppearance,
@@ -10094,14 +10172,20 @@ export function mountWorldApp({
           signal: controller.signal,
         });
       } catch (error) {
-        if (disposed || token !== flightToken || controller.signal.aborted) return;
+        if (!ownsLaunch() || controller.signal.aborted) {
+          controller.abort();
+          return;
+        }
         sceneReady = priorSceneReady;
         if (flight) updateHUD(readFlightState());
         throw error;
       } finally {
         if (industrialPreparation === controller) industrialPreparation = null;
       }
-      if (disposed || token !== flightToken) return;
+      if (!ownsLaunch()) {
+        controller.abort();
+        return;
+      }
     }
     if (acceptedEnvironment) {
       entry = {
@@ -10183,6 +10267,7 @@ export function mountWorldApp({
         practice: Boolean(options.recover),
         replay: Boolean(options.replayProof || checkpointRequest?.watch),
         practiceAircraftName:
+          !demonstratedResponse &&
           !options.replayProof &&
           !checkpointRequest &&
           selectedSetup?.advanced?.aircraft?.format === 'AdvancedAircraft.v2'
@@ -10250,6 +10335,8 @@ export function mountWorldApp({
     lastExecutionTime = win.performance?.now?.() ?? null;
     accumulator = 0;
     $('result-panel').hidden = true;
+    resultMedalGoal = null;
+    resultCopy = null;
     $('flight-title').textContent = label(entry);
     $('flight-collection').textContent = replayProof
       ? $('world-replay-label').textContent
@@ -10449,13 +10536,19 @@ export function mountWorldApp({
       tuningStore.refresh();
       const baselineConfiguration =
         options.combatPlaybackConfiguration ?? options.tuningDraft ?? tuningStore.effective();
-      const tuningConfiguration =
-        !replayProof && baselineConfiguration.advanced?.aircraft?.format === 'AdvancedAircraft.v2'
+      const tuningConfiguration = demonstratedResponse
+        ? {
+            ...baselineConfiguration,
+            response: demonstratedResponse,
+            advanced: null,
+            challenge: undefined,
+          }
+        : !replayProof && baselineConfiguration.advanced?.aircraft?.format === 'AdvancedAircraft.v2'
           ? prepareAircraftChallenge(baselineConfiguration, options.challenge)
           : baselineConfiguration;
       const physicalAircraft =
         !replayProof && tuningConfiguration.advanced?.aircraft?.format === 'AdvancedAircraft.v2';
-      if ((!learning || physicalAircraft) && !replayProof) {
+      if ((demonstratedResponse || !learning || physicalAircraft) && !replayProof) {
         response = clone(tuningConfiguration.response);
         $('world-fov').value = String(tuningConfiguration.camera.verticalFov);
         $('world-tilt').value = String(tuningConfiguration.camera.tilt);
@@ -10558,7 +10651,9 @@ export function mountWorldApp({
         throw error;
       }
       aircraftAttemptConfiguration = physicalAircraft ? clone(baselineConfiguration) : null;
-      workbenchAttemptConfiguration = clone(baselineConfiguration);
+      workbenchAttemptConfiguration = clone(
+        demonstratedResponse ? tuningConfiguration : baselineConfiguration,
+      );
       activeTuningDraft = options.tuningDraft ? clone(tuningConfiguration) : null;
       recorder =
         combatContext || physicalAircraft || modePractice || entry.freeFlight
@@ -10784,6 +10879,7 @@ export function mountWorldApp({
     }
     if (
       !replayProof &&
+      !demonstratedResponse &&
       !options.combatReplaySource &&
       ownsLaunch() &&
       !options.paused &&
@@ -10829,6 +10925,8 @@ export function mountWorldApp({
     if (flight === previousFlight) await previousFlight?.dispose?.();
     if (token !== flightToken || disposed) return;
     flight = null;
+    resultMedalGoal = null;
+    resultCopy = null;
     if (activeTuningDraft) {
       tuningStore.refresh();
       const camera = tuningStore.effective().camera;
@@ -11350,16 +11448,16 @@ export function mountWorldApp({
     e.target.value = '';
   });
   on($('persistent-storage'), 'click', async () => {
-    const granted = await win.navigator.storage?.persist?.();
-    $('storage-status').textContent = granted
-      ? txt(
-          'Persistent storage granted. Keep an exported backup too.',
-          'Постійне сховище надано. Зберігайте також експортовану копію.',
-        )
-      : txt(
-          'Persistent storage was not granted. Export packs and recordings as backups.',
-          'Постійне сховище не надано. Експортуйте пакунки та записи.',
-        );
+    if (disposed) return;
+    const generation = ++storageRequestGeneration;
+    try {
+      const granted = await win.navigator.storage?.persist?.();
+      if (disposed || generation !== storageRequestGeneration) return;
+      storageFeedback = granted ? 'granted' : 'denied';
+      paintStorageStatus();
+    } catch (error) {
+      if (!disposed && generation === storageRequestGeneration) reportError(error);
+    }
   });
   const settingsRuntimeOfflineStatus = doc.createElement('p');
   settingsRuntimeOfflineStatus.id = 'settings-runtime-offline-status';
@@ -12354,7 +12452,15 @@ export function mountWorldApp({
       radio.disconnect(e.gamepad.index);
   });
   on(win, 'focus', () => restoreRadio());
-  on(win, 'pagehide', () => pauseFlight(true, 'focus-lost'));
+  on(win, 'pagehide', () => {
+    supportPageActive = false;
+    pauseFlight(true, 'focus-lost');
+  });
+  on(win, 'pageshow', () => {
+    supportPageActive = true;
+    supportController = null;
+    supportSummary?.invalidate();
+  });
   const ready = (async () => {
     const results = await Promise.allSettled([
       openWorldStore({ indexedDB: win.indexedDB }),
@@ -12376,16 +12482,11 @@ export function mountWorldApp({
     appearanceControls.preferences.adoptExisting(
       Boolean(records.length || installed.length || notebook.snapshot().attempts.length),
     );
-    $('storage-status').textContent =
-      worldStore && recordStore
-        ? txt(
-            'Worlds and recordings are saved on this device. Export backups before clearing browser data.',
-            'Світи та записи збережено на цьому пристрої. Експортуйте копії перед очищенням даних браузера.',
-          )
-        : txt(
-            'Durable storage is unavailable. Export your work before leaving.',
-            'Постійне сховище недоступне. Експортуйте роботу перед виходом.',
-          );
+    if (disposed) return;
+    // Initial availability cannot replace a completed explicit permission result.
+    // A pending or rejected request keeps the last completed storage feedback.
+    storageFeedback ??= worldStore && recordStore ? 'ready' : 'unavailable';
+    paintStorageStatus();
   })();
   const shellMissions = el('section', undefined, 'sim-shell-missions');
   const lobbyHeader = doc.querySelector('.studio-header');
@@ -12741,7 +12842,10 @@ export function mountWorldApp({
     },
     initial: 'home',
     // Recovery menus must render even when a lost graphics context stops drawing.
-    onSurfaceChange: refreshFlightMenus,
+    onSurfaceChange: () => {
+      refreshFlightMenus();
+      supportSummary?.invalidate();
+    },
     focusPlay: () => $('world-viewport').focus(),
   });
   playShell.elements.content.pause.append(radioActionPanel);
@@ -13408,12 +13512,15 @@ export function mountWorldApp({
         )
         .catch(reportError);
     });
+  const supportRoot = el('section');
+  supportRoot.id = 'worlds-support-summary-root';
   modeSettingsView = mountSimModeSettings({
     root: $('sim-settings'),
     content: settingsContent,
     prefix: 'worlds-settings',
     locale,
     attachPanels: simAttachSettingsPanels,
+    onPresentationChange: () => supportSummary?.invalidate(),
     setMenuIcon(node, name) {
       node.dataset.simIcon = name;
       presentation.refresh(node);
@@ -13457,6 +13564,7 @@ export function mountWorldApp({
         settingLabel('import-proofs'),
         $('storage-status'),
         $('proof-records').closest('details'),
+        supportRoot,
       ],
       content: [
         doc.querySelector('[data-tab="creator"]'),
@@ -13473,6 +13581,69 @@ export function mountWorldApp({
         settingsContent.querySelector('[data-i18n="settingsPaused"]'),
       ],
     },
+  });
+  supportSummary = attachLocalSupportSummary({
+    document: doc,
+    window: win,
+    root: supportRoot,
+    settings: $('sim-settings'),
+    getSettingsOpen: () =>
+      !disposed &&
+      supportPageActive &&
+      !advancedPractice &&
+      !tuning?.root.open &&
+      menuContext()?.root === $('sim-settings') &&
+      $('sim-settings').open &&
+      !modeSettingsView.panels.data.hidden &&
+      !modeSettingsView.panels.data.inert &&
+      ((doc.defaultView?.innerWidth ?? doc.documentElement.clientWidth ?? Infinity) > 700 ||
+        $('sim-settings').getAttribute('data-settings-view') === 'panel'),
+    getHost: () => {
+      const status = flight?.snapshot().status;
+      return {
+        kind: 'fpv-worlds',
+        state:
+          (replayProof || combatReplaySource) && finished
+            ? 'playback-ended'
+            : status === 'active'
+              ? 'running'
+              : (status ?? 'idle'),
+        locale,
+        // Stores, installer availability and saved records establish neither a
+        // public runtime build identity nor a current save-writer lease.
+        version: null,
+        sourceRevision: null,
+        packaged: null,
+        writable: null,
+        writerReason: null,
+        platform: nativePlatform(win.location) ?? 'browser',
+        offline: null,
+        controller: supportController,
+      };
+    },
+    collect: (options) =>
+      collectSupportSummary({
+        ...options,
+        env: {
+          document: doc,
+          navigator: win.navigator,
+          performance: win.performance,
+          isSecureContext: win.isSecureContext,
+          matchMedia: win.matchMedia?.bind(win),
+          indexedDB: win.indexedDB,
+          crypto: win.crypto,
+          AudioContext: win.AudioContext,
+          webkitAudioContext: win.webkitAudioContext,
+        },
+      }),
+    exportFile: (value, name) =>
+      exportJSONFile(value, name, {
+        locationRef: win.location,
+        documentRef: doc,
+        URLImpl: win.URL,
+        BlobImpl: win.Blob ?? globalThis.Blob,
+        schedule: win.setTimeout.bind(win),
+      }),
   });
   flightComfort = mountFlightComfort({
     document: doc,
@@ -13531,6 +13702,12 @@ export function mountWorldApp({
       },
     },
     duplicates: { reducedEffects: [settingLabel('sim-motion')] },
+  });
+  const comfortPresets = mountSimComfortPresets({
+    document: doc,
+    window: win,
+    root: modeSettingsView.panels.accessibility,
+    display: displayPreferences,
   });
   const sharedAudioCues = doc.createElement('section');
   let radioCueStorage;
@@ -13664,6 +13841,123 @@ export function mountWorldApp({
       })
       .catch(reportError);
   void cloneChallenge(catalogue.find((e) => !e.legacy)).catch(reportError);
+  // The standalone optional package remains independent of the main-game shell.
+  // Its same-build installation may add the shared demo host without fetching or
+  // installing another package when it is absent.
+  void import('../../game/ui/demo-entry.mjs')
+    .then(async ({ installDemoEntry, demoLaunchURL, resolveSimDemoLaunch }) => {
+      if (disposed) return;
+      if (requested.has('demo-source')) {
+        const request = new AbortController();
+        const timeout = win.setTimeout(() => request.abort(), 15000);
+        void resolveSimDemoLaunch(win.location.href, { signal: request.signal })
+          .then(async (source) => {
+            if (!source)
+              throw new Error(txt(
+                'This demonstration setup is no longer available.',
+                'Налаштування цієї демонстрації більше недоступні.',
+              ));
+            await ready;
+            if (!disposed)
+              await startFlight(source.entry, {
+                mode: source.variantId,
+                demonstratedResponse: source.demonstratedResponse,
+              });
+          })
+          .catch(reportError)
+          .finally(() => win.clearTimeout(timeout));
+      }
+      const host = await installDemoEntry({
+        document: doc,
+        modeId: 'sim',
+        parent: playShell.elements.content.home.querySelector('.mode-play-main-menu'),
+        registerActions: (nodes) => playShell.addHomeActions(nodes),
+        audio: {
+          snapshot: () => ({
+            ...audio.masterSnapshot(),
+            playbackAvailable: false,
+            desired: false,
+            status: 'idle',
+            queue: [],
+            track: null,
+          }),
+          subscribe: (listener) => audio.subscribeMaster(listener),
+          wake: () => audio.resume(),
+          setMuted: (muted) =>
+            Promise.all([audio.setEnabled(!muted), presentation.setSoundEnabled(!muted)]),
+          setVolume: (value) => audio.setMasterVolume(value),
+        },
+        getContext: () => ({
+          locale,
+          simKeyboardPreset: $('flight-keyboard-preset').value,
+          simRadio: radio.status(),
+        }),
+        canOpen: () =>
+          !disposed &&
+          !doc.hidden &&
+          doc.hasFocus?.() !== false &&
+          !$('world-radio-dialog').open &&
+          !$('sim-settings').open &&
+          !proofImport &&
+          !industrialPreparation &&
+          !checkpointPreparation &&
+          !regionalPreparing &&
+          !doc.querySelector(
+            'dialog[open]:not(#flight-dialog):not(#demo-dialog):not(#worlds-shell-home-dialog)',
+          ),
+        canAutoStart: () =>
+          !disposed &&
+          !doc.hidden &&
+          doc.hasFocus?.() !== false &&
+          !doc.querySelector('dialog[open]:not(#worlds-shell-home-dialog)') &&
+          !industrialPreparation &&
+          !checkpointPreparation,
+        onEnter: () => {
+          demoActive = true;
+          pauseFlight();
+          presentation.pause();
+        },
+        onExit: () => {
+          pauseFlight();
+          demoActive = false;
+          demoDeparture = false;
+          lastTime = lastDemoTime = null;
+          accumulator = 0;
+        },
+        clearInput: () => {
+          input.clear();
+          fire = false;
+          keyboardFireKey = null;
+        },
+        onFreshStart: async (source, isCurrent) => {
+          if (!isCurrent()) return false;
+          demoDeparture = true;
+          try {
+            if (source.modeId === 'sim') {
+              await startFlight(source.entry, {
+                mode: source.variantId,
+                demonstratedResponse: source.demonstratedResponse,
+                isCurrent,
+              });
+              return isCurrent();
+            }
+            if (source.launchURL) {
+              await saveRecovery();
+              if (isCurrent()) win.location.assign(demoLaunchURL(source));
+              return isCurrent();
+            }
+            return false;
+          } finally {
+            demoDeparture = false;
+          }
+        },
+      });
+      if (disposed) host?.destroy();
+      else demoHost = host;
+    })
+    .catch(() => {
+      /* A standalone SIM package may not include the main-game demo host. */
+    });
   raf = win.requestAnimationFrame(frame);
   return {
     ready,
@@ -13750,6 +14044,10 @@ export function mountWorldApp({
     dispose() {
       if (closing) return closing;
       disposed = true;
+      resultMedalGoal = null;
+      supportController = null;
+      supportSummary?.destroy();
+      resultCopy = null;
       regionalManifestRequest?.abort();
       closing = Promise.resolve().then(async () => {
         courseClassFilter?.dispose();
@@ -13789,12 +14087,14 @@ export function mountWorldApp({
           if (playShell) playShell.elements.root.prepend(playShell.elements.header);
           menuNavigation.dispose();
           radioMenus.dispose();
+          comfortPresets.destroy();
           globalTools?.dispose();
           globalSettingsView?.destroy();
           globalThemeControls?.dispose();
           displayPreferences.dispose();
           modeSettingsView?.destroy();
           menuHint.remove();
+          demoHost?.destroy();
           input.dispose();
           gamepad.dispose();
           radioSetup?.dispose();

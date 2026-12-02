@@ -4,6 +4,67 @@ import test from 'node:test';
 
 const workflows = new URL('../.github/workflows/', import.meta.url);
 
+function assertSharedDemoBrowserWorkflow(source) {
+  assert.match(source, /^  pull_request:$/mu);
+  assert.doesNotMatch(source, /^\s+(?:pull_request_target|workflow_run|push):/mu);
+  assert.match(source, /^permissions:\n  contents: read$/mu);
+  assert.doesNotMatch(
+    source,
+    /permissions:\s*write-all|[\w-]+:\s*write\b|environment:|github-pages|actions\/(?:upload-pages-artifact|deploy-pages)@/u,
+  );
+  assert.match(source, /^      DEMO_HEAD: \$\{\{ github.event.pull_request.head.sha \}\}$/mu);
+  assert.equal((source.match(/uses: actions\/checkout@/gu) ?? []).length, 1);
+  assert.match(
+    source,
+    /^          ref: \$\{\{ github.event.pull_request.head.sha \}\}\n          persist-credentials: false$/mu,
+  );
+  assert.ok(source.includes('test "$(git rev-parse HEAD)" = "$DEMO_HEAD"'));
+  assert.ok(source.includes('test -z "$(git status --porcelain --untracked-files=no)"'));
+  assert.match(source, /^    timeout-minutes: 90$/mu);
+  assert.ok(
+    source.includes(
+      'timeout --signal=TERM --kill-after=10s 11m node scripts/qualify-demo-main-pages.mjs --report=.cache/hosted-demo-browser/main-pages.json --preview-output=.cache/hosted-demo-emitted 2>&1 | head -c 4194305 > .cache/hosted-demo-browser/main-pages.log',
+    ),
+  );
+  assert.ok(
+    source.includes('test "$(wc -c < .cache/hosted-demo-browser/main-pages.log)" -le 4194304'),
+  );
+  const phases = [
+    ...source.matchAll(
+      /^        timeout-minutes: (\d+)\n        run: >-\n((?:          .+\n)+)/gmu,
+    ),
+  ];
+  assert.equal(phases.length, 3);
+  for (const [index, phase] of ['matrix', 'additional', 'offline'].entries()) {
+    const [, minutes, command] = phases[index];
+    assert.equal(Number(minutes), phase === 'offline' ? 11 : 32);
+    assert.ok(command.includes('python3 scripts/qualify-shared-demo-hosted-browser.py'));
+    for (const argument of [
+      '--node="$(command -v node)" --runtime="$DEMO_PLAYWRIGHT"',
+      '--head="$DEMO_HEAD" --base="$DEMO_BASE" --fingerprint="$DEMO_RUNTIME_SHA"',
+      '--emitted-preview=.cache/hosted-demo-emitted',
+      `--report=.cache/hosted-demo-browser/${phase}.json --phase=${phase}`,
+    ])
+      assert.ok(command.includes(argument), argument);
+  }
+  assert.match(
+    source,
+    /name: Retain exact-source reports and bounded incomplete diagnostics\n        if: \$\{\{ always\(\) \}\}\n        timeout-minutes: 3\n        uses: actions\/upload-artifact@[a-f0-9]{40}/u,
+  );
+  assert.ok(
+    source.includes(
+      'name: shared-demo-browser-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}',
+    ),
+  );
+  assert.match(
+    source,
+    /path: \|\n            \.cache\/hosted-demo-browser\/\n            \.cache\/hosted-demo-emitted\/manifest.json/u,
+  );
+  assert.match(source, /include-hidden-files: true\n          if-no-files-found: error/u);
+  assert.match(source, /retention-days: 7/u);
+  assert.doesNotMatch(source, /continue-on-error: true|if-no-files-found: (?:ignore|warn)/u);
+}
+
 test('pull-request admission workflows do not require GitHub Pages', async () => {
   for (const name of await fs.readdir(workflows)) {
     if (!/\.ya?ml$/u.test(name)) continue;
@@ -47,7 +108,41 @@ test('pull-request admission workflows do not require GitHub Pages', async () =>
     }
     assert.doesNotMatch(source, /github-pages|pages:\s*write/u, name);
     assert.doesNotMatch(source, /actions\/(?:upload-pages-artifact|deploy-pages)@/u, name);
-    assert.doesNotMatch(source, /main-pages|stage-pages|pages-production/u, name);
+    let pagesReferences = source;
+    if (name === 'shared-demo-browser-qualification.yml') {
+      // This canonical builder only captures local emitted bytes for real browser
+      // admission. Permit its exact command/report names after verifying that
+      // the workflow has no publishing authority; retain the generic Pages ban.
+      assertSharedDemoBrowserWorkflow(source);
+      for (const localPath of [
+        'scripts/qualify-demo-main-pages.mjs',
+        '.cache/hosted-demo-browser/main-pages.json',
+        '.cache/hosted-demo-browser/main-pages.log',
+      ])
+        pagesReferences = pagesReferences.replaceAll(localPath, 'local-demo-capture');
+    }
+    assert.doesNotMatch(pagesReferences, /main-pages|stage-pages|pages-production/u, name);
+  }
+});
+
+test('shared demo browser admission rejects publishing authority and weakened qualification', async () => {
+  const source = await fs.readFile(
+    new URL('shared-demo-browser-qualification.yml', workflows),
+    'utf8',
+  );
+  assertSharedDemoBrowserWorkflow(source);
+  for (const [before, after] of [
+    ['contents: read', 'contents: write'],
+    ['    runs-on: ubuntu-24.04', '    environment: production\n    runs-on: ubuntu-24.04'],
+    ['actions/upload-artifact@', 'actions/upload-pages-artifact@'],
+    ['ref: ${{ github.event.pull_request.head.sha }}', 'ref: main'],
+    ['--preview-output=.cache/hosted-demo-emitted', '--preview-output=public'],
+    ['--phase=offline', '--phase=matrix'],
+    ['if: ${{ always() }}', 'if: ${{ success() }}'],
+    ['if-no-files-found: error', 'if-no-files-found: warn'],
+  ]) {
+    assert.ok(source.includes(before), before);
+    assert.throws(() => assertSharedDemoBrowserWorkflow(source.replace(before, after)), before);
   }
 });
 
@@ -208,7 +303,7 @@ test('positive-work aggregate preserves focused status and rejects nonsuccess or
   const { spawnSync } = await import('node:child_process');
   const source = await fs.readFile(new URL('deploy-pages.yml', workflows), 'utf8');
   const aggregate = source.split('\n  focused:\n')[1]?.split('\n  test:\n')[0];
-  assert.match(aggregate, /always\(\) && github.event_name == 'pull_request'/u);
+  assert.match(aggregate, /!cancelled\(\) && github.event_name == 'pull_request'/u);
   for (const condition of [
     "needs.preflight.result == 'success'",
     "needs.preflight.outputs.admission != 'hold'",
@@ -248,6 +343,7 @@ test('positive-work aggregate preserves focused status and rejects nonsuccess or
   assert.ok(aggregate.includes('--automation automation'));
   assert.ok(aggregate.includes('--plan-sha256 "$EXPECTED_PLAN_SHA256"'));
   const ready = source.split('\n  release-ready:\n')[1];
+  assert.match(ready, /if: \$\{\{ !cancelled\(\) && github.event_name == 'pull_request' \}\}/u);
   assert.match(ready, /needs: \[preflight, focused_shards, focused, test, build\]/u);
   assert.match(ready, /FOCUSED_RESULT: \$\{\{ needs.focused.result \}\}/u);
   assert.ok(ready.includes('test "$FOCUSED_RESULT" = success'));
@@ -510,3 +606,82 @@ test('Field Kit artifact output caps and linked-file rejection apply before uplo
       await assert.rejects(fixture.binding(), /ENOENT/u);
     });
 });
+
+test('release policy rejects failed dependencies and keeps only explicit policy skips', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const source = await fs.readFile(new URL('deploy-pages.yml', workflows), 'utf8');
+  const ready = source.split('\n  release-ready:\n')[1];
+  // The v2 job first verifies typed zero-work evidence. Select the final policy
+  // step by name; the job's first run block is no longer the admission policy.
+  const policy = ready?.split('      - name: Apply the selected PR gate policy\n')[1];
+  const body = policy?.split('        run: |\n')[1]?.replace(/^ {10}/gmu, '');
+  assert.ok(body);
+  const passing = {
+    ADMISSION: 'release',
+    PREFLIGHT_RESULT: 'success',
+    FOCUSED_CONTRACT: 'revealline-focused-plan.v2',
+    FOCUSED_SHARDS: '1',
+    FOCUSED_RESULT: 'success',
+    SHARDS_RESULT: 'success',
+    ZERO_FOCUSED_RESULT: 'skipped',
+    BUILD_RESULT: 'success',
+    FULL_CI: 'true',
+    TEST_RESULT: 'success',
+  };
+  const check = (overrides, expected) => {
+    // Exercise the workflow's actual gate body; this does not model GitHub's
+    // scheduler or claim that cancellation was observed on a hosted runner.
+    const result = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', body], {
+      env: { ...process.env, ...passing, ...overrides },
+      timeout: 1000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status === 0, expected, JSON.stringify(overrides));
+  };
+  check({}, true);
+  // A dependency reporting cancelled while its workflow remains live must
+  // still fail admission. Whole-workflow cancellation stops the job instead.
+  for (const name of ['PREFLIGHT_RESULT', 'FOCUSED_RESULT', 'BUILD_RESULT', 'TEST_RESULT']) {
+    for (const status of ['failure', 'cancelled', 'skipped', '']) {
+      check({ [name]: status }, false);
+    }
+  }
+  for (const ADMISSION of ['maintenance', 'scheduled']) {
+    check({ ADMISSION, BUILD_RESULT: 'skipped', TEST_RESULT: 'skipped', FULL_CI: 'false' }, true);
+  }
+  check({ ADMISSION: 'release-evidence', TEST_RESULT: 'skipped', FULL_CI: 'false' }, true);
+  // The former focusedRequired=false case is now authenticated zero work:
+  // both jobs skip, but only an explicit successful v2 zero-work proof admits it.
+  const zeroWork = {
+    FOCUSED_SHARDS: '0',
+    FOCUSED_RESULT: 'skipped',
+    SHARDS_RESULT: 'skipped',
+    ZERO_FOCUSED_RESULT: 'success',
+  };
+  check(zeroWork, true);
+  check({ ...zeroWork, FOCUSED_RESULT: 'success' }, false);
+  for (const FOCUSED_CONTRACT of ['', 'revealline-focused-plan.v1', 'unknown']) {
+    check({ FOCUSED_CONTRACT }, false);
+    check({ ...zeroWork, FOCUSED_CONTRACT }, false);
+  }
+  for (const FOCUSED_SHARDS of ['', '5', '-1', 'true']) {
+    check({ FOCUSED_SHARDS }, false);
+  }
+  for (const SHARDS_RESULT of ['success', 'failure', 'cancelled', '']) {
+    check({ ...zeroWork, SHARDS_RESULT }, false);
+  }
+  for (const ZERO_FOCUSED_RESULT of ['failure', 'cancelled', 'skipped', '']) {
+    check({ ...zeroWork, ZERO_FOCUSED_RESULT }, false);
+  }
+  // The policy trusts nonzero aggregate success only after the existing worker
+  // guard/receipt verifier; assert that those admission dependencies remain.
+  assert.match(ready, /needs: \[preflight, focused_shards, focused, test, build\]/u);
+  assert.match(ready, /ZERO_FOCUSED_RESULT: \$\{\{ steps\.zero_focused\.outcome \}\}/u);
+  assert.ok(ready.includes('test "$WORKERS_RESULT" = skipped'));
+  assert.ok(ready.includes('focused-compact-cli.mjs verify'));
+  assert.ok(ready.includes('--plan-sha256 "$EXPECTED_PLAN_SHA256"'));
+  check({ ADMISSION: 'hold' }, false);
+  check({ ADMISSION: 'unknown' }, false);
+  check({ TEST_RESULT: 'skipped', FULL_CI: 'false' }, true);
+});
+

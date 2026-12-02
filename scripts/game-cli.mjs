@@ -12,6 +12,8 @@ import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse as parseModule } from '../publishing/vendor/acorn-8.18.0.mjs';
+import { createZip, safeRelative } from './distribution-zip.mjs';
+export { createZip, crc32, safeRelative } from './distribution-zip.mjs';
 import {
   readPackIndexes,
   packNavigationSummary,
@@ -19,6 +21,7 @@ import {
 } from './pack-indexes.mjs';
 import { SOUNDTRACK_BUNDLED_ASSETS } from '../game/content/soundtrack-catalogue.mjs';
 import { generatedBrandIcons } from './brand-icons.mjs';
+import { mainPagesSourceOriginals } from './main-pages-source-originals.mjs';
 import { writeBuildEntries } from './build-entry-writer.mjs';
 import {
   isOptionalSpatialAudioBody,
@@ -29,6 +32,24 @@ import { isIncludedBundledMission } from '../game/mission-library/included-bundl
 export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MARKER = '.xonix-build.json';
 const FORMAT_VERSION = 1;
+export const DISTRIBUTION_ARCHIVE_FORMAT = 'revealline-distribution-zip.v2';
+// Existing default frozen-distribution envelope; compressed transport does not
+// authorize an unlimited expanded payload or change native/hosted byte limits.
+export const MAX_DISTRIBUTION_EXPANDED_BYTES = 1024 * 1024 * 1024;
+export function validateDistributionArchive(value) {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    Object.keys(value).sort().join(',') !== 'format,maxExpandedBytes' ||
+    value.format !== DISTRIBUTION_ARCHIVE_FORMAT ||
+    !Number.isSafeInteger(value.maxExpandedBytes) ||
+    value.maxExpandedBytes < 1 ||
+    value.maxExpandedBytes > MAX_DISTRIBUTION_EXPANDED_BYTES
+  )
+    fail('Invalid source-admitted distribution archive contract');
+  return { format: value.format, maxExpandedBytes: value.maxExpandedBytes };
+}
 export const PUBLIC_SECURITY_HEADERS = Object.freeze({
   'Content-Security-Policy':
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
@@ -98,21 +119,6 @@ export function safeVersion(value) {
   return value;
 }
 
-export function safeRelative(value) {
-  if (
-    typeof value !== 'string' ||
-    !value ||
-    value.includes('\\') ||
-    /[\x00-\x1f]/.test(value) ||
-    path.posix.isAbsolute(value) ||
-    /^[A-Za-z]:/.test(value)
-  )
-    fail(`Unsafe relative path: ${String(value)}`);
-  const parts = value.split('/');
-  if (parts.some((p) => !p || p === '.' || p === '..')) fail(`Unsafe relative path: ${value}`);
-  return value;
-}
-
 async function exists(p) {
   try {
     await fs.lstat(p);
@@ -159,9 +165,12 @@ export async function readBuildConfig(root = PROJECT_ROOT) {
         'externalChapters',
         'optionalArtwork',
         'soundtrackAlbums',
+        'distributionArchive',
       ].includes(k),
   );
   if (unknown.length) fail(`Unknown build-config fields: ${unknown.join(', ')}`);
+  if (config.distributionArchive !== undefined)
+    validateDistributionArchive(config.distributionArchive);
   safeVersion(config.version);
   safeRelative(config.entry);
   if (!config.entry.endsWith('.html')) fail('Build entry must be an HTML file');
@@ -404,67 +413,6 @@ export async function validateBuildReferences(root, files) {
   return { literalReferencesValid: true, navigationWarnings };
 }
 
-let crcTable;
-export function crc32(buffer) {
-  crcTable ??= Uint32Array.from({ length: 256 }, (_, n) => {
-    for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
-    return n >>> 0;
-  });
-  let crc = 0xffffffff;
-  for (const byte of buffer) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-/** Deterministic, uncompressed ZIP: fixed 1980 date, UTF-8, no host metadata or clock. */
-export function createZip(entries) {
-  if (entries.length > 65535) fail('ZIP64 is not supported');
-  const local = [],
-    central = [];
-  let offset = 0;
-  for (const { name, bytes } of [...entries].sort((a, b) =>
-    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
-  )) {
-    safeRelative(name);
-    const filename = Buffer.from(name),
-      data = Buffer.from(bytes),
-      crc = crc32(data);
-    if (filename.length > 65535 || data.length > 0xffffffff || offset > 0xffffffff)
-      fail('ZIP64 is not supported');
-    const header = Buffer.alloc(30);
-    header.writeUInt32LE(0x04034b50);
-    header.writeUInt16LE(20, 4);
-    header.writeUInt16LE(0x800, 6);
-    header.writeUInt16LE(33, 12);
-    header.writeUInt32LE(crc, 14);
-    header.writeUInt32LE(data.length, 18);
-    header.writeUInt32LE(data.length, 22);
-    header.writeUInt16LE(filename.length, 26);
-    local.push(header, filename, data);
-    const directory = Buffer.alloc(46);
-    directory.writeUInt32LE(0x02014b50);
-    directory.writeUInt16LE(20, 4);
-    directory.writeUInt16LE(20, 6);
-    directory.writeUInt16LE(0x800, 8);
-    directory.writeUInt16LE(33, 14);
-    directory.writeUInt32LE(crc, 16);
-    directory.writeUInt32LE(data.length, 20);
-    directory.writeUInt32LE(data.length, 24);
-    directory.writeUInt16LE(filename.length, 28);
-    directory.writeUInt32LE(offset, 42);
-    central.push(directory, filename);
-    offset += header.length + filename.length + data.length;
-  }
-  const centralSize = central.reduce((n, b) => n + b.length, 0);
-  if (offset + centralSize > 0xffffffff) fail('ZIP64 is not supported');
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
-  end.writeUInt32LE(centralSize, 12);
-  end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...local, ...central, end]);
-}
-
 async function assertOutput(root, out, inputs) {
   if (out === root || within(out, root))
     fail('Build output cannot replace the source directory or its parent');
@@ -641,7 +589,13 @@ export function offlineIcons(sizes = [180, 192, 512]) {
 }
 
 /** Adds a content-addressed offline app only when this source has its explicit UI helper. */
-export function applyPublicationProfile(entries, catalogue, profile, optionalArtwork) {
+export function applyPublicationProfile(
+  entries,
+  catalogue,
+  profile,
+  optionalArtwork,
+  { onOmittedSourceOriginals = () => {} } = {},
+) {
   if (profile === null) return optionalArtwork;
   if (profile !== 'main-pages') fail(`Unknown publication profile: ${profile}`);
   // Main Pages is the continuously deployed production/testing channel, not an
@@ -715,6 +669,19 @@ export function applyPublicationProfile(entries, catalogue, profile, optionalArt
         fail(`Main Pages canonical locale original has a browser consumer: ${entry.name}`);
     for (const name of canonicalLocalePaths) omittedPaths.add(name);
   }
+  // Source previews share the exact native pack/media resolver. Keep source PNGs
+  // in full releases; omit only finite, byte-pinned redundant workshop originals.
+  const originalProjection = mainPagesSourceOriginals(entries, catalogue, omittedPaths);
+  for (const name of originalProjection.paths) omittedPaths.add(name);
+  for (const group of retainedGroups) {
+    const files = group.files.filter((name) => !omittedPaths.has(name));
+    group.files = [
+      ...new Set([
+        ...files,
+        ...(group.id === 'tooling:workshop' ? originalProjection.dependencies : []),
+      ]),
+    ].sort();
+  }
   const retainedGroupIDs = new Set(retainedGroups.map((group) => group.id));
   const groupsRetained = (record) =>
     [...(record.groups || []), ...(record.runtimeGroups || [])].every((id) =>
@@ -741,6 +708,18 @@ export function applyPublicationProfile(entries, catalogue, profile, optionalArt
   catalogue.groups = retainedGroups;
   catalogue.sharedPolicy =
     'The rolling main channel keeps current gameplay and active tools. Archived playable copies remain in Git and complete release distributions.';
+  // The worker needs these exact deliberate omissions offline, where an
+  // unknown original would otherwise fail on the network before its native fallback.
+  const omittedSourceOriginals = [...originalProjection.paths].sort();
+  if (
+    omittedSourceOriginals.some(
+      (name) =>
+        entries.some((entry) => entry.name === name) ||
+        catalogue.files.some((file) => file.path === name),
+    )
+  )
+    fail('Omitted source original remains a retained file.');
+  onOmittedSourceOriginals(omittedSourceOriginals);
   // The summary promises every listed original is hosted, so optional artwork
   // metadata is omitted together with preview-only files that are not retained.
   return null;
@@ -858,6 +837,7 @@ export async function addOfflineEntries(
     ...entries
       .filter((entry) => entry.name.startsWith('optional-practice/'))
       .map((entry) => entry.name),
+    // Demo recordings/diagnostics and the large landing photograph remain published for
     // Character art has its own explicit verified download and cache. Hosting
     // the pack must not add its models to every core-game offline installation.
     ...entries
@@ -870,7 +850,8 @@ export async function addOfflineEntries(
     ...entries
       .filter(
         (entry) =>
-          (entry.name.startsWith('game/demo-data/') && entry.name.endsWith('.replay.json')) ||
+          (entry.name.startsWith('game/demo-data/') &&
+            /\.(?:replay|diagnostics)\.json$/.test(entry.name)) ||
           entry.name === 'game/ui/art/menu-scenes/droneaid-main-background.webp' ||
           // The current Social Drone reward uses the mobile-prepared v2 clip.
           // Keep v1 hosted for retained presentations without charging every
@@ -919,11 +900,17 @@ export async function addOfflineEntries(
   const contentCatalogue = await buildOfflineContent(entries, excluded, info.version, {
     bundledPackages,
   });
+  let omittedSourceOriginals = [];
   const publishedOptionalArtwork = applyPublicationProfile(
     entries,
     contentCatalogue,
     publicationProfile,
     optionalArtwork,
+    {
+      onOmittedSourceOriginals: (paths) => {
+        omittedSourceOriginals = paths;
+      },
+    },
   );
   const { finalizeOfflineContent } = await import('./offline-finalize.mjs');
   // Derived catalogue data can be compact without changing any published
@@ -1040,6 +1027,7 @@ export async function addOfflineEntries(
       ? { packageConsent: true, navigationBootstraps: contentCatalogue.navigationBootstraps }
       : {}),
     downloadFiles: contentCatalogue.files.filter((file) => file.kind === 'gameplay'),
+    ...(omittedSourceOriginals.length ? { omittedSourceOriginals } : {}),
     ...(optionalPacks.length ? { optionalPacks } : {}),
     ...(publishedOptionalArtwork ? { optionalArtwork: publishedOptionalArtwork } : {}),
   };
@@ -1196,7 +1184,17 @@ export async function prepareBuildProject({
       fail('Spatial snapshot changed after validation; rebuild from stable source');
   }
   entries.push(...optionalEntries, ...externalEntries, ...soundtrackEntries);
-  const info = { formatVersion: FORMAT_VERSION, version, sourceRevision, entry: config.entry };
+  const distributionArchive =
+    config.distributionArchive === undefined
+      ? null
+      : validateDistributionArchive(config.distributionArchive);
+  const info = {
+    formatVersion: FORMAT_VERSION,
+    version,
+    sourceRevision,
+    entry: config.entry,
+    ...(distributionArchive ? { distributionArchive } : {}),
+  };
   const replace = (name, bytes) => {
     const found = entries.find((e) => e.name === name);
     if (found) found.bytes = Buffer.from(bytes);
@@ -1232,8 +1230,22 @@ export async function prepareBuildProject({
   // Generated transport metadata is losslessly compact; authored inputs remain
   // byte-exact and all descriptors still describe the final shipped bytes.
   const manifestBytes = Buffer.from(`${JSON.stringify(manifest)}\n`);
+  if (
+    distributionArchive &&
+    manifest.totalBytes + manifestBytes.length > distributionArchive.maxExpandedBytes
+  )
+    fail('Complete distribution exceeds its source-admitted expanded-byte bound');
   entries.push({ name: 'manifest.json', bytes: manifestBytes });
-  return { root, out, version, sourceRevision, entries, manifest, manifestBytes };
+  return {
+    root,
+    out,
+    version,
+    sourceRevision,
+    entries,
+    manifest,
+    manifestBytes,
+    distributionArchive,
+  };
 }
 
 /** Runs the same preparation and validation as a build, without allocating a
@@ -1293,7 +1305,9 @@ export async function buildProject({
   let old;
   try {
     if (onPhase) await onPhase('zip');
-    const zip = createZip(entries);
+    const zip = createZip(entries, {
+      compression: prepared.distributionArchive ? 'adaptive' : 'stored',
+    });
     if (onPhase) await onPhase('expanded-files');
     await writeBuildEntries(root, staging, entries);
     if (onPhase) await onPhase('zip-file');
@@ -1631,6 +1645,7 @@ export async function releaseSnapshot({
     );
     const zip = await fs.readFile(path.join(staging, 'site/distribution.zip'));
     const manifest = await fs.readFile(path.join(staging, 'site/manifest.json'));
+    const distributionArchive = JSON.parse(manifest).distributionArchive;
     const release = {
       formatVersion: sourceFormat === 'manifest' ? 2 : FORMAT_VERSION,
       version,
@@ -1644,6 +1659,9 @@ export async function releaseSnapshot({
         : { sourceArchiveSha256 }),
       distributionSha256: sha256(zip),
       manifestSha256: sha256(manifest),
+      ...(distributionArchive === undefined
+        ? {}
+        : { distributionArchive: validateDistributionArchive(distributionArchive) }),
       play: `${version}/site/game/`,
       download: `${version}/site/distribution.zip`,
     };

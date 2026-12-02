@@ -11,9 +11,11 @@
     "dev": "node scripts/game-cli.mjs serve --port 8768",
     "test": "node scripts/game-cli.mjs test",
     "demos:check": "node scripts/qualify-solo-demos.mjs && node scripts/generate-snake-demos.mjs --check && node scripts/qualify-sim-demos.mjs && node scripts/generate-survival-demos.mjs --check",
+    "test:mission-library-solo": "node --test --test-concurrency=1 game/test/mission-library-solo-custom-host.test.mjs game/test/mission-library-solo-host.test.mjs game/test/mission-library-solo-incoming-host.test.mjs game/test/mission-library-solo-handoff-host.test.mjs",
+    "test:mission-library-solo-cold-opening-diagnostic": "node --test --test-concurrency=1 game/test/mission-library-solo-cold-opening.probe.mjs",
     "ai:inventory": "node scripts/inventory-ai-tooling.mjs",
     "test:creator-feature": "node scripts/check-creator-feature.mjs",
-    "validate": "npm run i18n:check && node scripts/game-cli.mjs validate && node scripts/check-presentation-metadata.mjs && node scripts/refresh-fpv-reaction-runtime.mjs --check && node scripts/refresh-fpv-academy-audio.mjs --check && node scripts/refresh-fpv-play-shell.mjs --check && node scripts/refresh-demo-shell.mjs --check && node scripts/refresh-fpv-presentation-assets.mjs --check && node scripts/refresh-optional-worker.mjs --check && node scripts/refresh-fpv-world-visuals.mjs --check && node scripts/produce-industrial-environments.mjs --check",
+    "validate": "npm run i18n:check && node scripts/game-cli.mjs validate && node scripts/check-presentation-metadata.mjs && node scripts/refresh-portable-destruction-audio.mjs --check && node scripts/refresh-fpv-academy-audio.mjs --check && node scripts/refresh-fpv-reaction-runtime.mjs --check && node --test scripts/test-fpv-audio-shared-data.mjs && node scripts/refresh-fpv-play-shell.mjs --check && node scripts/refresh-fpv-presentation-assets.mjs --check && node scripts/refresh-optional-worker.mjs --check && node scripts/refresh-fpv-world-visuals.mjs --check && node scripts/produce-industrial-environments.mjs --check",
     "lint": "eslint \"game/**/*.mjs\" \"optional-practice/**/*.mjs\" \"intake/**/*.mjs\" \"scripts/**/*.mjs\" \"site/**/*.mjs\" \"platforms/**/*.{mjs,js}\" eslint.config.mjs --max-warnings 0",
     "build": "node scripts/game-cli.mjs build",
     "release": "node scripts/game-cli.mjs release-snapshot",
@@ -53,7 +55,11 @@
     "fpv:native:test": "node --test scripts/test-build-fpv-native.mjs scripts/native-cli.test.mjs game/test/platform.test.mjs platforms/desktop/test/*.test.mjs platforms/ios/test/*.test.mjs",
     "fpv:regional:capacity": "node scripts/fpv-regional-contact-capacity.mjs",
     "fpv:flight-log": "node scripts/fpv-flight-log-comparison.mjs",
-    "fpv:comparison:qualify": "node scripts/smoke-fpv-advanced-comparison.mjs"
+    "fpv:comparison:qualify": "node scripts/smoke-fpv-advanced-comparison.mjs",
+    "remote-team:display:produce": "node scripts/remote-team-navigation.mjs produce",
+    "remote-team:display:check": "node scripts/remote-team-navigation.mjs check",
+    "test:remote-team-display": "node --test --test-concurrency=1 scripts/test-remote-team-navigation.mjs scripts/remote-team-navigation-cultural.check.mjs scripts/remote-team-navigation-expedition.check.mjs scripts/remote-team-navigation-hunt.check.mjs",
+    "i18n:check:changes": "node scripts/localization-changes.mjs"
   },
   "dependencies": {
     "i18next": "26.4.2",

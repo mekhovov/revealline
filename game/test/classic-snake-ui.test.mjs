@@ -1,6 +1,11 @@
 import { effectiveTextSize } from '../text-size.mjs';
 import { renderTextSizeControl } from '../ui/text-size-control.mjs';
-import { CLASSIC_SNAKE_CAMPAIGN_REVISION } from '../snake/classic-campaign.mjs';
+import {
+  CLASSIC_SNAKE_CAMPAIGN_REVISION,
+  CLASSIC_SNAKE_OFFICIAL_RECORDS_KEY,
+} from '../snake/classic-campaign.mjs';
+import { demoLaunchURL } from '../demo-launch.mjs';
+import { createDemoMusicTransport } from '../ui/demo-music-transport.mjs';
 const SAVE_KEY = `revealline.classic-snake.round.${CLASSIC_SNAKE_CAMPAIGN_REVISION}`;
 import { classicOperationStatus } from '../snake/classic-operation-status.mjs';
 import { OPERATION_PROTOTYPES } from './manual/snake-operation-recipes.mjs';
@@ -13,6 +18,7 @@ import {
   mountTouchPresentationSettings,
 } from '../ui/touch-controls-view.mjs';
 import {
+  createClassicSnakeRatings,
   classicSnakeRatingForRecord,
   classicSnakeRatingCriteriaText,
   classicSnakeRatingResultText,
@@ -47,6 +53,7 @@ import { Script, createContext } from 'node:vm';
 import { parse as parseModule } from 'acorn';
 import { parse as parseHTML } from 'parse5';
 import { Document, Element, Events } from './helpers/couch-dom.mjs';
+import { managedIndexedDB } from './helpers/managed-idb.mjs';
 import { boundedJSON, exactKeys, required } from '../data-json.mjs';
 import * as core from '../snake/classic-core.mjs';
 import { nextClassicHazardSeed } from '../snake/classic-attempt-seed.mjs';
@@ -97,6 +104,22 @@ import {
   observeClassicWorldReactions,
 } from '../snake/classic-world-reactions.mjs';
 import { t, getLocale as summaryLocale, setLocale as setSummaryLocale } from '../i18n/index.mjs';
+import { getLocale as getSharedLocale, setLocale as setSharedLocale } from '../i18n/index.mjs';
+import {
+  createCouchKeyboardPreferences,
+  SNAKE_KEYBOARD_KEY,
+  COUCH_KEYBOARD_KEY,
+  TEAM_KEYBOARD_KEY,
+} from '../couch/keyboard-preferences.mjs';
+import { mountCouchKeyboardSettings } from '../couch/keyboard-settings.mjs';
+import {
+  couchKeyMap,
+  couchDirectionLabel,
+  resolveCouchKeyboard,
+  replaceCouchKey,
+} from '../couch/keyboard-bindings.mjs';
+import { keyCodeForEvent } from '../key-bindings.mjs';
+import { KeyboardLocks, keyboardTurn } from './helpers/keyboard-locks.mjs';
 import { mountEnemyAppearanceControls } from '../ui/enemy-appearance-controls.mjs';
 import { prepareClassicEnvironments } from '../snake/classic-environment.mjs';
 import { selectedArcadeCollection } from '../presentation/industrial-arcade.mjs';
@@ -137,6 +160,9 @@ const clearedReplay = JSON.parse(
 async function harness({
   entry = CLASSIC_SNAKE_LEVELS[0],
   mode = 'solo',
+  locale,
+  keyboardStorageMode = { value: 'working' },
+  keyboardLocks = new KeyboardLocks(),
   activity = 'campaign',
   sharedTools = false,
   liveLocale = false,
@@ -150,18 +176,22 @@ async function harness({
   legacySavedRound = null,
   recordReceipt = { verified: true, saved: true },
   recordBest = null,
+  ratingsIndexedDB = null,
+  flushEnemyStats = null,
   catalogue = CLASSIC_SNAKE_LEVELS,
   language = 'en',
   initialTextSize = 'standard',
   supportCollect = null,
   supportExport = null,
   sharedToolOptions = {},
+  touchStorage = null,
 } = {}) {
   const document = new Document();
-  let harnessLocale = language;
+  let harnessLocale = locale ?? language;
   const localeListeners = new Set();
   document.hasFocus = () => focused;
   const writerClaims = [];
+  const writeGuards = {};
   document.createElement = (tag) => {
     const node = new Element(document, tag);
     if (tag === 'canvas')
@@ -189,12 +219,14 @@ async function harness({
   };
   mount(parseHTML(html), document.body);
   const window = new Events();
+  // Browser key capture travels through Window before the document and focused control.
+  document.parentNode = window;
   const pads = [];
   const supportExports = [];
   let supportUI = null;
   let supportNow = 0,
     padReads = 0;
-  let tools, offlinePanel, offlineOptions;
+  let tools, offlinePanel, offlineOptions, demoOptions, demoBoundary, ratings;
   const storage = new Map();
   if (savedRound) storage.set(SAVE_KEY, JSON.stringify(savedRound));
   if (legacySavedRound)
@@ -216,6 +248,24 @@ async function harness({
     revision: 0,
   };
   const displayListeners = new Set();
+  let displayOwner,
+    displayStorageFails = false;
+  const displayStorage = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem(key, value) {
+      if (displayStorageFails) throw new Error('Storage unavailable');
+      storage.set(key, value);
+    },
+  };
+  if (realDisplay)
+    storage.set(
+      DISPLAY_PREFERENCES_KEY,
+      JSON.stringify({
+        textFace: 'pixel',
+        textSize: initialTextSize,
+        reducedEffects: false,
+      }),
+    );
   const location = {
     href: `https://example.test/game/snake/play.html?mode=${mode}${directEntry ? `&level=${entry.id}` : ''}&activity=${activity}${artReview ? `&artReview=${encodeURIComponent(artReview)}` : ''}${query}`,
     origin: 'https://example.test',
@@ -235,7 +285,37 @@ async function harness({
     appearanceActions = [],
     acceptedAppearances = [];
   const context = createContext({
+    // This fixture owns ordinary Snake UI. Shared demo behavior is exercised
+    // through the native-host tests and the real three-browser entry harness.
+    installDemoEntry: async (options) => {
+      demoOptions = options;
+      const actions = ['demo-button', 'demo-all-button'].map((id) => {
+        const button = document.createElement('button');
+        button.id = id;
+        button.type = 'button';
+        options.parent.append(button);
+        return button;
+      });
+      options.registerActions(actions);
+      return (demoBoundary = {
+        active: false,
+        update() {},
+        destroy() {
+          this.active = false;
+        },
+      });
+    },
+    createClassicSnakeCommunityLibrary: () => ({
+      load: async () => ({ entries: [entry], pack: { title: { en: 'Community Snake' } } }),
+    }),
+    demoLaunchURL,
+    createDemoMusicTransport,
     CLASSIC_SNAKE_CAMPAIGN_REVISION,
+    createCouchKeyboardPreferences,
+    mountCouchKeyboardSettings,
+    couchKeyMap,
+    couchDirectionLabel,
+    keyCodeForEvent,
     classicBoardPreferences,
     isClassicWorldStyle,
     resolveClassicBoardScene,
@@ -263,6 +343,7 @@ async function harness({
       return lease;
     },
     createEnemyStats: (options) => {
+      writeGuards.statistics = options.canWrite;
       const service = createEnemyStats({
         ...options,
         indexedDB: null,
@@ -274,12 +355,18 @@ async function harness({
       return {
         ...service,
         observe: (attempt, event) => service.observe(attempt, structuredClone(event)),
+        flush: flushEnemyStats ?? service.flush,
       };
     },
     validateEnemyStatsSession,
     forkEnemyStatsSession,
     mountEnemyStats,
-    createClassicSnakeRatings: () => ({ refresh: async () => {}, close() {} }),
+    createClassicSnakeRatings: (options) => {
+      writeGuards.ratings = options.canWrite;
+      return (ratings = ratingsIndexedDB
+        ? createClassicSnakeRatings({ ...options, indexedDB: ratingsIndexedDB })
+        : { refresh: async () => {}, close() {} });
+    },
     classicSnakeRatingForRecord,
     classicSnakeRatingCriteriaText,
     classicSnakeRatingResultText,
@@ -450,7 +537,12 @@ async function harness({
     },
     localStorage: {
       getItem: (key) => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, String(value)),
+      setItem: (key, value) => {
+        if (key === SNAKE_KEYBOARD_KEY && keyboardStorageMode.value === 'full')
+          throw Object.assign(new Error('Full'), { name: 'QuotaExceededError' });
+        if (key !== SNAKE_KEYBOARD_KEY || keyboardStorageMode.value !== 'silent')
+          storage.set(key, String(value));
+      },
     },
     matchMedia: () => Object.assign(new Events(), { matches: false }),
     addEventListener: window.addEventListener.bind(window),
@@ -461,7 +553,7 @@ async function harness({
       scheduledFrames.push(callback);
     },
     screen: { orientation: new Events() },
-    navigator: { getGamepads: () => (++padReads, pads) },
+    navigator: { getGamepads: () => (++padReads, pads), locks: keyboardLocks },
     performance: { now: () => supportNow },
     setTimeout,
     getLocale: () => harnessLocale,
@@ -483,21 +575,22 @@ async function harness({
         }),
       }),
     createEncounterDisplayPreferences: () => preferences({ showRemains: true }),
-    createDisplayPreferences: (options) => {
+    createDisplayPreferences: (options = {}) => {
       if (realDisplay) {
-        const owner = createDisplayPreferences({
+        displayOwner = createDisplayPreferences({
           ...options,
           window,
-          getStorage: () => context.localStorage,
+          getStorage: () => displayStorage,
         });
-        owner.subscribe((state) => Object.assign(display, state));
+        displayOwner.subscribe((value) => Object.assign(display, value));
         return {
-          ...owner,
-          // The host runs in a VM realm; transfer its ordinary patches to the
-          // canonical owner just as the browser's same-realm calls would.
-          set: (patch) => owner.set(structuredClone(patch)),
+          ...displayOwner,
+          // The host runs in a VM realm; transfer ordinary patches to the
+          // canonical owner just as same-realm browser calls would.
+          set: (patch) => displayOwner.set(structuredClone(patch)),
         };
       }
+      display.effectiveTextSize = effectiveTextSize(display.textSize, options);
       return {
         snapshot: () => display,
         getWarning: () => '',
@@ -509,7 +602,7 @@ async function harness({
         },
         set(patch) {
           Object.assign(display, patch);
-          display.effectiveTextSize = effectiveTextSize(display.textSize);
+          display.effectiveTextSize = effectiveTextSize(display.textSize, options);
           display.revision++;
           for (const listener of displayListeners) listener(display);
         },
@@ -526,7 +619,9 @@ async function harness({
         ...options,
         storage: {
           getItem: (key) => storage.get(key) ?? null,
-          setItem: (key, value) => storage.set(key, value),
+          setItem: (key, value) => {
+            if (touchStorage?.mode !== 'silent') storage.set(key, value);
+          },
         },
         eventTarget: window,
       }),
@@ -566,17 +661,22 @@ async function harness({
       suspend() {}
       encounter() {}
     },
-    createClassicSnakeRecords: () => ({
-      async read() {},
-      async visit() {},
-      async remember() {
-        return recordReceipt;
-      },
-      chapter: () => 0,
-      cleared: () => false,
-      get: () => recordBest,
-      recent: () => null,
-    }),
+    createClassicSnakeRecords: (options) => {
+      writeGuards.records = options.canWrite;
+      return {
+        ratingScope: CLASSIC_SNAKE_OFFICIAL_RECORDS_KEY,
+        async read() {},
+        async visit() {},
+        async remember() {
+          return recordReceipt;
+        },
+        chapter: () => 0,
+        cleared: () => false,
+        get: () => recordBest,
+        recent: () => null,
+        ratingEvidence: () => [],
+      };
+    },
     createHuntDestruction: () => ({ reset() {}, advance() {}, draw() {} }),
     classicCatchMarks: () => [],
     drawClassicBoard(canvas, run, options) {
@@ -640,6 +740,10 @@ async function harness({
     acceptedAppearances,
     appearanceActions,
     display,
+    displayStorage,
+    setDisplayStorageFails: (value) => {
+      displayStorageFails = value;
+    },
     window,
     storage,
     location,
@@ -653,9 +757,21 @@ async function harness({
       return padReads;
     },
     removeGamepadAPI: () => delete context.navigator.getGamepads,
+    ratings,
+    writeGuards,
+    enterDemo() {
+      demoOptions.onEnter();
+      demoBoundary.active = true;
+    },
+    leaveDemo() {
+      demoBoundary.active = false;
+      demoOptions.onExit({});
+    },
     offlinePanel,
     canActivateOffline: () => offlineOptions.canActivate(),
+    canOpenDemo: () => demoOptions.canOpen(),
     disposeTools: () => {
+      displayOwner?.dispose();
       tools.dispose();
       offlinePanel.dispose();
     },
@@ -767,10 +883,88 @@ test('Snake support exposes unknown APIs and released writer honestly, with Ukra
   assert.equal(state.$('support-summary-json').textContent, '');
 });
 
+test('Snake demo ownership rejects a delayed ordinary rating write and allows later ordinary refresh', async (t) => {
+  const model = managedIndexedDB(),
+    pendingOpens = [];
+  // Delay the real rating backend's open completion after it admitted the
+  // ordinary saving lease. The host remains interactive in the meantime.
+  const delayedIndexedDB = {
+    open(...args) {
+      return new Proxy(model.indexedDB.open(...args), {
+        set(request, key, value) {
+          request[key] =
+            key === 'onsuccess' ? (event) => pendingOpens.push(() => value(event)) : value;
+          return true;
+        },
+      });
+    },
+  };
+  const state = await harness({ directEntry: false, ratingsIndexedDB: delayedIndexedDB });
+  t.after(() => state.ratings.close());
+  await flush();
+  assert.equal(pendingOpens.length, 1, 'Ordinary boot rating storage is still opening.');
+  assert.equal(model.allPuts.length, 0);
+  const storage = new Map(state.storage);
+  const checkpoint = state.created.map((run) => core.exportClassicSnakeReplay(run));
+  state.enterDemo();
+  pendingOpens.shift()();
+  await state.ratings.refresh();
+  state.window.dispatchEvent({ type: 'focus' });
+  await flush();
+  await state.ratings.refresh();
+  assert.equal(model.allPuts.length, 0, 'Neither delayed boot nor focused demo may write ratings.');
+  assert.deepEqual(state.storage, storage);
+  assert.deepEqual(
+    state.created.map((run) => core.exportClassicSnakeReplay(run)),
+    checkpoint,
+  );
+  assert.deepEqual(state.ratings.snapshot().best, {}, 'Derived ratings remain readable in memory.');
+  state.leaveDemo();
+  await state.ratings.refresh();
+  assert.deepEqual(model.allPuts, [
+    [
+      'profiles',
+      `classic-snake-ratings.v1/authored-seed17.v1/${CLASSIC_SNAKE_OFFICIAL_RECORDS_KEY}`,
+    ],
+  ]);
+  assert.deepEqual(state.storage, storage, 'Rating recovery does not save a round or settings.');
+});
+
+for (const demoOrigin of [false, true]) {
+  test(`Snake ${demoOrigin ? 'demo' : 'ordinary'} departure retains only its authorized pending-write lease`, async () => {
+    let finishDrain;
+    const drain = new Promise((resolve) => (finishDrain = resolve));
+    const state = await harness({ directEntry: false, flushEnemyStats: () => drain });
+    const guards = Object.values(state.writeGuards);
+    assert.equal(guards.length, 3);
+    assert.ok(guards.every((canWrite) => canWrite()));
+    if (demoOrigin) {
+      state.enterDemo();
+      assert.ok(guards.every((canWrite) => !canWrite()));
+    }
+    state.window.dispatchEvent({ type: 'pagehide', persisted: false });
+    assert.equal(state.writerClaims[0].writable, true, 'Pending work retains its original lease.');
+    assert.ok(
+      guards.every((canWrite) => canWrite() === !demoOrigin),
+      'Destroying the demo must not restore its departing host write authority.',
+    );
+    finishDrain();
+    await flush();
+    assert.equal(state.writerClaims[0].writable, false);
+    assert.ok(
+      guards.every((canWrite) => !canWrite()),
+      'Every drain allowance ends with its lease.',
+    );
+  });
+}
+
 for (const mode of ['solo', 'versus', 'team']) {
   test(`${mode} Snake can finish offline setup from Ready but defers during a paused flight`, async (t) => {
     const state = await harness({ mode, sharedTools: true, directEntry: false });
     t.after(() => state.disposeTools());
+    assert.equal(state.canOpenDemo(), mode === 'solo', 'Only authored Solo exposes demo entry.');
+    for (const id of ['demo-button', 'demo-all-button'])
+      assert.equal(state.$(id).hidden, mode !== 'solo');
     assert.equal(state.canActivateOffline(), true);
     state.shell.open('settings');
     state.$('snake-menu-settings-tab-content').click();
@@ -1512,6 +1706,31 @@ test('selecting a new library mission launches directly while retaining the olde
     back.searchParams.get('seed'),
     new URL(state.location.href).searchParams.get('seed'),
   );
+});
+
+test('Snake demo actions follow mode changes and stay outside excluded menu navigation', async () => {
+  const state = await harness({ directEntry: false });
+  for (const mode of ['solo', 'team', 'versus', 'solo']) {
+    state.$('mode-tabs').querySelector(`[data-mode="${mode}"]`).click();
+    state.shell.openHome();
+    for (const id of ['demo-button', 'demo-all-button'])
+      assert.equal(state.$(id).hidden, mode !== 'solo', `${mode}: ${id}`);
+    assert.equal(state.canOpenDemo(), mode === 'solo');
+    const settings = state.shell.elements.buttons.settings;
+    settings.focus();
+    settings.emit('keydown', { key: 'ArrowDown', code: 'ArrowDown', repeat: false });
+    assert.equal(
+      state.document.activeElement,
+      mode === 'solo' ? state.$('demo-button') : state.shell.elements.buttons.sound,
+    );
+  }
+});
+
+test('community Snake keeps both demo actions hidden even in Solo', async () => {
+  const state = await harness({ query: '&community=test-pack&ready=1' });
+  state.shell.openHome();
+  assert.equal(state.canOpenDemo(), false);
+  for (const id of ['demo-button', 'demo-all-button']) assert.equal(state.$(id).hidden, true);
 });
 
 test('the shared keyboard navigator moves menu focus without leaking directional input into Snake', async () => {
@@ -2988,22 +3207,65 @@ test('transient status wrapping never inherits the operation-only rule that hide
 });
 
 for (const mode of ['solo', 'versus', 'team'])
-  test(`${mode}: Snake retains extra-large selected with a Large fallback while the attempt stays paused`, async () => {
-    const h = await harness({ mode, initialTextSize: 'extra-large' });
+  test(`${mode}: qualified Snake text controls preserve paused play across size, storage and locale changes`, async (t) => {
+    const h = await harness({ mode, initialTextSize: 'extra-large', realDisplay: true });
+    t.after(() => h.disposeTools());
     h.shell.open('settings');
     const before = h.created.map((run) => core.exportClassicSnakeReplay(run));
-    const control = h.$('snake-text-size');
+    const beforeStorage = new Map(h.storage);
+    const control = h.$('snake-global-textSize');
     assert.equal(control.value, 'extra-large');
-    assert.equal(control.querySelector('[data-text-size-retained]').disabled, true);
-    assert.equal(h.document.body.dataset.textSize, 'large');
+    assert.equal(control.querySelector('[data-text-size-retained]').disabled, false);
+    assert.equal(h.document.body.dataset.textSize, 'extra-large');
+    assert.equal(h.$('snake-text-size').querySelector('[data-text-size-retained]').disabled, false);
+    h.$('language').value = 'uk';
+    h.$('language').emit('change');
+    assert.equal(control.value, 'extra-large');
+    assert.equal(
+      h.storage.get(DISPLAY_PREFERENCES_KEY),
+      beforeStorage.get(DISPLAY_PREFERENCES_KEY),
+    );
     h.$('snake-text-face').value = 'plain';
     h.$('snake-text-face').emit('change');
-    assert.equal(h.display.textSize, 'extra-large');
+    assert.equal(JSON.parse(h.storage.get(DISPLAY_PREFERENCES_KEY)).textSize, 'extra-large');
+    control.value = 'large';
+    control.emit('change');
+    assert.equal(h.document.body.dataset.textSize, 'large');
+    assert.equal(h.$('snake-text-size').value, 'large');
+    const fromOtherTab = JSON.stringify({
+      textFace: 'plain',
+      textSize: 'standard',
+      reducedEffects: false,
+    });
+    h.storage.set(DISPLAY_PREFERENCES_KEY, fromOtherTab);
+    h.window.emit('storage', {
+      key: DISPLAY_PREFERENCES_KEY,
+      storageArea: h.displayStorage,
+      newValue: fromOtherTab,
+    });
+    assert.equal(control.value, 'standard');
+    assert.equal(h.document.body.dataset.textSize, 'standard');
+    control.focus();
+    h.setDisplayStorageFails(true);
+    control.value = 'extra-large';
+    control.emit('change');
+    assert.equal(h.document.body.dataset.textSize, 'extra-large');
+    assert.equal(h.storage.get(DISPLAY_PREFERENCES_KEY), fromOtherTab);
+    assert.ok(h.$('snake-display-status').textContent);
+    assert.equal(h.document.activeElement, control);
     assert.deepEqual(
       h.created.map((run) => core.exportClassicSnakeReplay(run)),
       before,
     );
     assert.equal(h.shell.blocksPlay(), true);
+    assert.deepEqual(
+      [...h.storage].filter(
+        ([key]) => key !== DISPLAY_PREFERENCES_KEY && key !== 'revealline.locale',
+      ),
+      [...beforeStorage].filter(
+        ([key]) => key !== DISPLAY_PREFERENCES_KEY && key !== 'revealline.locale',
+      ),
+    );
   });
 
 test('Snake live language refresh translates every stats view without changing the paused attempt', async (t) => {
@@ -3604,4 +3866,223 @@ test('Snake comfort retries failed shared saves without replacing its original U
   assert.equal(h.display.textFace, 'pixel');
   assert.equal(h.display.textSize, 'standard');
   assert.equal(h.storage.get(MENU_ANIMATION_KEY), 'on');
+});
+
+for (const mode of ['solo', 'versus', 'team']) {
+  test(`${mode} Snake touch save Retry preserves the paused replay, other storage and input focus`, async (t) => {
+    const touchStorage = { mode: 'silent' };
+    const state = await harness({ mode, touchStorage });
+    t.after(() => state.disposeTools());
+    state.start();
+    const surface = state.$('snake-touch-0-surface');
+    surface.emit('pointerdown', {
+      pointerId: 41,
+      pointerType: 'touch',
+      button: 0,
+      clientX: 80,
+      clientY: 100,
+    });
+    surface.emit('pointermove', { pointerId: 41, pointerType: 'touch', clientX: 80, clientY: 65 });
+    assert.equal(state.created[0].history.at(-1).direction, 'up');
+    state.frame(0);
+    state.frame(100);
+    state.shell.elements.buttons.pause.click();
+    state.shell.elements.buttons.settings.click();
+    const paused = state.created.map((run) => core.exportClassicSnakeReplay(run));
+    const unrelated = () => [...state.storage].filter(([key]) => key !== 'revealline.touch.v1');
+    const saved = unrelated();
+    const field = state.$('snake-global-touch-mode');
+    const status = state.$('snake-global-touch-save-status');
+    const retry = state.$('snake-global-touch-save-retry');
+    field.focus();
+    field.value = 'dpad';
+    field.emit('change');
+    assert.match(status.textContent, /Session only.*did not confirm/);
+    state.window.emit('pageshow', { persisted: true });
+    assert.equal(field.value, 'dpad');
+    assert.equal(surface.hasPointerCapture(41), false);
+    touchStorage.mode = 'working';
+    retry.focus();
+    retry.click();
+    assert.equal(state.document.activeElement, field);
+    assert.equal(retry.hidden, true);
+    assert.equal(JSON.parse(state.storage.get('revealline.touch.v1')).mode, 'dpad');
+    state.frame(1000);
+    assert.deepEqual(
+      state.created.map((run) => core.exportClassicSnakeReplay(run)),
+      paused,
+    );
+    assert.deepEqual(unrelated(), saved);
+    assert.equal(state.document.body.dataset.playing, 'false');
+    assert.equal(state.shell.elements.root.dataset.phase, 'paused');
+  });
+}
+
+function snakeKeyboardSettings(state) {
+  state.shell.open('settings');
+  state.$('snake-menu-settings-tab-controls').click();
+}
+async function snakeAssign(state, seat, action, code) {
+  const button = state.$(`snake-key-${seat}-${action}`);
+  button.focus();
+  button.click();
+  button.emit('keydown', { code, key: code, repeat: false });
+  button.emit('keyup', { code, key: code });
+  await keyboardTurn();
+}
+function snakeKey(state, code) {
+  state.document.emit('keydown', {
+    code,
+    key: code,
+    repeat: false,
+    target: state.$('board') ?? state.document.body,
+  });
+}
+for (const [mode, locale] of [
+  ['versus', 'en'],
+  ['team', 'uk'],
+])
+  test(`Snake ${mode} ${locale} owns four keys per seat and preserves paused replay through save recovery`, async (t) => {
+    const previous = getSharedLocale();
+    setSharedLocale(locale, { persist: false });
+    t.after(() => setSharedLocale(previous, { persist: false }));
+    const keyboardStorageMode = { value: 'working' },
+      state = await harness({ mode, locale, keyboardStorageMode });
+    t.after(() => state.window.emit('pagehide', { persisted: false }));
+    const duelRaw = JSON.stringify(replaceCouchKey(null, 0, 'up', 'KeyU')),
+      teamRaw = JSON.stringify(replaceCouchKey(null, 0, 'up', 'KeyT', 'team'));
+    state.storage.set(COUCH_KEYBOARD_KEY, duelRaw);
+    state.storage.set(TEAM_KEYBOARD_KEY, teamRaw);
+    snakeKeyboardSettings(state);
+    assert.equal(state.document.querySelectorAll('.couch-keyboard-row').length, 8);
+    assert.equal(state.$('snake-key-0-action'), null);
+    assert.equal(state.$('snake-key-0-boost'), null);
+    await snakeAssign(state, 0, 'down', 'KeyK');
+    await snakeAssign(state, 1, 'down', 'KeyJ');
+    assert.match(state.$('controls-help').textContent, /K/);
+    assert.match(state.$('controls-help').textContent, /J/);
+    state.shell.back();
+    state.start();
+    state.frame(0);
+    snakeKey(state, 'KeyK');
+    snakeKey(state, 'KeyJ');
+    state.frame(300);
+    const current = state.created.slice(-(mode === 'team' ? 1 : 2));
+    assert.equal(current[0].snakes[0].direction, 'down');
+    assert.equal((mode === 'team' ? current[0].snakes[1] : current[1].snakes[0]).direction, 'down');
+    snakeKeyboardSettings(state);
+    const before = current.map((run) => core.exportClassicSnakeReplay(run));
+    keyboardStorageMode.value = 'full';
+    await snakeAssign(state, 0, 'up', 'KeyI');
+    assert.match(
+      state.$('snake-key-save-status').textContent,
+      locale === 'en' ? /Session only/ : /Лише в цьому сеансі/,
+    );
+    assert.equal(JSON.parse(state.storage.get(SNAKE_KEYBOARD_KEY)).seats[0].up, 'KeyW');
+    keyboardStorageMode.value = 'working';
+    state.$('snake-key-retry').focus();
+    state.$('snake-key-retry').click();
+    await keyboardTurn();
+    assert.equal(state.document.activeElement.id, 'snake-key-0-up');
+    assert.equal(JSON.parse(state.storage.get(SNAKE_KEYBOARD_KEY)).seats[0].up, 'KeyI');
+    assert.deepEqual(
+      current.map((run) => core.exportClassicSnakeReplay(run)),
+      before,
+    );
+    state.$('snake-key-reset').click();
+    await keyboardTurn();
+    assert.deepEqual(
+      JSON.parse(state.storage.get(SNAKE_KEYBOARD_KEY)),
+      resolveCouchKeyboard(null, 'snake'),
+    );
+    assert.equal(state.storage.get(COUCH_KEYBOARD_KEY), duelRaw);
+    assert.equal(state.storage.get(TEAM_KEYBOARD_KEY), teamRaw);
+    state.shell.back();
+    assert.deepEqual(
+      current.map((run) => core.exportClassicSnakeReplay(run)),
+      before,
+    );
+  });
+
+test('Snake Solo retains both steering aliases and reserved R/menu keys despite a saved two-player layout', async (t) => {
+  const state = await harness({ mode: 'solo' });
+  t.after(() => state.window.emit('pagehide', { persisted: false }));
+  snakeKeyboardSettings(state);
+  await snakeAssign(state, 0, 'down', 'KeyK');
+  const saved = state.storage.get(SNAKE_KEYBOARD_KEY);
+  await snakeAssign(state, 1, 'up', 'KeyK');
+  assert.match(state.$('snake-key-capture-status').textContent, /Player 1/);
+  state.$('snake-key-1-up').emit('keydown', { code: 'Escape', key: 'Escape', repeat: false });
+  assert.equal(state.shell.topDialog().dataset.modeSurface, 'settings');
+  await snakeAssign(state, 0, 'up', 'KeyR');
+  assert.match(state.$('snake-key-capture-status').textContent, /reserved/);
+  assert.equal(state.storage.get(SNAKE_KEYBOARD_KEY), saved);
+  state.shell.back();
+  state.start();
+  state.frame(0);
+  snakeKey(state, 'KeyS');
+  state.frame(300);
+  assert.equal(state.created.at(-1).snakes[0].direction, 'down');
+  snakeKey(state, 'ArrowLeft');
+  state.frame(600);
+  assert.equal(state.created.at(-1).snakes[0].direction, 'left');
+  assert.doesNotMatch(state.$('controls-help').textContent, /P2|Г2/);
+});
+
+test('Snake leaving Settings retires delayed save admission and adopts other-tab keys only at the next explicit entry', async (t) => {
+  const locks = new KeyboardLocks();
+  let delayed = false,
+    admit;
+  const keyboardLocks = {
+    request(key, options, callback) {
+      if (key === `${SNAKE_KEYBOARD_KEY}:writer` && delayed)
+        return new Promise((resolve) => {
+          admit = () => resolve(locks.request(key, options, callback));
+        });
+      return locks.request(key, options, callback);
+    },
+  };
+  const state = await harness({ mode: 'team', keyboardLocks });
+  t.after(() => state.window.emit('pagehide', { persisted: false }));
+  state.start();
+  state.frame(0);
+  snakeKey(state, 'KeyS');
+  state.frame(300);
+  snakeKeyboardSettings(state);
+  const run = state.created.at(-1),
+    before = core.exportClassicSnakeReplay(run);
+  delayed = true;
+  await snakeAssign(state, 0, 'right', 'KeyL');
+  const newer = replaceCouchKey(null, 1, 'down', 'KeyK', 'snake'),
+    raw = JSON.stringify(newer);
+  state.storage.set(SNAKE_KEYBOARD_KEY, raw);
+  state.shell.back();
+  admit();
+  await keyboardTurn();
+  assert.equal(state.storage.get(SNAKE_KEYBOARD_KEY), raw);
+  assert.match(state.$('snake-key-1-down').textContent, /↓/);
+  assert.deepEqual(core.exportClassicSnakeReplay(run), before);
+  snakeKeyboardSettings(state);
+  assert.match(state.$('snake-key-save-status').textContent, /Session only/);
+  delayed = false;
+  state.$('snake-key-retry').focus();
+  state.$('snake-key-retry').click();
+  await keyboardTurn();
+  const saved = JSON.parse(state.storage.get(SNAKE_KEYBOARD_KEY));
+  assert.equal(saved.seats[0].right, 'KeyL');
+  assert.equal(saved.seats[1].down, 'KeyK');
+  assert.equal(state.document.activeElement.id, 'snake-key-0-right');
+  state.shell.back();
+  state.storage.set(
+    SNAKE_KEYBOARD_KEY,
+    JSON.stringify(replaceCouchKey(saved, 1, 'down', 'KeyU', 'snake')),
+  );
+  state.window.emit('storage', { key: SNAKE_KEYBOARD_KEY });
+  assert.match(state.$('snake-key-1-down').textContent, /K/);
+  snakeKeyboardSettings(state);
+  assert.match(state.$('snake-key-1-down').textContent, /U/);
+  assert.match(state.$('controls-help').textContent, /U/);
+  assert.match(state.$('snake-key-save-status').textContent, /another tab/);
+  assert.deepEqual(core.exportClassicSnakeReplay(run), before);
+  assert.ok(locks.calls.every(({ key }) => key === `${SNAKE_KEYBOARD_KEY}:writer`));
 });

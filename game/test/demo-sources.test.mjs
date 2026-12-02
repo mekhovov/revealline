@@ -6,7 +6,8 @@ import { createExecutionCatalog } from '../campaign-contexts.mjs';
 import { createDemoDirector } from '../demo-director.mjs';
 import { createDemoLibrary } from '../demo-library.mjs';
 import { collectBuildFiles } from '../../scripts/game-cli.mjs';
-import { demoIdentity } from '../demo-catalog.mjs';
+import { campaignKey } from '../library.mjs';
+import { demoIdentity, resolveDemoCatalog } from '../demo-catalog.mjs';
 import { applyGameplayTuning, resolveGameplayTuning } from '../gameplay-tuning.mjs';
 import { verifyReplay } from '../replay.mjs';
 import { demoLoadingClock, settleDemoLoading } from './helpers/demo-loading-clock.mjs';
@@ -14,6 +15,7 @@ import { loadAuthoredJourneyRoute } from '../content-design/route-loader.mjs';
 import { createSoloRouteHost } from '../content-design/solo-route-host.mjs';
 import { DEFAULT_JOURNEY_ROUTES } from '../content-design/default-entry.mjs';
 import { loadEditionBootstrap } from '../editions/bootstrap.mjs';
+import { boundedJSON } from '../data-json.mjs';
 
 const json = async (relative) =>
   JSON.parse(await readFile(new URL(relative, import.meta.url), 'utf8'));
@@ -27,15 +29,28 @@ const base = { campaign, classRecipes },
     classRecipes: pack.classRecipes,
   };
 const entries = createExecutionCatalog([base, installed]).entries;
+const bundledCatalog = await json('../demo-data/catalog.json');
+const eligibleClips = (entries) => resolveDemoCatalog(bundledCatalog, entries);
+const eligibleKeys = (entries) =>
+  new Set(
+    entries
+      .filter((entry) => entry.difficulty === 'standard')
+      .flatMap((entry) =>
+        entry.campaign.levels.map((level) => `${campaignKey(entry.campaign)}/${level.id}`),
+      ),
+  );
 const emptyLibrary = { list: async () => [] };
 class LazyWorker {
   constructor() {
     throw new Error('Source enumeration must not create a Worker.');
   }
 }
-const assetFetch = async (url) => ({ ok: true, text: async () => readFile(url, 'utf8') });
+const assetFetch = async (url) => ({
+  ok: true,
+  text: async () => readFile(url, 'utf8'),
+});
 
-test('actual installed Standard/Gentle catalogue exposes reviewed, qualified and uncovered live sources lazily', async () => {
+test('actual installed Standard/Gentle catalogue exposes reviewed, qualified and uncovered live sources lazily', async (t) => {
   const requests = [];
   const sources = await loadDemoSources({
     entries,
@@ -46,15 +61,53 @@ test('actual installed Standard/Gentle catalogue exposes reviewed, qualified and
       return assetFetch(url);
     },
   });
-  assert.equal(sources.filter((source) => source.kind === 'replay').length, 10);
+  assert.equal(
+    sources.filter((source) => source.kind === 'replay').length,
+    eligibleClips(entries).length,
+  );
   assert.equal(sources.filter((source) => source.kind === 'bot').length, 6);
-  assert.equal(sources.filter((source) => source.kind === 'improv').length, 5);
-  assert.equal(new Set(sources.map((source) => source.id)).size, 21);
+  assert.deepEqual(new Set(sources.map((source) => source.levelKey)), eligibleKeys(entries));
+  assert.equal(new Set(sources.map((source) => source.id)).size, sources.length);
   assert.equal(requests.length, 1, 'Only the bundled catalogue loads before a scene is chosen.');
   assert.ok(requests[0].endsWith('/game/demo-data/catalog.json'));
   assert.equal(sources.filter((source) => source.approachable).length, 1);
+  assert.ok(sources.every((source) => source.variantId === 'standard'));
   for (const source of sources.filter((candidate) => candidate.kind === 'replay')) {
-    const player = await source.create({ signal: new AbortController().signal });
+    const requestOffset = requests.length;
+    let player;
+    try {
+      player = await source.create({ signal: new AbortController().signal });
+    } catch (error) {
+      try {
+        let diagnostics;
+        try {
+          diagnostics = boundedJSON(error.diagnostics ?? null, {
+            maxBytes: 4096,
+            maxNodes: 128,
+            maxDepth: 5,
+            maxArray: 16,
+            maxString: 512,
+          });
+        } catch {
+          diagnostics = { omitted: 'Unavailable or outside diagnostic bounds.' };
+        }
+        const attempts = requests.slice(requestOffset);
+        t.diagnostic(
+          JSON.stringify({
+            sourceId: source.id.slice(0, 128),
+            levelId: source.levelId.slice(0, 128),
+            campaignId: source.campaignId.slice(0, 128),
+            campaignKey: source.campaignKey.slice(0, 256),
+            attemptedURLs: attempts.slice(0, 16).map((url) => url.slice(0, 512)),
+            omittedURLs: Math.max(0, attempts.length - 16),
+            diagnostics,
+          }),
+        );
+      } catch {
+        // Diagnostic formatting must never replace the original verifier failure.
+      }
+      throw error;
+    }
     assert.equal(player.info.levelId, source.levelId);
     assert.equal(player.state.tick, 0);
     assert.equal(player.phase, 'paused');
@@ -123,7 +176,7 @@ test('current main Journey host adds every installed Journey level without prete
       .flatMap((entry) =>
         entry.campaign.levels.map((level) => `${entry.executionKey}/${level.id}`),
       );
-  assert.equal(reviewed.length, 10);
+  assert.equal(reviewed.length, eligibleClips(createExecutionCatalog([base]).entries).length);
   assert.ok(reviewed.every((source) => source.campaignId === base.campaign.id));
   assert.ok(reviewed.every((source) => !host.owns(source.entry)));
   const journeyImprovised = improvised.filter((source) => host.owns(source.entry));
@@ -132,7 +185,7 @@ test('current main Journey host adds every installed Journey level without prete
     new Set(journeyImprovised.map((source) => source.levelKey)),
     new Set(journeyLevels),
   );
-  assert.equal(improvised.length, journeyLevels.length + 4);
+  assert.equal(improvised.length, journeyLevels.length);
 });
 
 test('actual public company editions expose only their own isolated installed levels', async () => {
@@ -142,7 +195,10 @@ test('actual public company editions expose only their own isolated installed le
       catalogURL: new URL('game/editions/catalog.json', root).href,
       contentBaseURL: root.href,
       editionId,
-      fetcher: async (url) => ({ ok: true, text: async () => readFile(new URL(url), 'utf8') }),
+      fetcher: async (url) => ({
+        ok: true,
+        text: async () => readFile(new URL(url), 'utf8'),
+      }),
     });
     const host = await createSoloRouteHost(bootstrap.route, {
       themes: bootstrap.boot.themes.themes,
@@ -194,8 +250,14 @@ test('missing Worker and uninstalled content filter sources without downloading 
     return assetFetch(url);
   };
   assert.equal(
-    (await loadDemoSources({ entries, library: emptyLibrary, fetch: fetcher, WorkerClass: null }))
-      .length,
+    (
+      await loadDemoSources({
+        entries,
+        library: emptyLibrary,
+        fetch: fetcher,
+        WorkerClass: null,
+      })
+    ).length,
     17,
   );
   assert.deepEqual(
@@ -214,9 +276,9 @@ test('missing Worker and uninstalled content filter sources without downloading 
     fetch: fetcher,
     WorkerClass: LazyWorker,
   });
-  assert.equal(sources.length, 7);
+  assert.equal(sources.length, eligibleClips(onlyInstalled).length + 6);
   assert.equal(sources.filter((source) => source.kind === 'bot').length, 6);
-  assert.equal(sources.filter((source) => source.kind === 'improv').length, 1);
+  assert.deepEqual(new Set(sources.map((source) => source.levelKey)), eligibleKeys(onlyInstalled));
   assert.ok(requested.every((url) => url.endsWith('/game/demo-data/catalog.json')));
 });
 
@@ -233,9 +295,14 @@ test('manually kept local recordings join the catalogue without enabling automat
   });
   const source = await json('../demo-data/first-signal-left.replay.json');
   await library.keep(source, { entry: base, practice: false, manual: true });
-  const sources = await loadDemoSources({ entries, library, fetch: assetFetch, WorkerClass: null });
+  const sources = await loadDemoSources({
+    entries,
+    library,
+    fetch: assetFetch,
+    WorkerClass: null,
+  });
   assert.equal(library.enabled, false);
-  assert.equal(sources.length, 18);
+  assert.equal(sources.length, eligibleClips(entries).length + 1);
   const local = sources.find((candidate) => candidate.source === 'local');
   assert.ok(local);
   assert.equal(
@@ -245,8 +312,32 @@ test('manually kept local recordings join the catalogue without enabling automat
   library.dispose();
 });
 
+test('personal recording rotation metadata preserves its admitted difficulty identity', async () => {
+  const entry = entries.find((entry) => entry.difficulty === 'gentle');
+  const level = entry.campaign.levels[0];
+  const [source] = await loadDemoSources({
+    entries: [entry],
+    catalogs: [],
+    WorkerClass: null,
+    library: {
+      list: async () => [
+        {
+          id: 'local-gentle',
+          source: 'local',
+          entry,
+          level,
+          campaignKey: campaignKey(entry.campaign),
+          levelId: level.id,
+        },
+      ],
+    },
+  });
+  assert.equal(source.variantId, 'gentle');
+  assert.equal(source.entry, entry);
+  assert.equal(source.levelKey, `${campaignKey(entry.campaign)}/${level.id}`);
+});
+
 test('uncached optional bundled replays fall back to a retained recording or stay unavailable offline', async () => {
-  const catalog = await json('../demo-data/catalog.json');
   const recording = await json('../demo-data/first-signal-left.replay.json');
   // A fresh main installation has the base owner, without an installed bot pack.
   // The catalogue remains available offline; its optional recording bodies do not.
@@ -266,7 +357,12 @@ test('uncached optional bundled replays fall back to a retained recording or sta
     });
     let director;
     try {
-      if (retained) await library.keep(recording, { entry: base, practice: false, manual: true });
+      if (retained)
+        await library.keep(recording, {
+          entry: base,
+          practice: false,
+          manual: true,
+        });
       const storedBefore = structuredClone(stored);
       const allSources = await loadDemoSources({
         entries: installedEntries,
@@ -279,26 +375,34 @@ test('uncached optional bundled replays fall back to a retained recording or sta
           throw new TypeError('Failed to fetch: optional recording is not cached offline.');
         },
       });
-      assert.equal(allSources.filter((source) => source.kind === 'improv').length, 4);
+      assert.equal(allSources.filter((source) => source.kind === 'improv').length, 0);
       const sources = allSources.filter((source) => source.kind === 'replay');
       const bundled = sources.filter((source) => source.source !== 'local');
-      assert.equal(bundled.length, catalog.clips.length);
+      assert.equal(bundled.length, eligibleClips(installedEntries).length);
       assert.ok(sources.every((source) => source.kind === 'replay'));
-      director = createDemoDirector({ sources, random: () => 0, loading: clock.options });
+      director = createDemoDirector({
+        sources,
+        random: () => 0,
+        loading: clock.options,
+      });
       assert.equal(await director.start(), retained);
       assert.deepEqual(
-        director.failedSourceIds,
-        bundled.map((source) => source.id),
+        new Set(director.failedSourceIds),
+        new Set(bundled.map((source) => source.id)),
       );
       assert.deepEqual(
-        requested,
-        [
+        new Set(requested),
+        new Set([
           new URL('../demo-data/catalog.json', import.meta.url).href,
-          ...catalog.clips.map(
-            (clip) => new URL(`../${clip.replayURL.slice(2)}`, import.meta.url).href,
+          ...bundled.flatMap((clip) =>
+            [
+              clip.replayURL,
+              ...(clip.replayVariants ?? []),
+              ...(clip.runtimePerformances ?? []).map((performance) => performance.replayURL),
+            ].map((url) => new URL(`../${url.slice(2)}`, import.meta.url).href),
           ),
-        ],
-        'Each unavailable bundled source is attempted once; no variant, pack or media download is attempted.',
+        ]),
+        'Every pinned ordinary or qualified alternative is eligible once; no pack or media download is attempted.',
       );
       const requestCount = requested.length;
       if (retained) {
@@ -354,7 +458,9 @@ test('scene creation rejects a valid but wrong bundled recording and respects ca
   await assert.rejects(orchard.create({ signal: new AbortController().signal }), /match/);
   const controller = new AbortController();
   controller.abort();
-  await assert.rejects(sources[0].create({ signal: controller.signal }), { name: 'AbortError' });
+  await assert.rejects(sources[0].create({ signal: controller.signal }), {
+    name: 'AbortError',
+  });
 });
 
 test('cancelled source discovery cannot return a late catalogue whose fetch ignored cancellation', async () => {
@@ -379,11 +485,52 @@ test('cancelled source discovery cannot return a late catalogue whose fetch igno
   await settleDemoLoading();
 });
 
-test('frozen variants stay strict and reviewed routes qualify only an enemy checkpoint difference', async () => {
+test('a missing primary recording uses an available pinned variant without changing its inputs', async () => {
   const catalog = await json('../demo-data/catalog.json');
   const clip = catalog.clips[0];
   const candidates = await Promise.all(
     [clip.replayURL, ...clip.replayVariants].map(async (url) => ({
+      url,
+      replay: await json(`../${url.slice(2)}`),
+    })),
+  );
+  const good = candidates.find(({ replay }) => verifyReplay(replay).match);
+  const missing = candidates.find(({ url }) => url !== good.url);
+  clip.replayURL = missing.url;
+  clip.replayVariants = [good.url];
+  catalog.clips = [clip];
+  for (const networkError of [false, true]) {
+    const requested = [];
+    const [source] = await loadDemoSources({
+      entries,
+      library: emptyLibrary,
+      WorkerClass: null,
+      fetch: async (url) => {
+        requested.push(url.href);
+        if (url.href.endsWith('/catalog.json'))
+          return { ok: true, text: async () => JSON.stringify(catalog) };
+        if (url.href.endsWith(missing.url.slice(2))) {
+          if (networkError) throw new TypeError('Failed to fetch');
+          return { ok: false, status: 404 };
+        }
+        return assetFetch(url);
+      },
+    });
+    const player = await source.create({});
+    try {
+      assert.deepEqual(player.exportRecording(), good.replay);
+      assert.equal(requested.length, 3);
+    } finally {
+      player.dispose();
+    }
+  }
+});
+
+test('frozen variants stay strict and reviewed routes qualify only an enemy checkpoint difference', async () => {
+  const catalog = await json('../demo-data/catalog.json');
+  const clip = catalog.clips[0];
+  const candidates = await Promise.all(
+    [clip.replayURL, ...(clip.replayVariants ?? [])].map(async (url) => ({
       url,
       replay: await json(`../${url.slice(2)}`),
     })),
@@ -437,7 +584,9 @@ test('frozen variants stay strict and reviewed routes qualify only an enemy chec
       return fetcher(url);
     },
   });
-  await assert.rejects(cancelled.create({ signal: controller.signal }), { name: 'AbortError' });
+  await assert.rejects(cancelled.create({ signal: controller.signal }), {
+    name: 'AbortError',
+  });
   assert.equal(alternateRequests, 0, 'Cancellation must not start the next runtime variant.');
 
   clip.replayVariants = [];
@@ -466,7 +615,9 @@ test('frozen variants stay strict and reviewed routes qualify only an enemy chec
         ? { ok: true, text: async () => JSON.stringify(unsafe) }
         : fetcher(url),
   });
-  await assert.rejects(rejected.create({}), { name: 'ReplayVerificationError' });
+  await assert.rejects(rejected.create({}), {
+    name: 'ReplayVerificationError',
+  });
 });
 
 test('the ordinary game build includes every dynamic demo asset and Worker module', async () => {
@@ -484,7 +635,11 @@ test('the ordinary game build includes every dynamic demo asset and Worker modul
     'game/demo-data/catalog.json',
     'game/demo-data/variant-provenance.json',
     ...catalog.clips.flatMap((clip) =>
-      [clip.replayURL, ...clip.replayVariants].map((url) => `game/${url.slice(2)}`),
+      [
+        clip.replayURL,
+        ...(clip.replayVariants ?? []),
+        ...(clip.runtimePerformances ?? []).map((performance) => performance.replayURL),
+      ].map((url) => `game/${url.slice(2)}`),
     ),
   ])
     assert.ok(
@@ -517,9 +672,12 @@ test('a personal cache that never settles times out without discarding bundled s
   assert.ok(librarySignal);
   clock.advance(15000);
   const sources = await pending;
-  assert.equal(sources.length, 17);
-  assert.equal(sources.filter((source) => source.kind === 'replay').length, 10);
-  assert.equal(sources.filter((source) => source.kind === 'improv').length, 7);
+  assert.equal(sources.length, eligibleClips(entries).length);
+  assert.equal(
+    sources.filter((source) => source.kind === 'replay').length,
+    eligibleClips(entries).length,
+  );
+  assert.equal(sources.filter((source) => source.kind === 'improv').length, 0);
   assert.equal(librarySignal.aborted, true);
   assert.equal(clock.pending, 0);
 });
@@ -532,7 +690,9 @@ test('a never-settling catalogue falls through to local sources and cancellation
     WorkerClass: null,
     loading: clock.options,
     fetch: () => new Promise(() => {}),
-    library: { list: async () => [{ id: 'local-owner', levelId: 'one', campaignKey: 'local' }] },
+    library: {
+      list: async () => [{ id: 'local-owner', levelId: 'one', campaignKey: 'local' }],
+    },
   });
   clock.advance(15000);
   assert.deepEqual(
@@ -563,6 +723,43 @@ test('a never-settling catalogue falls through to local sources and cancellation
   await assert.rejects(cancelled, { name: 'AbortError' });
   assert.equal(signal.aborted, true);
   assert.equal(clock.pending, 0);
+});
+
+test('installed Pressure Lines keeps playing a complete recording when live Worker preparation fails', async () => {
+  class FailedWorker {
+    constructor() {
+      throw new Error('Worker unavailable on this device');
+    }
+  }
+  const sources = await loadDemoSources({
+    entries: createExecutionCatalog([installed]).entries,
+    library: emptyLibrary,
+    fetch: assetFetch,
+    WorkerClass: FailedWorker,
+  });
+  const bot = sources.find((source) => source.kind === 'bot');
+  const replays = sources.filter((source) => source.kind === 'replay');
+  assert.deepEqual(
+    new Set(replays.map((source) => source.levelId)),
+    new Set(['orchard-crossing', 'courtyard-exits']),
+  );
+  const director = createDemoDirector({
+    sources: [
+      { ...bot, approachable: true },
+      ...replays.map((source) => ({ ...source, approachable: false })),
+    ],
+    random: () => 0,
+  });
+  try {
+    assert.equal(await director.start(), true);
+    assert.equal(director.source.kind, 'replay');
+    assert.deepEqual(director.failedSourceIds, [bot.id]);
+    while (director.phase === 'playing') director.advance(0.25);
+    assert.equal(director.player.state.status, 'won');
+    assert.equal(director.player.finalCheckpoint.matched, true);
+  } finally {
+    director.dispose();
+  }
 });
 
 test('resource diagnostic reaches live source rehearsal before its player can be returned', async () => {

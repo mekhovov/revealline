@@ -30,6 +30,7 @@ import {
   animateRewardArrival,
 } from './ui/reward-arrival.mjs';
 import { loadCompanyStartup } from './ui/company-startup.mjs';
+import { demoSettingsKey } from './demo-settings.mjs';
 import { createStudioPreviewSession } from './studio-preview-session.mjs';
 import { editionDepartureDestinationAllowed } from './editions/departure-destination.mjs';
 import { mountEditionSoloUI } from './ui/edition-solo.mjs';
@@ -143,6 +144,7 @@ import {
 import { createMissionPictureThumbnails } from './ui/mission-thumbnails.mjs';
 import { drawResultPicture } from './ui/result-picture.mjs';
 import { resultContinuationLabel } from './ui/result-continuation.mjs';
+import { captureHomeRecommendation } from './ui/capture-home-recommendation.mjs';
 import { loadExternalCatalog, prepareExternalDownload } from './external-chapter-catalog.mjs';
 import { createExternalChapterHost } from './external-chapter-host.mjs';
 import { createExternalChapterBackup } from './external-chapter-backup.mjs';
@@ -162,7 +164,6 @@ import {
   verifyOptionalInstalled,
 } from './optional-chapters.mjs';
 import { presentSourceChapter } from './ui/optional-chapter-presentation.mjs';
-import { attachOptionalChaptersPanel } from './ui/optional-chapters-panel.mjs';
 import { arcadeActionCapabilities } from './core/arcade-actions.mjs';
 import {
   nextInputModality,
@@ -200,8 +201,13 @@ import { attachFullscreen } from './ui/fullscreen.mjs';
 import { editionThemeLabel } from './ui/edition-theme-label.mjs';
 import { attachGameShell } from './ui/game-shell.mjs';
 import { attachDemoHost } from './ui/demo-host.mjs';
+import { demoLaunchURL } from './demo-launch.mjs';
 import { createDemoLibrary } from './demo-library.mjs';
 import { loadDemoSources } from './demo-sources.mjs';
+import {
+  loadBuiltinSoloDemoSources,
+  mergeBuiltinSoloDemoSources,
+} from './demo-modes/solo-builtins.mjs';
 import { demoIdentity } from './demo-catalog.mjs';
 import { emitDemoEvents, updateDemoFeedback } from './demo-audio-feedback.mjs';
 import { authoredModeDestinations } from './ui/authored-mode-routes.mjs';
@@ -269,6 +275,7 @@ import { settingsTabOwnsKey } from './ui/settings-panels.mjs';
 import { attachPublishedAudio } from './ui/published-audio.mjs';
 import { prepareSavedVisualTheme } from './presentation/saved-visual-theme.mjs';
 import { createSoundtrackStore } from './soundtrack-store.mjs';
+import { createBackupArchiveRestore } from './backup-archive-restore.mjs';
 import {
   upgradeSoundtrackLibrary,
   setCatalogueTracks,
@@ -802,6 +809,7 @@ try {
     optionalVerificationPreparation
       ? optionalVerificationPreparation.run('main', work, { signal })
       : work();
+  let gameShell = null;
   const journeyProfile = journeyEnabled
     ? createJourneyProfileStore({
         profileKey: authoredRoute?.profileKey,
@@ -825,6 +833,7 @@ try {
           journeySaveNotice.update(
             previewSession ? { ...status, durable: false, error: null } : status,
           );
+          if (document.getElementById('shell-home')?.open) gameShell?.refreshHome();
         },
       })
     : null;
@@ -1352,6 +1361,7 @@ try {
     bodyId = theme.player;
   }
   const audioMaster = createAudioMaster();
+  let audioSaveWarningOwner = null;
   const audioPreferences = createAudioPreferences({
     audioMaster,
     window,
@@ -1362,8 +1372,19 @@ try {
     },
     writable: () =>
       !practice && !courseSession && !courseEntry && persistenceReady && writer.writable,
-    onWarning: (message) => {
-      if (message) warning(message);
+    onWarning: (message, key) => {
+      if (message) {
+        if (warning(key ? localizedMessage(key) : message, null, 'host.audio-preferences'))
+          audioSaveWarningOwner = flightInformation.token();
+      } else if (audioSaveWarningOwner) {
+        const expected = audioSaveWarningOwner;
+        audioSaveWarningOwner = null;
+        // A recovered save owns only its own current caption, never a later
+        // gameplay notice, replacement attempt or restored-page message.
+        flightInformation.commitWarning(expected, '', null, 'host.audio-preferences', {
+          allowTerminal: true,
+        });
+      }
     },
   });
   const displayPreferences = createDisplayPreferences({
@@ -1371,6 +1392,7 @@ try {
     matchMedia,
     getStorage: () => profileStorage(),
     legacyPreferences: library.preferences,
+    extraLarge: true,
     writable: () =>
       !practice && !courseSession && !courseEntry && persistenceReady && writer.writable,
     onWarning: (message, key) => {
@@ -1572,10 +1594,12 @@ try {
     render: renderMasterPreferences,
   });
   let neutralResumeTick = false;
-  let gameShell = null,
-    missionPicker = null,
+  let missionPicker = null,
     enemyGuide = null,
     optionalWorlds = null,
+    optionalWorldsModule = null,
+    cancelOptionalWorldsOpening = null,
+    optionalWorldsOpenRevision = 0,
     optionalWorldsDisposed = false;
   const demoAudioListeners = new Set();
   let demoAudioOperation = 0,
@@ -2179,15 +2203,19 @@ try {
     activateDeferredAudio();
     // Only explicit player actions mirror the legacy preference. Playback promises never do.
     const saved = preferences({ musicEnabled: !audioMaster.snapshot().muted });
-    const warning = audioPreferences.getWarning() || saved.warning || '';
+    const warning = audioPreferenceWarning() || saved.warning || '';
     return { ok: !warning, warning };
   }
   function setMasterVolume(volume) {
     audioPreferences.setVolume(volume);
     activateDeferredAudio();
     const saved = preferences({ masterVolume: audioMaster.snapshot().volume });
-    const warning = audioPreferences.getWarning() || saved.warning || '';
+    const warning = audioPreferenceWarning() || saved.warning || '';
     return { ok: !warning, warning };
+  }
+  function audioPreferenceWarning() {
+    const key = audioPreferences.getWarningKey();
+    return key ? t(key) : audioPreferences.getWarning();
   }
   function activateDeferredAudio() {
     const master = audioMaster.snapshot();
@@ -2238,7 +2266,9 @@ try {
       if (typeof audioElement.play !== 'function')
         throw new Error(t('interface:thisBrowserDoesNotProvideFileAudioPlaybackBuiltIn'));
       soundtrackStore = createSoundtrackStore({ managedStore: pictureManager });
-      const localRecordingIds = await localOfficialRecordingIds(catalogue);
+      const localRecordingIds = await localOfficialRecordingIds(catalogue, {
+        signal: soundtrackLoad.signal,
+      });
       await sound.mediaPreparation.run(
         'main',
         () => {
@@ -3734,6 +3764,7 @@ try {
     const demoActive = demoHost?.active;
     demoHost?.suspend();
     cancelUnifiedOpening?.();
+    cancelOptionalWorldsOpening?.();
     ++unifiedOpenRevision;
     ++unifiedLaunchRevision;
     // Suspend while this tab still owns the writer. A history-cache return
@@ -4249,6 +4280,7 @@ try {
     ...(librarySourceReturn ? { [librarySourceReturn.mode]: librarySourceDestination } : {}),
     catalogue: catalogueHref,
     library: './',
+    demo: './',
   });
   for (const kind of ['versus', 'team'])
     for (const id of [`shell-title-${kind}`, `shell-${kind}`])
@@ -4266,7 +4298,7 @@ try {
         ? t('interface:soloDeparture.currentArtwork')
         : t('interface:soloDeparture.retainedArtwork')
       : (destinationLabel ??
-        (kind === 'library'
+        (kind === 'library' || kind === 'demo'
           ? t('interface:selectedMission')
           : kind === 'catalogue'
             ? catalogueLabel()
@@ -4539,6 +4571,7 @@ try {
       libraryReady = false,
       editionId = null,
       presentationId = undefined,
+      demoSource = null,
     } = {},
   ) {
     if (
@@ -4575,11 +4608,14 @@ try {
       (kind !== 'catalogue' || !destinationEdition || editionId === runtimeContent.editionId)
     )
       return false;
-    const destinationHref = destinationEdition
-      ? runtimeContent.href({ edition: editionId, presentation: null })
-      : presentationChange
-        ? runtimeContent.href({ presentation: presentationId })
-        : null;
+    const destinationHref =
+      kind === 'demo'
+        ? demoLaunchURL(demoSource)
+        : destinationEdition
+          ? runtimeContent.href({ edition: editionId, presentation: null })
+          : presentationChange
+            ? runtimeContent.href({ presentation: presentationId })
+            : null;
     const destinationLabel = destinationEdition?.name ?? null;
     if (
       kind === 'library' &&
@@ -6350,7 +6386,7 @@ try {
       }),
     );
   }
-  function journeyDestination() {
+  function journeyDestinationFacts() {
     const state = journeyProfile?.snapshot();
     const current = state && journeyCatalog.find(state.cursors.solo);
     const selected =
@@ -6361,9 +6397,57 @@ try {
           selected.campaign.levels.findIndex((level) => level.id === current.levelId),
         )?.id ?? current.id)
       : current?.id;
-    return current && Object.hasOwn(state.clears.solo, receiptId)
-      ? nextJourneyMission(current.id) || current
-      : current || (candidateHost ? journeyCatalog.missions[0] : null);
+    const recordedClear = !!current && Object.hasOwn(state.clears.solo, receiptId);
+    return {
+      destination: recordedClear
+        ? nextJourneyMission(current.id) || current
+        : current || (candidateHost ? journeyCatalog.missions[0] : null),
+      cursorId: state?.cursors.solo ?? null,
+      recordedClear,
+    };
+  }
+  function journeyDestination() {
+    return journeyDestinationFacts().destination;
+  }
+  function homeMissionRecommendation() {
+    if (
+      practice ||
+      scenario ||
+      courseSession ||
+      previewSession ||
+      runtimeContent ||
+      authoredRoute?.id !== DEFAULT_JOURNEY_ROUTES.solo ||
+      !candidateHost?.owns(activeEntry)
+    )
+      return '';
+    let storedAttempt;
+    try {
+      // Preserve recovery priority even when saved bytes cannot be previewed.
+      storedAttempt = profileStorage().getItem(sessionKey) !== null;
+    } catch {
+      return '';
+    }
+    const facts = journeyDestinationFacts();
+    const recommendation = captureHomeRecommendation({
+      ...facts,
+      catalog: journeyCatalog,
+      resume: (!started && storedAttempt) || (started && !['won', 'lost'].includes(run?.status)),
+      lastAttempt:
+        started && selectedJourneyRun === run
+          ? { status: run?.status, mission: journeyMission() }
+          : null,
+    });
+    if (!recommendation) return '';
+    const keys = {
+      first: 'interface:captureHomeRecommendation.first',
+      selected: 'interface:captureHomeRecommendation.selected',
+      retry: 'interface:captureHomeRecommendation.retry',
+      'recorded-next': 'interface:captureHomeRecommendation.recordedNext',
+    };
+    return t(keys[recommendation.reason], {
+      mission: contentText(recommendation.destination, 'name'),
+      previous: recommendation.current ? contentText(recommendation.current, 'name') : '',
+    });
   }
   function journeySkipMission() {
     return journeyEnabled && !practice && !scenario && !courseSession && !campaignOverview
@@ -6587,7 +6671,10 @@ try {
       if (!row) throw new Error('The exact current Journey mission is unavailable.');
       return row;
     }
-    return retainedLibraryMission(host.library, {
+    return retainedLibraryMission(host.library, currentRetainedMissionIdentity());
+  }
+  function currentRetainedMissionIdentity() {
+    return {
       mode: 'solo',
       levelId: campaign.levels[levelIndex].id,
       campaignKey: activeEntry.classicRulesSourceCampaignKey
@@ -6596,18 +6683,32 @@ try {
       sourcePackId: activeEntry.sourcePackId ?? null,
       rulesEdition: activeEntry.classicRulesEdition ?? CLASSIC_RULES_ORIGINAL,
       ...(retainedLibraryOwner?.entry === activeEntry ? retainedLibraryOwner : {}),
-    });
+    };
   }
   function armSkip(destination) {
     journeySkipArmed = runId;
     journeySkipDestination = destination;
     localizedText($('journey-skip'), () => t('interface:confirmSkip'));
-    warning(
-      localizedMessage('interface:solo.universalSkipConfirm', {
-        mission: destination.name,
+    warning(() =>
+      t('interface:solo.universalSkipConfirm', {
+        mission: skipDestinationName(destination),
       }),
     );
     $('journey-skip').focus({ preventScroll: true });
+  }
+  function skipDestinationName(destination) {
+    if (destination.type === 'journey') return contentText(destination.mission, 'name');
+    const { library } = destination.host;
+    return library.find(destination.next.id) === destination.next
+      ? library.presentation(destination.next).name
+      : destination.next.name;
+  }
+  function reportMissionPreparationError(error) {
+    try {
+      console.warn('Mission preparation failed.', error);
+    } catch {
+      // Diagnostics must not interrupt recovery or replace its localized message.
+    }
   }
   function cancelSkipResolution({ restoreFocus = false, announce = true } = {}) {
     const operation = librarySkipResolution;
@@ -6615,7 +6716,7 @@ try {
     librarySkipResolution = null;
     operation.controller.abort();
     operation.feedback?.finish(
-      announce ? t('interface:solo.skipCancelledCurrentFlightKept') : '',
+      announce ? localizedMessage('interface:solo.skipCancelledCurrentFlightKept') : '',
       'cancelled',
     );
     preparationButtonBusy(operation.button, false);
@@ -6641,6 +6742,7 @@ try {
       true,
     );
     preparationButtonBusy(operation.button, true);
+    let failureMessage = localizedMessage('interface:solo.skipUnavailable');
     try {
       const isCurrent = () =>
         librarySkipResolution === operation &&
@@ -6658,7 +6760,10 @@ try {
       }
       const current = currentSoloLibraryMission(host);
       const next = librarySuccessor(host.library, current, 'solo', { wrap: true });
-      if (!next) throw new Error(t('interface:solo.noOtherNormalMission'));
+      if (!next) {
+        failureMessage = localizedMessage('interface:solo.skipNoDestination');
+        throw new Error(t('interface:solo.noOtherNormalMission'));
+      }
       librarySkipResolution = null;
       operation.feedback.finish();
       preparationButtonBusy(operation.button, false);
@@ -6667,17 +6772,14 @@ try {
         host,
         current,
         next,
-        name: next.name,
         snapshot: operation.snapshot,
         skipped: journeySkipMission(),
       });
     } catch (error) {
+      reportMissionPreparationError(error);
       if (librarySkipResolution === operation && skipSnapshotCurrent(operation.snapshot)) {
         librarySkipResolution = null;
-        operation.feedback.finish(
-          localizedMessage('interface:solo.skipUnavailable', { error: error.message }),
-          'error',
-        );
+        operation.feedback.finish(failureMessage, 'error');
         preparationButtonBusy(operation.button, false);
         clearSkipConfirmation();
         operation.button.focus({ preventScroll: true });
@@ -6712,21 +6814,23 @@ try {
     packCommits.markIntent();
     contentSwitchBusy = true;
     refreshContentSelectors();
+    let failureMessage = localizedMessage('interface:solo.openNextFailed');
     try {
       owner.cancel = ({ restoreFocus = false } = {}) => {
         if (journeyLaunch !== owner) return;
         journeyLaunch = null;
         invalidateContentSwitch();
         owner.feedback?.finish(
-          t('interface:preparationCancelledYourCurrentFlightIsKept'),
+          localizedMessage('interface:preparationCancelledYourCurrentFlightIsKept'),
           'cancelled',
         );
         if (restoreFocus) controllerFocus()?.focus({ preventScroll: true });
       };
       owner.feedback = beginPreparation(
-        localizedMessage('interface:solo.preparingNextMission', {
-          mission: contentText(mission, 'name'),
-        }),
+        () =>
+          t('interface:solo.preparingNextMission', {
+            mission: contentText(mission, 'name'),
+          }),
         owner.cancel,
         'preparing',
         true,
@@ -6746,14 +6850,24 @@ try {
         (entry) =>
           entry.sourcePackId === mission.packId && entry.campaign.id === mission.campaignId,
       );
-      if (!authored) throw new Error(t('interface:thisMissionIsUnavailableInTheCurrentEdition'));
-      if (!journeyAuthority.matches(authored))
+      if (!authored) {
+        failureMessage = localizedMessage('interface:thisMissionIsUnavailableInTheCurrentEdition');
+        throw new Error(t('interface:thisMissionIsUnavailableInTheCurrentEdition'));
+      }
+      if (!journeyAuthority.matches(authored)) {
+        failureMessage = localizedMessage(
+          'interface:theInstalledCampaignDiffersFromThisJourneyEditionYourImported',
+        );
         throw new Error(
           t('interface:theInstalledCampaignDiffersFromThisJourneyEditionYourImported'),
         );
+      }
       const entry = executionForEntry(authored, library.preferences.campaignDifficulty);
       const index = entry.campaign.levels.findIndex((level) => level.id === mission.levelId);
-      if (index < 0) throw new Error(t('interface:thisMissionIsUnavailableInTheCurrentEdition'));
+      if (index < 0) {
+        failureMessage = localizedMessage('interface:thisMissionIsUnavailableInTheCurrentEdition');
+        throw new Error(t('interface:thisMissionIsUnavailableInTheCurrentEdition'));
+      }
       contentSwitchBusy = false;
       refreshContentSelectors();
       owner.feedback.finish();
@@ -6767,6 +6881,7 @@ try {
       });
       return adopted;
     } catch (error) {
+      reportMissionPreparationError(error);
       if (
         journeyLaunch === owner &&
         packLaunchGuard.current(operation, packs) &&
@@ -6774,12 +6889,13 @@ try {
         runId === owner.runId
       ) {
         owner.feedback?.finish(
-          localizedMessage('interface:solo.prepareNextFailed', {
-            mission: contentText(mission, 'name'),
-          }),
+          () =>
+            t('interface:solo.prepareNextFailed', {
+              mission: contentText(mission, 'name'),
+            }),
           'error',
         );
-        warning(localizedMessage('interface:solo.openNextFailed', { error: error.message }));
+        warning(failureMessage);
       }
       return false;
     } finally {
@@ -7293,6 +7409,7 @@ try {
       'title',
       () => preview?.title || t('interface:loadSavedFlight2'),
     );
+    if (document.getElementById('shell-home')?.open) gameShell?.refreshHome();
   }
   function assertWriter() {
     if (courseSession) throw new Error(t('interface:trainingDoesNotWriteCampaignData'));
@@ -7989,6 +8106,26 @@ try {
         ? profileLocks.request(`${libraryKey}.backup-lock`, { signal }, work)
         : work(),
   });
+  function backupInventoryIdentity({ legacySession = true } = {}) {
+    assertWriter();
+    if (courseSession || courseEntry || contentSwitchBusy || sessionBusy || backupBusy)
+      throw new Error(t('interface:finishTrainingOrThePendingContentSaveOperationBeforePreparing'));
+    if (!storedStateAdopted || !persistenceReady || !writer.writable)
+      throw new Error(
+        t('interface:resolveStorageRecoveryBeforePreparingAllInventoriesIndividualGameData'),
+      );
+    if (started && !paused && !['won', 'lost'].includes(run.status))
+      throw new Error(t('interface:pauseTheFlightBeforePreparingABackupSet'));
+    return JSON.stringify({
+      library,
+      packs,
+      session: legacySession
+        ? currentBackupSession('2000-01-01T00:00:00.000Z')
+        : profileStorage().getItem(sessionKey),
+      runId,
+      backupMarker: profileStorage().getItem(`${libraryKey}.backup-lock`),
+    });
+  }
   const libraryPanelOptions = {
     // Selected editions already scope their pack catalogue; omitted examples
     // must not trigger a request for the default game's unrelated catalogue.
@@ -8011,28 +8148,45 @@ try {
       ? null
       : {
           edition: { version: buildVersion, channel, sourceRevision: buildSourceRevision },
-          gameIdentity: () => {
-            assertWriter();
-            if (courseSession || courseEntry || contentSwitchBusy || sessionBusy || backupBusy)
-              throw new Error(
-                t('interface:finishTrainingOrThePendingContentSaveOperationBeforePreparing'),
+          restore: createBackupArchiveRestore({
+            identity: () => backupInventoryIdentity({ legacySession: false }),
+            mediaStore: pictureStore,
+            storyStore,
+            audioStore: createSoundtrackStore({ managedStore: pictureManager }),
+            journey: journeyProfile,
+            catalogue: SOUNDTRACK_CATALOGUE,
+            afterAudio: async () => {
+              if (!soundtrackPlayer || soundtrackDisposed) return;
+              const snapshot = await pictureManager.readDomain('audio');
+              if (snapshot.generation < soundtrackGeneration) return;
+              soundtrackGeneration = snapshot.generation;
+              soundtrackAssets = new Map(snapshot.assets.map(({ sha256, blob }) => [sha256, blob]));
+              soundtrackLibrary = setCatalogueTracks(
+                upgradeSoundtrackLibrary(snapshot.library),
+                SOUNDTRACK_CATALOGUE.tracks,
               );
-            if (!storedStateAdopted || !persistenceReady || !writer.writable)
-              throw new Error(
-                t(
-                  'interface:resolveStorageRecoveryBeforePreparingAllInventoriesIndividualGameData',
-                ),
-              );
-            if (started && !paused && !['won', 'lost'].includes(run.status))
-              throw new Error(t('interface:pauseTheFlightBeforePreparingABackupSet'));
-            return JSON.stringify({
-              library,
-              packs,
-              session: currentBackupSession('2000-01-01T00:00:00.000Z'),
-              runId,
-              backupMarker: profileStorage().getItem(`${libraryKey}.backup-lock`),
-            });
-          },
+              soundtrackPlayer.setLibrary(soundtrackLibrary, {
+                publicStyles: snapshot.publicStyles,
+              });
+            },
+            afterJourney: () => {
+              refreshJourneySkip();
+              refreshJourneyBest();
+            },
+          }),
+          journey: journeyProfile
+            ? {
+                identity: () => journeyProfile.stateRevision(),
+                read: (options) => journeyProfile.exportAsync(options),
+              }
+            : null,
+          gameIdentity: () => backupInventoryIdentity(),
+          archiveProfile: candidateHost
+            ? {
+                kind: 'authored-journey',
+                identity: () => backupInventoryIdentity({ legacySession: false }),
+              }
+            : null,
           readContents: ({ savedAt }) =>
             externalBackup
               ? snapshotCurrentBackup(savedAt)
@@ -8860,7 +9014,7 @@ try {
       document.body.dataset.textSize !== (state.effectiveTextSize ?? state.textSize) ||
       document.body.dataset.textFace !== state.textFace ||
       document.body.dataset.effects !== effects;
-    renderTextSizeControl($('text-size'), state.textSize);
+    renderTextSizeControl($('text-size'), state.textSize, { extraLarge: true });
     document.body.dataset.textSize = state.effectiveTextSize ?? state.textSize;
     $('text-face').value = state.textFace;
     document.body.dataset.textFace = state.textFace;
@@ -9662,7 +9816,7 @@ try {
     if (resultAttempt)
       finishResultAttempt(
         resultAttempt,
-        t('interface:preparationCancelledYourResultIsKept'),
+        localizedMessage('interface:preparationCancelledYourResultIsKept'),
         'cancelled',
         restoreFocus,
       );
@@ -9711,7 +9865,7 @@ try {
       controller.abort();
       preparationButtonBusy(button, false);
       feedback?.finish(
-        t('interface:preparationCancelledYourResultIsKeptChooseNextToRetry'),
+        localizedMessage('interface:preparationCancelledYourResultIsKeptChooseNextToRetry'),
         'cancelled',
       );
       if (
@@ -9734,7 +9888,7 @@ try {
     const windowBlur = guardInstallOfflineBlur(lostForeground);
     try {
       feedback = beginPreparation(
-        t('interface:findingTheNextMissionYourResultIsKept'),
+        localizedMessage('interface:findingTheNextMissionYourResultIsKept'),
         operation.cancel,
         'preparing',
         true,
@@ -9751,7 +9905,9 @@ try {
       const row = currentSoloLibraryMission(host);
       const next = librarySuccessor(host.library, row, 'solo');
       if (!next) {
-        feedback.finish(t('interface:endOfTheSoloMissionLibraryReplayOrChooseAnother'));
+        feedback.finish(
+          localizedMessage('interface:endOfTheSoloMissionLibraryReplayOrChooseAnother'),
+        );
         return;
       }
       feedback.update({
@@ -9795,9 +9951,12 @@ try {
         throw new Error(t('interface:theNextMissionCouldNotStart'));
       if (!controller.signal.aborted) feedback.finish();
     } catch (error) {
+      reportMissionPreparationError(error);
       if (run === previous && !controller.signal.aborted && !document.hidden) {
         feedback?.finish(
-          `Could not prepare the next mission: ${error.message} Your result is kept. Choose Next to retry.`,
+          error instanceof ReleasePictureWriteRequiredError
+            ? localizedMessage('errors:picture.writeRequired')
+            : localizedMessage('interface:solo.prepareResultNextFailed'),
           'error',
         );
       }
@@ -9850,7 +10009,7 @@ try {
       detach();
       controller.abort();
       preparationButtonBusy(button, false);
-      feedback?.finish(t('interface:solo.skipCancelledRetry'), 'cancelled');
+      feedback?.finish(localizedMessage('interface:solo.skipCancelledRetry'), 'cancelled');
       const canRestore = skipSnapshotCurrent(destination.snapshot);
       clearSkipConfirmation();
       if (restoreFocus && canRestore && !button.hidden) button.focus({ preventScroll: true });
@@ -9864,9 +10023,10 @@ try {
     }
     try {
       feedback = beginPreparation(
-        localizedMessage('interface:solo.preparingNextMission', {
-          mission: destination.next.name,
-        }),
+        () =>
+          t('interface:solo.preparingNextMission', {
+            mission: skipDestinationName(destination),
+          }),
         operation.cancel,
         'preparing',
         true,
@@ -9922,9 +10082,15 @@ try {
         throw new Error('The destination mission could not start.');
       if (!controller.signal.aborted) feedback.finish();
     } catch (error) {
+      reportMissionPreparationError(error);
       if (!transferred && skipSnapshotCurrent(destination.snapshot) && !controller.signal.aborted) {
         feedback?.finish(
-          `Could not prepare ${destination.next.name}: ${error.message} Your current flight is kept. Choose Skip mission to retry.`,
+          error instanceof ReleasePictureWriteRequiredError
+            ? localizedMessage('errors:picture.writeRequired')
+            : () =>
+                t('interface:solo.prepareSkipFailed', {
+                  mission: skipDestinationName(destination),
+                }),
           'error',
         );
         clearSkipConfirmation();
@@ -10005,10 +10171,10 @@ try {
     try {
       ticket.feedback = beginPreparation(
         kind === 'next'
-          ? t('interface:preparingTheNextMission')
+          ? localizedMessage('interface:preparingTheNextMission')
           : kind === 'skip'
-            ? t('interface:solo.preparingSkip')
-            : t('interface:preparingThisMissionAgain'),
+            ? localizedMessage('interface:solo.preparingSkip')
+            : localizedMessage('interface:preparingThisMissionAgain'),
         cancelResultAttempt,
         'preparing',
         true,
@@ -10272,8 +10438,8 @@ try {
         finishResultAttempt(
           ticket,
           cancelled
-            ? t('interface:preparationCancelledYourResultIsKept')
-            : t('interface:couldNotPrepareThisMissionYourResultIsKeptTry'),
+            ? localizedMessage('interface:preparationCancelledYourResultIsKept')
+            : localizedMessage('interface:couldNotPrepareThisMissionYourResultIsKeptTry'),
           cancelled ? 'cancelled' : 'error',
           ownedFocus,
         );
@@ -11817,6 +11983,8 @@ try {
       ) {
         demoHost.controller({
           ...sampledFrame,
+          gamepads: controller.gamepads,
+          now: controllerTime,
           ui: { ...sampledFrame.ui, confirm: false },
         });
         demoHost.update(elapsed);
@@ -12949,6 +13117,7 @@ try {
     ++unifiedBuildRevision;
     retireMissionThumbnails();
     cancelUnifiedOpening?.();
+    cancelOptionalWorldsOpening?.();
     // Returning to focus must not revive a picker or launch requested before
     // the interruption, even when its asynchronous work finishes afterward.
     ++unifiedOpenRevision;
@@ -13376,6 +13545,7 @@ try {
           ? { style: flightActorLease.pin().style, snapshot: flightActorLease.snapshot }
           : null,
         textFace: displayPreferences.snapshot().textFace,
+        textScale: displayPreferences.snapshot().effectiveTextSize === 'extra-large' ? 2 : 1,
         // The texture is detached; only the displayed Phaser canvas has a CSS size.
         displayCSSWidth: this.displayCSSWidth,
         paused,
@@ -13505,7 +13675,10 @@ try {
     }
     update(now) {
       if (practiceRenderFailure.failed) return;
-      if (globalThis.RevealLineBoot && document.documentElement.dataset.bootState !== 'ready')
+      if (
+        globalThis.RevealLineBoot &&
+        !['interactive', 'ready'].includes(document.documentElement.dataset.bootState)
+      )
         return;
       const workStart = performance.now();
       if (this.failedPreparationRun !== run || !paused) this.failedPreparationRun = null;
@@ -13881,9 +14054,28 @@ try {
         throw new DOMException(t('interface:preparationCancelled'), 'AbortError');
     };
     assertIntent();
-    const entry = executionEntries().find(
-      (item) => campaignKey(item.campaign) === campaignKey(source.entry.campaign),
-    );
+    const entry = source.entry?.campaign
+      ? executionEntries().find(
+          (item) => campaignKey(item.campaign) === campaignKey(source.entry.campaign),
+        )
+      : null;
+    if (
+      (source.modeId && source.modeId !== 'solo') ||
+      source.journeyContext ||
+      (!entry && source.modeId === 'solo' && source.launchURL)
+    ) {
+      // Built-in demos may read an authored pack without installing it. Its
+      // exact ordinary chooser owns installation and progression on departure.
+      let handedOff = false;
+      const current = () => handedOff || isCurrent();
+      const result = await requestModeDeparture('demo', { preventDefault() {} }, $('shell-demo'), {
+        origin: 'solo-title',
+        isCurrent: current,
+        demoSource: source,
+      });
+      handedOff = result !== false && modeDeparture?.kind === 'demo';
+      return handedOff;
+    }
     const level = entry?.campaign.levels.find((item) => item.id === source.levelId);
     if (!level || demoIdentity(level, entry.classRecipes) !== source.identity)
       throw new Error(t('interface:thatExactInstalledCampaignIsNoLongerAvailable'));
@@ -13892,9 +14084,42 @@ try {
     // The first source catalogue contains exact installed Classic originals.
     if (candidateHost?.owns(entry))
       throw new Error(t('interface:thisMissionBelongsToADifferentGameplayHostSelectIt'));
+    const baseKey = entry.baseCampaignKey || campaignKey(entry.baseCampaign ?? entry.campaign);
+    // This Legacy owner already authenticated the exact installed demo source.
+    // Avoid compiling unrelated Journey catalogues before the checked handoff.
+    if (!journeyEnabled && !entry.classicRulesEdition) {
+      const pack = entry.sourcePackId
+        ? packs.packs.find((item) => item.id === entry.sourcePackId)
+        : null;
+      const original = pack ? resolvePackCampaign(pack, entry.campaign.id) : baseEntry;
+      if ((!entry.sourcePackId || pack) && campaignKey(original.campaign) === baseKey) {
+        const authored = original.campaign.levels.find((item) => item.id === level.id);
+        if (!authored)
+          throw new Error(t('interface:thatExactInstalledCampaignIsNoLongerAvailable'));
+        const revision = unifiedLaunchRevision;
+        let handedOff = false;
+        const intentCurrent = () =>
+          revision === unifiedLaunchRevision &&
+          (handedOff || isCurrent()) &&
+          !document.hidden &&
+          document.hasFocus?.() !== false;
+        const selected = await launchLibraryClassic(
+          pack,
+          {
+            campaignId: original.campaign.id,
+            levelId: authored.id,
+            levelRevision: authored.revision,
+          },
+          { mode: 'solo', prepareOnly: true, intentCurrent },
+        );
+        if (selected !== true || !intentCurrent())
+          throw new DOMException(t('interface:preparationCancelled'), 'AbortError');
+        handedOff = true;
+        return true;
+      }
+    }
     const host = await getUnifiedMissionLibrary(isCurrent);
     assertIntent();
-    const baseKey = entry.baseCampaignKey || campaignKey(entry.baseCampaign ?? entry.campaign);
     const row = host.library
       .forMode('solo')
       .find(
@@ -14221,15 +14446,16 @@ try {
           });
           trace?.mark('missions-versus-source-end');
           trace?.mark('missions-remote-team-import-begin');
-          const { createRemoteTeamLibrarySources } = await import(
-            './mission-library/remote-team.mjs'
+          const { loadRemoteTeamLibrarySources } = await import(
+            './mission-library/remote-team-display.mjs'
           );
           trace?.mark('missions-remote-team-import-end');
           assertCurrent();
           trace?.mark('missions-remote-team-sources-begin');
-          const teamSources = createRemoteTeamLibrarySources({
+          const teamSources = await loadRemoteTeamLibrarySources({
             launch: departLibraryMission,
             difficulty: () => browsingJourneyPreferences.snapshot().difficulty,
+            assertCurrent,
           });
           trace?.mark('missions-remote-team-sources-end');
           trace?.mark('missions-prior-import-begin');
@@ -14258,7 +14484,7 @@ try {
           ];
         }
         trace?.mark('missions-sources-end');
-        if (!runtimeContent) {
+        if (!runtimeContent && !views?.supplemental) {
           trace?.mark('missions-supplemental-imports-begin');
           const [
             { duelExpeditionLibrarySources, teamExpeditionLibrarySource },
@@ -14859,7 +15085,6 @@ try {
       armSkip({
         type: 'journey',
         mission: next,
-        name: next.name,
         skipped: mission,
         snapshot: skipSnapshot(),
       });
@@ -14910,7 +15135,76 @@ try {
       }
     };
   }
-  function getOptionalWorlds() {
+
+  async function openOptionalWorlds(opener, options) {
+    cancelOptionalWorldsOpening?.();
+    if (optionalWorldsDisposed || !paused || !options?.isCurrent()) return;
+    cancelUnifiedOpening?.();
+    ++unifiedOpenRevision;
+    ++unifiedLaunchRevision;
+    ++resultAttemptEpoch;
+    clearInput();
+    const oldRun = run,
+      oldRecorder = recorder,
+      oldRunId = runId,
+      wasStarted = started;
+    const revision = ++optionalWorldsOpenRevision;
+    const feedback = document.createElement('span');
+    feedback.id = 'optional-worlds-opening-status';
+    feedback.className = 'micro-note';
+    feedback.setAttribute('role', 'status');
+    localizedText(feedback, () => t('interface:loading'));
+    opener.after(feedback);
+    const cancel = () => {
+      if (revision === optionalWorldsOpenRevision) ++optionalWorldsOpenRevision;
+      opening.dispose();
+      feedback.remove();
+      if (cancelOptionalWorldsOpening === cancel) cancelOptionalWorldsOpening = null;
+    };
+    const opening = trackMissionLibraryOpening({ onRetire: cancel });
+    cancelOptionalWorldsOpening = cancel;
+    const sameFlight = () =>
+      !optionalWorldsDisposed &&
+      revision === optionalWorldsOpenRevision &&
+      !document.hidden &&
+      document.hasFocus?.() !== false &&
+      paused &&
+      run === oldRun &&
+      recorder === oldRecorder &&
+      runId === oldRunId &&
+      started === wasStarted;
+    const isCurrent = () => sameFlight() && opening.current() && options.isCurrent();
+    let attachOptionalChaptersPanel;
+    try {
+      if (!optionalWorlds) {
+        // Native imports cannot be aborted. Share their result, but give each
+        // opening its own current-input authority before constructing a panel.
+        optionalWorldsModule ??= import('./ui/optional-chapters-panel.mjs').catch((error) => {
+          optionalWorldsModule = null;
+          throw error;
+        });
+        ({ attachOptionalChaptersPanel } = await optionalWorldsModule);
+      }
+    } catch {
+      if (isCurrent()) {
+        localizedText(feedback, () => t('interface:loadingInterruptedRetryWhenReady'));
+        // Keep the retry message until another input retires this request.
+      } else cancel();
+      return;
+    }
+    if (!isCurrent()) {
+      cancel();
+      return;
+    }
+    // Deliberately leaving the old menu can move focus. Retire the input guard
+    // before that synchronous handoff, then recheck the host and shell owners.
+    opening.dispose();
+    feedback.remove();
+    if (cancelOptionalWorldsOpening === cancel) cancelOptionalWorldsOpening = null;
+    if (!options.leave() || !sameFlight()) return;
+    getOptionalWorlds(attachOptionalChaptersPanel)?.open();
+  }
+  function getOptionalWorlds(attachOptionalChaptersPanel) {
     if (optionalWorldsDisposed) return null;
     return (optionalWorlds ??= attachOptionalChaptersPanel({
       onPlayActivation: captureWorldPlay,
@@ -15127,6 +15421,16 @@ try {
       !started || ['won', 'lost'].includes(run?.status)
         ? contentText(journeyDestination(), 'name')
         : undefined,
+    titleRecommendation: homeMissionRecommendation,
+    titleActionDetail: () =>
+      t(
+        started && !['won', 'lost'].includes(run?.status)
+          ? 'interface:home.resumePausedFlight'
+          : !$('continue-saved').hidden
+            ? 'interface:home.resumeSavedFlight'
+            : 'interface:home.startMissionAttempt',
+        { mode: t('interface:solo2') },
+      ),
     onTitleStart: (options) => {
       const destination = journeyDestination();
       if (destination && !started && $('continue-saved').hidden) {
@@ -15152,7 +15456,7 @@ try {
     onTitleCancel: cancelTitleFlight,
     onModeDeparture: requestModeDeparture,
     separateTeam: !!authoredRoute,
-    onWorlds: () => getOptionalWorlds()?.open(),
+    onWorlds: openOptionalWorlds,
     onMissions: !practiceSession
       ? (opener) =>
           journeyChooser.open(opener, {
@@ -15307,6 +15611,7 @@ try {
       quality: qualityPolicy.snapshot().tier,
       renderOptions: {
         textFace: displayPreferences.snapshot().textFace,
+        textScale: displayPreferences.snapshot().effectiveTextSize === 'extra-large' ? 2 : 1,
         showGrid: library.preferences.showGrid,
         showCombatScrap: encounterDisplay.snapshot().showRemains,
         brutal: encounterDisplay.snapshot().brutal,
@@ -15316,12 +15621,32 @@ try {
       touchSettings: touchPreferences.snapshot(),
       tapSteering: $('tap-steering').checked,
     }),
-    loadSources: ({ signal }) =>
-      loadDemoSources({ entries: executionEntries(), library: demoLibrary, turnPolicy, signal }),
+    loadSources: async ({ signal }) => {
+      const [existing, builtin] = await Promise.all([
+        loadDemoSources({ entries: executionEntries(), library: demoLibrary, turnPolicy, signal }),
+        runtimeContent ? [] : loadBuiltinSoloDemoSources({ signal }),
+      ]);
+      return mergeBuiltinSoloDemoSources(existing, builtin);
+    },
     readMedia: async (options) =>
       createSessionPictureView(await pictureMedia(options), sessionPictures),
-    getJourneyPictureContext: ({ entry, level }) => {
-      if (!candidateHost?.owns(entry)) return null;
+    getJourneyPictureContext: ({ entry, level, journeyContext }) => {
+      if (!candidateHost?.owns(entry)) {
+        if (journeyContext?.editionId !== authoredRoute?.id) return journeyContext ?? null;
+        // A lazily compiled demo has its own entry objects. Only the exact
+        // active route's native mission identity may borrow its earned-art view.
+        const native = candidateHost?.catalog.missions.find(
+          (mission) => mission.id === journeyContext.missionId,
+        );
+        return native
+          ? {
+              ...journeyContext,
+              entries: [...candidateHost.entries, entry],
+              profile: journeyProfile.snapshot(),
+              pictures: journeyProfile.pictures(),
+            }
+          : journeyContext;
+      }
       const index = entry.campaign.levels.findIndex((item) => item.id === level.id);
       return {
         editionId: authoredRoute.id,
@@ -15411,7 +15736,7 @@ try {
       return controllerConfirmGuard.owned();
     },
     canWrite: () => writer.writable && persistenceReady && !backupBusy,
-    settingsKey: `revealline.demo.${channel}.v1`,
+    settingsKey: demoSettingsKey({ channel }),
     setCollect: (enabled) => demoLibrary.setEnabled(enabled),
     clearRecordings: () => demoLibrary.clear(),
   });
@@ -15439,7 +15764,8 @@ try {
     }
   }
   $('demo-keep').onclick = () => void retainDemoRun(true);
-  $('shell-demo').hidden = practiceSession;
+  $('shell-demo').hidden = practiceSession || !!courseSession;
+  $('shell-demo-all').hidden = practiceSession || !!courseSession;
   $('demo-button').hidden = practiceSession;
   for (const id of ['shell-catalogue', 'missions-catalogue']) {
     const link = $(id);
@@ -15565,50 +15891,58 @@ try {
     });
   const bootHome = controllerDialog() === $('shell-home');
   const bootFocus = document.activeElement;
-  if (globalThis.RevealLineBoot) globalThis.RevealLineBoot.ready();
+  // Controls remain available to cancel incoming navigation, but readiness
+  // belongs to the completed or retired handoff below.
+  if (globalThis.RevealLineBoot) globalThis.RevealLineBoot.reveal?.();
   else {
     document.querySelectorAll('[data-boot-inert]').forEach((element) => {
       element.inert = false;
-      element.removeAttribute('aria-busy');
+      element.setAttribute('aria-busy', 'true');
     });
-    $('boot-status').hidden = true;
+    $('boot-screen').hidden = true;
+    document.documentElement.dataset.bootState = 'interactive';
   }
   if (libraryHandoff && !practiceSession) {
     const revision = ++unifiedOpenRevision;
     const incomingRun = run,
       incomingStarted = started,
       incomingPrewarm = picturePrewarm?.promise;
-    const opening = trackMissionLibraryOpening({
-      onRetire: () => {
-        if (revision === unifiedOpenRevision) ++unifiedOpenRevision;
-      },
+    let resolveRetirement;
+    const retirement = new Promise((resolve) => {
+      resolveRetirement = resolve;
     });
-    // Finish this owned incoming selection before normal boot focus runs. The
-    // opening lease still retires on genuinely newer input or lost foreground.
-    await (async () => {
+    const releaseOpening = () => {
+      opening.dispose();
+      if (cancelUnifiedOpening === cancel) cancelUnifiedOpening = null;
+    };
+    const cancel = () => {
+      if (revision === unifiedOpenRevision) ++unifiedOpenRevision;
+      releaseOpening();
+      resolveRetirement();
+    };
+    const opening = trackMissionLibraryOpening({ onRetire: cancel });
+    cancelUnifiedOpening = cancel;
+    const incomingCurrent = () =>
+      revision === unifiedOpenRevision &&
+      opening.current() &&
+      run === incomingRun &&
+      started === incomingStarted &&
+      paused &&
+      !document.hidden &&
+      document.hasFocus?.() !== false;
+    // Finish this owned incoming selection before normal boot focus runs. A
+    // retired waiter must not hold boot behind shared metadata or picture work.
+    const incoming = (async () => {
       try {
-        const host = await getUnifiedMissionLibrary(
-          () =>
-            revision === unifiedOpenRevision &&
-            opening.current() &&
-            run === incomingRun &&
-            started === incomingStarted,
-        );
+        const host = await getUnifiedMissionLibrary(incomingCurrent);
+        if (!incomingCurrent()) return;
         // The boot picture may still own a media-generation write. Finish it
         // before the requested mission prepares its distinct exact original.
         // Its failure is not authority to replace or reject the requested art.
         await incomingPrewarm?.catch(() => {});
-        opening.dispose();
-        if (
-          revision !== unifiedOpenRevision ||
-          !opening.current() ||
-          run !== incomingRun ||
-          started !== incomingStarted ||
-          !paused ||
-          document.hidden ||
-          document.hasFocus?.() === false
-        )
-          return;
+        if (!incomingCurrent()) return;
+        // The accepted launch below owns its own checked activation context.
+        releaseOpening();
         const row = host.library.find(libraryHandoff);
         if (!row || !row.modes.includes('solo'))
           throw new Error(t('interface:thisExactMissionEditionIsNotAvailableInSoloNo'));
@@ -15637,9 +15971,12 @@ try {
             }),
           );
       } finally {
-        opening.dispose();
+        releaseOpening();
       }
     })();
+    // Keep late completion and failure observed without cancelling a shared
+    // producer or granting it authority after its incoming intent retires.
+    await Promise.race([incoming, retirement]);
   }
   if (
     exactReturn &&
@@ -15650,6 +15987,14 @@ try {
     // This selector is lazy. Await its owned opening so normal boot focus does
     // not retire it; a real newer focus/visibility choice still cancels it.
     await openUnifiedMissions($('shell-play'), { returnLabel: t('interface:backToMenu2') });
+  }
+  if (globalThis.RevealLineBoot) globalThis.RevealLineBoot.ready();
+  else {
+    document.querySelectorAll('[data-boot-inert]').forEach((element) => {
+      element.removeAttribute('aria-busy');
+    });
+    $('boot-status').hidden = true;
+    document.documentElement.dataset.bootState = 'ready';
   }
   const workshopReturn = readWorkshopReturn(location.search);
   const ownedWorkshopBootFocus =
@@ -15691,9 +16036,14 @@ try {
   startupEditionWriter?.release();
   startupEditionWriter = null;
   retireBootWorkshopInput();
-  globalThis.RevealLineBoot?.fail(error);
+  globalThis.RevealLineBoot?.fail({
+    // The classic boot owner reads this again when the language changes.
+    get message() {
+      return t('interface:solo.startupFailed');
+    },
+  });
   localizedText($('overlay-title'), () => t('interface:theGameCouldNotLoad'));
-  localizedText($('overlay-copy'), () => error.message);
+  localizedText($('overlay-copy'), localizedMessage('interface:solo.startupFailed'));
   show('start-button', false);
   localizedText($('run-message'), () =>
     new URLSearchParams(location.search).has('course')
