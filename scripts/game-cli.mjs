@@ -673,6 +673,17 @@ export function applyPublicationProfile(
   // in full releases; omit only finite, byte-pinned redundant workshop originals.
   const originalProjection = mainPagesSourceOriginals(entries, catalogue, omittedPaths);
   for (const name of originalProjection.paths) omittedPaths.add(name);
+  for (const entry of entries) {
+    if (
+      entry.name.startsWith('authoring/industrial-art-review/') ||
+      entry.name.startsWith('authoring/library/fpv-character-art/r1/') ||
+      entry.name.startsWith('authoring/library/real-world-references/') ||
+      entry.name.startsWith('authoring/library/fpv-role-presentations/') ||
+      entry.name.startsWith('game/editions/retained/')
+    ) {
+      omittedPaths.add(entry.name);
+    }
+  }
   for (const group of retainedGroups) {
     const files = group.files.filter((name) => !omittedPaths.has(name));
     group.files = [
