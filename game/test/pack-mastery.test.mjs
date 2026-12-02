@@ -79,7 +79,7 @@ test('v2 is explicit, requires an array, and retains existing enclosing budgets'
   assert.equal(MASTERY_PACK_VERSION, 'xonix-pack.v2');
   assert.equal(PACK_LIBRARY_VERSION, 'xonix-pack-library.v1');
   assert.equal(PACK_LIMITS.maxBytes, 24 * 1024 * 1024);
-  assert.equal(PACK_LIMITS.libraryBytes, 48 * 1024 * 1024);
+  assert.equal(PACK_LIMITS.libraryBytes, 384 * 1024 * 1024);
   assert.equal(PACK_LIMITS.masteries, 128);
   assert.equal(PACK_LIMITS.masteryBytes, 8192);
   assert.equal(PACK_LIMITS.combinedMasteryBytes, 256 * 1024);

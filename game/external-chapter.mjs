@@ -8,7 +8,7 @@ import { prepareStoredStillMedia } from './media-storage-record.mjs';
 
 export const EXTERNAL_CHAPTER_FORMAT = 'revealline-external-chapter.v1';
 export const EXTERNAL_CHAPTER_LIMITS = Object.freeze({
-  catalogChoices: 36,
+  catalogChoices: 128,
   descriptorBytes: 16384,
   packBytes: 1024 * 1024,
   originals: 3,
@@ -253,9 +253,9 @@ export const isPreparedExternalChapter = (value) => prepared.has(value);
 export const EXTERNAL_CHAPTER_INDEX_FORMAT = 'revealline-external-chapter-index.v1';
 export function validateExternalChapterIndex(candidate) {
   const index = boundedJSON(candidate, {
-    maxBytes: 256 * 1024,
-    maxNodes: 6500,
-    maxArray: 12,
+    maxBytes: EXTERNAL_CHAPTER_LIMITS.catalogChoices * EXTERNAL_CHAPTER_LIMITS.descriptorBytes,
+    maxNodes: EXTERNAL_CHAPTER_LIMITS.catalogChoices * 512,
+    maxArray: EXTERNAL_CHAPTER_LIMITS.catalogChoices,
     maxString: 1024,
   });
   fields(index, ['format', 'chapters'], 'External chapter index');

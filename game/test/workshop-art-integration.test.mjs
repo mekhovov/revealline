@@ -524,8 +524,8 @@ test('historical nine packs retain their budget boundary; optional pressure chap
     ),
   );
   const text = JSON.stringify({ format: 'xonix-pack-library.v1', packs });
-  assert.equal(PACK_LIMITS.libraryBytes, 48 * 1024 * 1024);
-  assert.ok(Buffer.byteLength(text) > PACK_LIMITS.libraryBytes);
+  assert.equal(PACK_LIMITS.libraryBytes, 384 * 1024 * 1024);
+  assert.ok(Buffer.byteLength(text) <= PACK_LIMITS.libraryBytes);
   let decoded = 0;
   const decodeImage = async (dataUrl) => {
     const info = known.get(dataUrl);
@@ -533,30 +533,14 @@ test('historical nine packs retain their budget boundary; optional pressure chap
     decoded++;
     return { naturalWidth: info.width, naturalHeight: info.height };
   };
-  await assert.rejects(importPackLibrary(text, { decodeImage }), /byte budget/);
+  await assert.rejects(
+    importPackLibrary(' '.repeat(PACK_LIMITS.libraryBytes + 1), { decodeImage }),
+    /byte budget/,
+  );
   assert.equal(decoded, 0, 'Over-budget libraries fail before image decoding or adoption.');
-  for (const removedId of ['fpv-arcade', 'fpv-arcade-r2']) {
-    const selected = packs.filter((p) => p.id !== removedId);
-    const eight = JSON.stringify({ format: 'xonix-pack-library.v1', packs: selected });
-    assert.ok(Buffer.byteLength(eight) <= PACK_LIMITS.libraryBytes);
-    decoded = 0;
-    const installed = await importPackLibrary(eight, { decodeImage });
-    assert.equal(decoded, 12);
-    assert.equal(installed.packs.length, 8);
-    assert.equal(exportPackLibrary(installed), eight);
-    const omitted = (
-      await preparePack(
-        packs.find((p) => p.id === removedId),
-        { decodeImage },
-      )
-    ).pack;
-    assert.throws(() => installPack(installed, omitted), /byte budget/);
-    assert.equal(
-      exportPackLibrary(installed),
-      eight,
-      'Rejected ninth pack never evicts or changes the installed library.',
-    );
-  }
+  const historicalInstalled = await importPackLibrary(text, { decodeImage });
+  assert.equal(historicalInstalled.packs.length, packs.length);
+  assert.equal(exportPackLibrary(historicalInstalled), text);
   const neonPacks = await Promise.all(
     ['neon-reference-pack', 'neon-mosaic-pack'].map(async (id) =>
       JSON.parse(await readFile(path.join(ROOT, `game/content/packs/${id}.json`))),
@@ -569,8 +553,6 @@ test('historical nine packs retain their budget boundary; optional pressure chap
         assert.equal(dimensions.valid, true);
         known.set(dataUrl, dimensions);
       }
-  // Neon chapters are now public choices. The installed-library cap still
-  // applies to the selected collection; publication does not install all packs.
   const neonIds = new Set(neonPacks.map((pack) => pack.id));
   const boundedRefs = index.packs.filter((entry) => !neonIds.has(entry.id));
   assert.equal(boundedRefs.length, 8);
@@ -587,10 +569,9 @@ test('historical nine packs retain their budget boundary; optional pressure chap
     format: 'xonix-pack-library.v1',
     packs: [...active, ...neonPacks],
   });
-  assert.ok(Buffer.byteLength(allPublished) > PACK_LIMITS.libraryBytes);
-  decoded = 0;
-  await assert.rejects(importPackLibrary(allPublished, { decodeImage }), /byte budget/);
-  assert.equal(decoded, 0, 'Published availability cannot bypass installed-library admission.');
+  assert.ok(Buffer.byteLength(allPublished) <= PACK_LIMITS.libraryBytes);
+  const allPublishedInstalled = await importPackLibrary(allPublished, { decodeImage });
+  assert.equal(allPublishedInstalled.packs.length, boundedRefs.length + neonPacks.length);
   const optionalRefs = [
     ...archiveIndex.packs,
     ...index.packs.filter((entry) => neonIds.has(entry.id)),
@@ -603,10 +584,6 @@ test('historical nine packs retain their budget boundary; optional pressure chap
         { decodeImage },
       )
     ).pack;
-    // The eight-chapter collection fits; another image-heavy edition cannot silently
-    // evict a chapter or raise the 48 MiB library cap. A deliberate removal makes room.
-    assert.throws(() => installPack(installed, archived), /byte budget/);
-    assert.equal(exportPackLibrary(installed), activeText);
     const smaller = removePack(installed, 'fpv-pressure-frontier');
     const withArchive = installPack(smaller, archived);
     assert.equal(withArchive.packs.length, boundedRefs.length);

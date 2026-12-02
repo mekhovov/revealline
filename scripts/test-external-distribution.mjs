@@ -533,10 +533,10 @@ test('explicit real-source build ships thirty-two exact generated bodies once in
     async () => {
       assert.equal(legacy.packs.length, 5);
       assert.equal(EXTERNAL_CATALOG.chapters.length + legacy.packs.length, 21);
-      assert.equal(PACK_LIMITS.installed, 12);
-      assert.equal(PACK_LIMITS.libraryBytes, 48 * 1024 * 1024);
+      assert.equal(PACK_LIMITS.installed, 64);
+      assert.equal(PACK_LIMITS.libraryBytes, 384 * 1024 * 1024);
       let installed = emptyPackLibrary();
-      for (const item of EXTERNAL_CATALOG.chapters.slice(0, 12))
+      for (const item of EXTERNAL_CATALOG.chapters)
         installed = installPack(
           installed,
           (await preparePack(bodies.get(item.pack.path).toString())).pack,

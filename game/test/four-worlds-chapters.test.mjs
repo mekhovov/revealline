@@ -100,7 +100,7 @@ test('three retained theme chapters compile all nine exact originals with distin
 test('retained packs and one extra edition fit; over-budget imports refuse before decoding', async () => {
   const bytes = JSON.stringify({ format: 'xonix-pack-library.v1', packs: preparedPacks });
   assert.equal(PACK_LIMITS.maxBytes, 24 * 1024 * 1024);
-  assert.equal(PACK_LIMITS.libraryBytes, 48 * 1024 * 1024);
+  assert.equal(PACK_LIMITS.libraryBytes, 384 * 1024 * 1024);
   assert.ok(Buffer.byteLength(bytes) < PACK_LIMITS.libraryBytes);
   for (const pack of source.packs)
     assert.ok((await readFile(path.join(ROOT, packFile(pack.id)))).length < PACK_LIMITS.maxBytes);
@@ -120,10 +120,7 @@ test('retained packs and one extra edition fit; over-budget imports refuse befor
   assert.equal(added.packs.length, 3);
   assert.ok(added.packs.some((p) => p.id === old.id));
   let decoded = 0;
-  const over = JSON.stringify({
-    format: 'xonix-pack-library.v1',
-    packs: [...preparedPacks, old, { ...source.packs[0], id: 'capacity-overflow' }],
-  });
+  const over = ' '.repeat(PACK_LIMITS.libraryBytes + 1);
   await assert.rejects(
     importPackLibrary(over, {
       decodeImage: async () => {

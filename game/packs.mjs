@@ -74,8 +74,8 @@ export const isOfficialPack = (pack) => officialReferences.has(pack);
 export const PACK_LIBRARY_METADATA_VERSION = 'revealline-pack-library-metadata.v1';
 export const PACK_LIMITS = Object.freeze({
   maxBytes: 24 * 1024 * 1024,
-  libraryBytes: 48 * 1024 * 1024,
-  installed: 12,
+  libraryBytes: 384 * 1024 * 1024,
+  installed: 64,
   levels: 128,
   themes: 16,
   campaigns: 8,
@@ -101,7 +101,7 @@ function freeze(value) {
 const boundedPack = (candidate, library = false) =>
   boundedJSON(candidate, {
     maxBytes: library ? PACK_LIMITS.libraryBytes : PACK_LIMITS.maxBytes,
-    maxNodes: 160000,
+    maxNodes: library ? Math.max(160000, PACK_LIMITS.installed * 16000) : 160000,
     maxDepth: 18,
     maxArray: 4096,
     maxString: CONTENT_LIMITS.maxEncodedImageChars,
@@ -617,7 +617,10 @@ function dependenciesValid(packs) {
 }
 function libraryChecks(packs) {
   const imported = packs.filter((pack) => !isOfficialPack(pack));
-  required(imported.length <= PACK_LIMITS.installed, packError('installationLimit'));
+  required(
+    imported.length <= PACK_LIMITS.installed,
+    packError('installationLimit', { limit: PACK_LIMITS.installed }),
+  );
   required(
     packs.length - imported.length <= 66 &&
       packs
