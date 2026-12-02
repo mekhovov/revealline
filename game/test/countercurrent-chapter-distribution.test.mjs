@@ -188,9 +188,9 @@ test('the retained catalog keeps the exact twelve-installed and storage budgets'
       chapters: [...SOURCE_EXTERNAL_CHAPTERS, structuredClone(SOURCE_EXTERNAL_CHAPTERS[0])],
     }),
   );
-  assert.equal(EXTERNAL_CHAPTER_LIMITS.catalogChoices, 36);
+  assert.equal(EXTERNAL_CHAPTER_LIMITS.catalogChoices, 128);
   assert.equal(EXTERNAL_CHAPTER_LIMITS.packBytes, 1048576);
-  assert.equal(PACK_LIMITS.installed, 12);
-  assert.equal(PACK_LIMITS.libraryBytes, 48 * 1048576);
+  assert.equal(PACK_LIMITS.installed, 64);
+  assert.equal(PACK_LIMITS.libraryBytes, 384 * 1048576);
   assert.equal(PACK_LIMITS.maxBytes, 24 * 1048576);
 });

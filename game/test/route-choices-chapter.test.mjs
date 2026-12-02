@@ -163,7 +163,7 @@ test('Gentle has distinct full campaign identity and honestly removes authored c
 test('existing image/pack/library caps accept this pack and allow addition to the three retained worlds without eviction', async () => {
   assert.equal(CONTENT_LIMITS.maxImageBytes, 4 * 1024 * 1024);
   assert.equal(PACK_LIMITS.maxBytes, 24 * 1024 * 1024);
-  assert.equal(PACK_LIMITS.libraryBytes, 48 * 1024 * 1024);
+  assert.equal(PACK_LIMITS.libraryBytes, 384 * 1024 * 1024);
   for (const image of source.images) assert.ok(image.record.bytes < CONTENT_LIMITS.maxImageBytes);
   assert.ok((await readFile(path.join(ROOT, PACK_FILE))).length < PACK_LIMITS.maxBytes);
   const empty = emptyPackLibrary(),

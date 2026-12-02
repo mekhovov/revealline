@@ -726,7 +726,7 @@
   "pack.installedUnique": "Installed pack IDs must be unique.",
   "pack.dependencyRequired": "{{name}} requires {{id}} version {{version}}.",
   "pack.dependencyCycle": "Pack dependency cycle is not supported.",
-  "pack.installationLimit": "At most 12 expansion packs can be installed.",
+  "pack.installationLimit": "At most {{limit}} expansion packs can be installed.",
   "pack.officialMemoryBudget": "Mounted official chapters exceed their memory budget.",
   "pack.installPrepared": "Install only a prepared pack into a prepared library.",
   "pack.removePrepared": "Remove from a prepared pack library.",
