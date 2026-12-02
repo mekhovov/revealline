@@ -2347,7 +2347,7 @@
     "id": "sxonix-home",
     "path": "game/editions/assets/sxonix/sxonix-home-1994.enc",
     "publication": "public",
-    "sha256": "139f541ffadb15cdd5809795cc05c76b39919eabc8ddae90ee6bdaa71d3b8f00"
+    "sha256": "6090862d6079002ed03d2364951977c8048bfe676afcb558da749338b4800495"
   },
   {
     "approved": true,
@@ -2356,7 +2356,7 @@
     "id": "sxonix-level-01-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_03.enc",
     "publication": "public",
-    "sha256": "23f4c04b62abc08f0ad4081bc953d4b1035ff05907e2d5763e2467c68edb7615"
+    "sha256": "12b280becc234b84e9299588701407ded0410ba98ee72f782d764d53303bf24d"
   },
   {
     "approved": true,
@@ -2365,7 +2365,7 @@
     "id": "sxonix-level-02-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_04.enc",
     "publication": "public",
-    "sha256": "aca36f7503a30f5526917f4bd6e6df4f7fde87e44c823833c41f4c6aa1f9341f"
+    "sha256": "ef6ba1577509647f1b3bcd55faf3453d8c9aacb337795b5154ad07af475bdad3"
   },
   {
     "approved": true,
@@ -2374,7 +2374,7 @@
     "id": "sxonix-level-03-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_05.enc",
     "publication": "public",
-    "sha256": "68fc6ede3416e68cb083d2d501ab7d228a76c2de4b9f476551b5baedac9d398d"
+    "sha256": "bda1d19996520a1e4e12827fb8e27af561f9b418284f08723df11105382fccb2"
   },
   {
     "approved": true,
@@ -2383,7 +2383,7 @@
     "id": "sxonix-level-04-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_06.enc",
     "publication": "public",
-    "sha256": "414d10fa2f3bc42c68943b942d544d566161c88958dda6e73243e5a7ba24a764"
+    "sha256": "5e83027d28d963dc46afbdb0b56d037a1458744eace925705e98dabbb4dd4827"
   },
   {
     "approved": true,
@@ -2392,7 +2392,7 @@
     "id": "sxonix-level-05-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_07.enc",
     "publication": "public",
-    "sha256": "edcb5ff8262cf221a371cf1670d6ce23e57a828cf686b8169a8ea9e8ae1da313"
+    "sha256": "5f26c3050acfc938b417c40cc23e32259fa8bca1fbb3335979c002743d59c85e"
   },
   {
     "approved": true,
@@ -2401,7 +2401,7 @@
     "id": "sxonix-level-06-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_08.enc",
     "publication": "public",
-    "sha256": "384e59c5d77252f9dc18e5ca52a90019ae00821f5e0efc892b794b115dd35773"
+    "sha256": "9744b2f1b1893aa5767de66a52d62bec2bbdc13c32ac7a0d507f27480f3c5693"
   },
   {
     "approved": true,
@@ -2410,7 +2410,7 @@
     "id": "sxonix-level-07-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_09.enc",
     "publication": "public",
-    "sha256": "ac5d230dc37efe32321a49039591e80f39fd4e7c5c2ddf8f0f1e092ec1fcd689"
+    "sha256": "31ddf3f10ae04b19d25531d5e52695dd9b3950eae4217718cb54cc6109365837"
   },
   {
     "approved": true,
@@ -2419,7 +2419,7 @@
     "id": "sxonix-level-08-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_10.enc",
     "publication": "public",
-    "sha256": "5f460dd694c70100a36f328ea50147959b59ea7ca28c2d608a19681dd80208fe"
+    "sha256": "1b27a9794eaab6d78f7968ee639546a864c6aea2b3f7956a98014aa7c0e714d3"
   },
   {
     "approved": true,
@@ -2428,7 +2428,7 @@
     "id": "sxonix-level-09-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_11.enc",
     "publication": "public",
-    "sha256": "d6f08a6484cd8314dbe24ffddb6b9f0d2ffe9823ea94e58c567634c9f71cf676"
+    "sha256": "1a16e12f343a0cd717721028104ac85b2fb8450f14f5973cb44e229bc8ca3092"
   },
   {
     "approved": true,
@@ -2437,7 +2437,7 @@
     "id": "sxonix-level-10-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_12.enc",
     "publication": "public",
-    "sha256": "b09cf8bd7773d63f3308f4928f15057dcf1ed74ee8ae7534db4a39acb61e381a"
+    "sha256": "1ada9044f3053b43643875412b6c6014ca5af58bcae00300748583ed75a4c78f"
   },
   {
     "approved": true,
@@ -2446,7 +2446,7 @@
     "id": "sxonix-level-11-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_03.enc",
     "publication": "public",
-    "sha256": "8879c971bd76c466198b812dba92cc2594a2cb1e9fba03c16d98d7445fd9c928"
+    "sha256": "500d57f488894d9cd9468a686d9e3d89158ce31283a11d202d562354428549e0"
   },
   {
     "approved": true,
@@ -2455,7 +2455,7 @@
     "id": "sxonix-level-12-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_04.enc",
     "publication": "public",
-    "sha256": "17129538942a9a0adb42daf2d4b17580b56ee32a87041e3e5e921233bc321165"
+    "sha256": "f764372f7cfb7219ecbf5ecd6f501f5210b856109463b314a8825377a5973bd7"
   },
   {
     "approved": true,
@@ -2464,7 +2464,7 @@
     "id": "sxonix-level-13-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_05.enc",
     "publication": "public",
-    "sha256": "09a4124c524f5370537ff788da6c42606677ccb34d464a77d20c7359895db65b"
+    "sha256": "4567df7648a5644b892ada0b15e755dcb94784a05340cdc9311a8bbc3d969c4c"
   },
   {
     "approved": true,
@@ -2473,7 +2473,7 @@
     "id": "sxonix-level-14-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_06.enc",
     "publication": "public",
-    "sha256": "b4679ab4857d6286fa34bc9b36c3a76b22e4328a3ea248285c6141fb8912d891"
+    "sha256": "42cf62cab666f6f51a4fd5d0fc699464d56c67534e6291d0cbe3349a0002ec0e"
   },
   {
     "approved": true,
@@ -2482,7 +2482,7 @@
     "id": "sxonix-level-15-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_07.enc",
     "publication": "public",
-    "sha256": "4ddb93e3344967c706ef392b434b1be6133fa06e47a499c5a44928cca39cb922"
+    "sha256": "18b3462b1307b1b51ea569fa83a556cf98d08c316d58f4f63d3439bc2ee6825c"
   },
   {
     "approved": true,
@@ -2491,7 +2491,7 @@
     "id": "sxonix-level-16-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_08.enc",
     "publication": "public",
-    "sha256": "e2a7399b1e0016cfff9723f1e5bd63bf00f77918d4f323097b2f90d2095c57f5"
+    "sha256": "7e2d9e9ac85979bed05f8e8dd4ed5655dec1f21deedf937877eaea9f98eb0a24"
   },
   {
     "approved": true,
@@ -2500,7 +2500,7 @@
     "id": "sxonix-level-17-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_09.enc",
     "publication": "public",
-    "sha256": "6dd08ecf0b60cf8e635642dba59edf988e3143483163f8cae17521481697d054"
+    "sha256": "3cf39e41cd3bc122aa2a2e4a545cb15ccb8824bdc1c2c466f70980e783cf4d54"
   },
   {
     "approved": true,
@@ -2509,7 +2509,7 @@
     "id": "sxonix-level-18-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_10.enc",
     "publication": "public",
-    "sha256": "1e502b18c9a5b0d84621d01e7236051affab84e07f4c0401326afa6c2253ba1b"
+    "sha256": "7611e8f01b07d4a08768163bc8ae3a28d5b85ec571d9271e4487c9156c0f966f"
   },
   {
     "approved": true,
@@ -2518,7 +2518,7 @@
     "id": "sxonix-level-19-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_11.enc",
     "publication": "public",
-    "sha256": "7b2cd62aa74992e11e8becc3ad98146244f226bcaa027f74d6b7571336e6343e"
+    "sha256": "77e4d9231eb02f0049a3901e7b049d2ae38fd570785ebd0ffd4b1cdfa1cea82a"
   },
   {
     "approved": true,
@@ -2527,7 +2527,7 @@
     "id": "sxonix-level-20-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_12.enc",
     "publication": "public",
-    "sha256": "7f665b931fb1c6ec4c574f42c7130aa4265701e620585a2e1d7eecd81a19ccb2"
+    "sha256": "6624091093621e96abd7ce0fbadc26c881ca14d33d90095686626d7419cc4948"
   },
   {
     "approved": true,
@@ -2563,7 +2563,7 @@
     "id": "sxonix-level-21-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_01.enc",
     "publication": "public",
-    "sha256": "82cc2b6ee8decdae977bbee9f4003170870ea742c69b4a886bf2596b8eb84048"
+    "sha256": "c66ccc2aad439dd12649a62f2c5aa8dd459f92c8dfaaabfe7d01dd170ff1d9f6"
   },
   {
     "approved": true,
@@ -2572,7 +2572,7 @@
     "id": "sxonix-level-22-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_02.enc",
     "publication": "public",
-    "sha256": "127c105c49cda125531ce462ebfe7e19c4683dfdb786ec8479fbaeac20ec2cbe"
+    "sha256": "cd93d83326292a3a6e131e32453e3f4f1af8f1cc11c6e684f89cdc50adfd9ec5"
   },
   {
     "approved": true,
@@ -2581,7 +2581,7 @@
     "id": "sxonix-level-23-studio-picture",
     "path": "game/editions/assets/sxonix/hd_image_21.enc",
     "publication": "public",
-    "sha256": "a4506524bbcc4d78e130c23005c94fc351a446a3786919cb134e97c0c2b0e23d"
+    "sha256": "53cacd11faace507f3fa249d03eb442c21463aeb38cabefb4140a974d4b21cd8"
   },
   {
     "approved": true,
@@ -2590,7 +2590,7 @@
     "id": "sxonix-level-24-studio-picture",
     "path": "game/editions/assets/sxonix/hd_image_22.enc",
     "publication": "public",
-    "sha256": "669e701012ba14f4426dd43537ab61fc2e55d460429881b79f6e45d7f88f2489"
+    "sha256": "2c86957bfd88d147bec9e8a776069fd6cc1b3dbde7c54a258a1a439baebc652b"
   },
   {
     "approved": true,
@@ -2599,7 +2599,7 @@
     "id": "sxonix-level-25-studio-picture",
     "path": "game/editions/assets/sxonix/hd_image_23.enc",
     "publication": "public",
-    "sha256": "68b49ce09a560b13d8dc82765b3db670fe5832b52cf06c6a0bda5c4e495f431d"
+    "sha256": "66b756d532085268c07081cd46dd0baf572897505775f3167971a33f05dca0b1"
   },
   {
     "approved": true,
@@ -2608,7 +2608,7 @@
     "id": "sxonix-level-26-studio-picture",
     "path": "game/editions/assets/sxonix/hd_image_24.enc",
     "publication": "public",
-    "sha256": "aa95b87ea8af66a6440393b8c7b1e08c1e68d335cdf778f2ea88cba5321f7afe"
+    "sha256": "e55270e73ec26148a86c6037776e536e1b76e29aca0a80c1c26df93607a7c1fe"
   },
   {
     "approved": true,
@@ -2617,7 +2617,7 @@
     "id": "sxonix-level-27-studio-picture",
     "path": "game/editions/assets/sxonix/hd_image_25.enc",
     "publication": "public",
-    "sha256": "45b435be75e138344ed89e130d4b6e62114095e6b31e5daed0a23d6fbc71121a"
+    "sha256": "9f606d7709d4c175e88104794c4c3f7e74eda806da1a9dc6bfc5a400eec3df25"
   },
   {
     "approved": true,
@@ -2626,7 +2626,7 @@
     "id": "sxonix-level-28-studio-picture",
     "path": "game/editions/assets/sxonix/hd_image_26.enc",
     "publication": "public",
-    "sha256": "855d36fa428608d8d0eb28f67bf0f6ed296438305dda36832b545bd29c609451"
+    "sha256": "310577afef0d11660b95bfbb0a457f6caf711b9a9e5a88631ac25a60344fdf44"
   },
   {
     "approved": true,
@@ -2635,7 +2635,7 @@
     "id": "sxonix-level-29-studio-picture",
     "path": "game/editions/assets/sxonix/hd_image_27.enc",
     "publication": "public",
-    "sha256": "5365582733d454b03aa09920e77ea930ac11c66bdf7605312934751cfee9225a"
+    "sha256": "2a45d48a21bd3998d722621a60f2993ee6368b616dacf883d2a57646ba352c90"
   },
   {
     "approved": true,
@@ -2644,7 +2644,7 @@
     "id": "sxonix-level-30-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_01.enc",
     "publication": "public",
-    "sha256": "c0c933e3a6014ddffa016657a954f0737cc34626f3f3ad131a5171ea9e59a1ed"
+    "sha256": "fccc9f70a6fa86416cc6476c1cc78827f5150a7a7f62feb8963a078ac3f1a5ed"
   },
   {
     "approved": true,
@@ -2653,7 +2653,7 @@
     "id": "sxonix-level-31-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_02.enc",
     "publication": "public",
-    "sha256": "da3daac2695b8c58fe5f20a82d65004ccc288bad9f9a6654bec2b9bf43382437"
+    "sha256": "133eaae277dee318f9a400f44fb770c29fe601f9756af42a7b95a276fcb0f05c"
   },
   {
     "approved": true,
@@ -2662,7 +2662,7 @@
     "id": "sxonix-level-32-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_00.enc",
     "publication": "public",
-    "sha256": "25c828d523076be36223e52ada53d9305e901273e65c4f870274dc06bf125a67"
+    "sha256": "97339d2f33a6f646245ae40f653fed1689690aebb5ba0d868eed768d450c70f1"
   },
   {
     "approved": true,
@@ -2671,7 +2671,7 @@
     "id": "sxonix-level-33-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_00.enc",
     "publication": "public",
-    "sha256": "210edb3b62eb426c2e964a1826f967bfb16cc1001a72cf9378a14e937b31e81f"
+    "sha256": "1ee2e355f03dddcc299ba32c18619c81c8148fbfd2f5eaa541987f4dfe10ae94"
   },
   {
     "approved": true,
@@ -2680,7 +2680,7 @@
     "id": "sxonix-level-34-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_21.enc",
     "publication": "public",
-    "sha256": "932ec1eb93d1f7120c0a93d77cf778f992bb63dca16f3927ce1c2cefd31bbe53"
+    "sha256": "f3e6fd700326a8e555360445d1cb4b5f8ac2c0a82b4f2d3ba5069faab36cd8a0"
   },
   {
     "approved": true,
@@ -2689,7 +2689,7 @@
     "id": "sxonix-level-35-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_22.enc",
     "publication": "public",
-    "sha256": "ba00a4ac7463216d3370e0364beaad6c1431b70a3d5ea5295d68e227a1b7578b"
+    "sha256": "a48e144c4b31a556bb8611c6bd301d5213b7502aeeb5bc685af17d377757131b"
   },
   {
     "approved": true,
@@ -2698,7 +2698,7 @@
     "id": "sxonix-level-36-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_23.enc",
     "publication": "public",
-    "sha256": "e5cb98025cfbb7f1106047f428707a035ad687f632adccce98e921ab2b836baf"
+    "sha256": "3e6d7c049ad49ae6b918f417821550df028205174b2987c9eea824a29925ed4c"
   },
   {
     "approved": true,
@@ -2707,7 +2707,7 @@
     "id": "sxonix-level-37-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_24.enc",
     "publication": "public",
-    "sha256": "a53d85d8e968c7a14a38550c30010e53041246466fa9645423c8608ed5aaaadc"
+    "sha256": "4f9dbe52991085a5fe0230e2c9b636d25c5e8484baea4bce62e9a1558ff9cf66"
   },
   {
     "approved": true,
@@ -2716,7 +2716,7 @@
     "id": "sxonix-level-38-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_25.enc",
     "publication": "public",
-    "sha256": "68ea320a3adeff1ff89b5ae31f9a2a8ce538598a73c89aa582477bfcd5deb8a1"
+    "sha256": "6e2cd0694197194c96a526a3db4be1125f9fa6a29c2c2a11e79e2ed02fae4390"
   },
   {
     "approved": true,
@@ -2725,7 +2725,7 @@
     "id": "sxonix-level-39-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_26.enc",
     "publication": "public",
-    "sha256": "da43fb646890ae57748e51fee4af9c26eb34b56140d65a6d3fb6b2d358b30d1e"
+    "sha256": "5a76323d8ff17c098eebe57bb3545ca939195cc4824b8311b9aed55e1a06943e"
   },
   {
     "approved": true,
@@ -2734,7 +2734,7 @@
     "id": "sxonix-level-40-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_27.enc",
     "publication": "public",
-    "sha256": "646a5d3e7e93b296da20fbb4af024614a5be4d0dfb91b58f3ee3422ebba31904"
+    "sha256": "3826e3c00f2dc411d91a6349bddfe63310a5bbb0e4650bfea235b4688930e002"
   },
   {
     "approved": true,
@@ -2743,7 +2743,7 @@
     "id": "sxonix-level-41-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_31.enc",
     "publication": "public",
-    "sha256": "0bf59783b3e6c21ceb37d849ee4ce5d47f4963ff28691a3c4742219048558b40"
+    "sha256": "83cd3e73dbc0c478c6b7a5b03bc3dae19d389240d460ff0132d77e7637c76c49"
   },
   {
     "approved": true,
@@ -2752,7 +2752,7 @@
     "id": "sxonix-level-42-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_32.enc",
     "publication": "public",
-    "sha256": "9bddfad0980f262c0ab1f199658c37b997c4995c6fbfe8756beef624baae14cb"
+    "sha256": "0b98f83cfc233948d6b7c6eb784ca9ac9cda128a0608261f9c814141e8b7fb2c"
   },
   {
     "approved": true,
@@ -2761,7 +2761,7 @@
     "id": "sxonix-level-43-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_33.enc",
     "publication": "public",
-    "sha256": "4a8a8e259c3e5923ad6f604f2f431c547c530edd12e16beff1cded6d72dc0269"
+    "sha256": "210a1a4d60a95ccb6d855997c3b3b8d60eed00d689c64a15ba5142a0d6120cde"
   },
   {
     "approved": true,
@@ -2770,7 +2770,7 @@
     "id": "sxonix-level-44-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_34.enc",
     "publication": "public",
-    "sha256": "14bcfdd290149432aea26e9a382d8f52757dd33c8313c4f55bd68c6bab8c662c"
+    "sha256": "66dacc4d3e789feb4c17201efb2c677e674a4ac5f11c77d8ffd844c3983ef22d"
   },
   {
     "approved": true,
@@ -2779,7 +2779,7 @@
     "id": "sxonix-level-45-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_35.enc",
     "publication": "public",
-    "sha256": "888f595b1ffd4e218ddbed2624a61fb42935ac62c0c8f538bfc00d635957eaed"
+    "sha256": "49986887945670dad796c52d226c99b66a50c9de7b88b04c2d49cb08832d569f"
   },
   {
     "approved": true,
@@ -2788,7 +2788,7 @@
     "id": "sxonix-level-46-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_36.enc",
     "publication": "public",
-    "sha256": "fdf5d7a701544633afefbab5af8e868a023b1241689db5b52b316112a0911c89"
+    "sha256": "aa44da81d8d0faed9b64995762c4574ca535c2c7ef6bbcb765eb2bb5f8b22878"
   },
   {
     "approved": true,
@@ -2797,7 +2797,7 @@
     "id": "sxonix-level-47-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_37.enc",
     "publication": "public",
-    "sha256": "ae48872eb7f1fa147174df483b42c56c5c509fff3af23dc487352d9be8c84595"
+    "sha256": "b465bbc1fea5da573e034b7597e634cfb791762b9587a149880de5d135cd9dc6"
   },
   {
     "approved": true,
@@ -2806,7 +2806,7 @@
     "id": "sxonix-level-48-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_38.enc",
     "publication": "public",
-    "sha256": "98e3d2fb6df05a718907c4cf4c15bea596255c534c9f9399b2517ac7658aeb93"
+    "sha256": "7699285bdc73d65d8689ce86a726e98d93637e2d1bacf721e466bdd15b523e91"
   },
   {
     "approved": true,
@@ -2815,7 +2815,7 @@
     "id": "sxonix-level-49-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_39.enc",
     "publication": "public",
-    "sha256": "8176fa79e5397f1717f2c847d080abc09f76e7fac4d02c5ccbe79b7b94157d92"
+    "sha256": "2470f6aa45963da033788760a79ef87968fa052b0e7da9d859afd8025294bdc0"
   },
   {
     "approved": true,
@@ -2824,7 +2824,7 @@
     "id": "sxonix-level-50-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_40.enc",
     "publication": "public",
-    "sha256": "10955643fc0835635260268b4c2fdcc3e5dbf519e56281b714900e1e1bb4f276"
+    "sha256": "9142cb43b0bdce6f27de508fc753ee48aef8374deff325c85c7508587056fbdf"
   },
   {
     "approved": true,
@@ -2833,7 +2833,7 @@
     "id": "sxonix-level-51-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_41.enc",
     "publication": "public",
-    "sha256": "4398af4ef7f045c08db1287bec0170f333e48888f74cec35e3c0582a152e6afc"
+    "sha256": "075b88e6776b12665b07d12a417da4e6b6984600a2342684623f91280e097a4c"
   },
   {
     "approved": true,
@@ -2842,7 +2842,7 @@
     "id": "sxonix-level-52-hd-picture",
     "path": "game/editions/assets/sxonix/hd_image_42.enc",
     "publication": "public",
-    "sha256": "75bd311992732f135fce556ef1322b6a59711fc52ae24024aa8023fdc146c5a3"
+    "sha256": "7522ca9b965576c279d6f26674a7989ed62418384af004ff80861be20b665e4d"
   },
   {
     "approved": true,
@@ -2851,7 +2851,7 @@
     "id": "sxonix-level-53-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_31.enc",
     "publication": "public",
-    "sha256": "2d19f331c8b6445877f627037acf966214d21b908ed99481684881b516a2e89e"
+    "sha256": "fa70256d33ad4d5849784214cb5bee10856eef39c3adedeed640539a53791d05"
   },
   {
     "approved": true,
@@ -2860,7 +2860,7 @@
     "id": "sxonix-level-54-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_32.enc",
     "publication": "public",
-    "sha256": "84585edf621d9880ac64bc8266a835bb691b89376183f5c6f515249c0901a5ad"
+    "sha256": "a9cabd2de6761790410f14913776de7ec7e672d770f0de8d6a7ef1e55e622505"
   },
   {
     "approved": true,
@@ -2869,7 +2869,7 @@
     "id": "sxonix-level-55-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_33.enc",
     "publication": "public",
-    "sha256": "dcf8505a20738a2f48536b313541a5010f6d8d80465ba667a2557064f57d7ea9"
+    "sha256": "557ac6afd1bbb817ee32d0a1f2e03c964e567b22e5be5d435b67a5d8b33c0716"
   },
   {
     "approved": true,
@@ -2878,7 +2878,7 @@
     "id": "sxonix-level-56-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_34.enc",
     "publication": "public",
-    "sha256": "7a687df98ff0991d196919cbae4a3a54cf2c290bc8c5a99b79084cec8bc3ac09"
+    "sha256": "5b67686a7950e3f432b510b7ef3e271d0f9b1cd0b2a7e6dd7051034059644d3a"
   },
   {
     "approved": true,
@@ -2887,7 +2887,7 @@
     "id": "sxonix-level-57-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_35.enc",
     "publication": "public",
-    "sha256": "2100a39c13fc1a039fe0ee07ccd5a62949688b170e07d5d0f401e64b72763680"
+    "sha256": "744c809368da2a89a6f06e3df9618c6bd7815f3e65f37d90d967695d8eb1b76d"
   },
   {
     "approved": true,
@@ -2896,7 +2896,7 @@
     "id": "sxonix-level-58-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_36.enc",
     "publication": "public",
-    "sha256": "76b08c3755938abef8109f44f21e16d6a237287a935bed4b2fefd998e90f468e"
+    "sha256": "161e76c16a86c7cb09172cfe99ffcc4c342608c4287f7d9fcea55373dfed14e2"
   },
   {
     "approved": true,
@@ -2905,7 +2905,7 @@
     "id": "sxonix-level-59-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_37.enc",
     "publication": "public",
-    "sha256": "3160214d6bac8eeeba12e9725c9a8800fd68793fa0d7c587e67dcf76fb68f9a8"
+    "sha256": "fc73588e6db89ccb78bc1eb6a807534c6b0e1bdd5f7711bbd08cca5fb4af7c38"
   },
   {
     "approved": true,
@@ -2914,7 +2914,7 @@
     "id": "sxonix-level-60-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_38.enc",
     "publication": "public",
-    "sha256": "fb6a5136bcfe2f162f540d21f43991f20e7d79782f4123beec58dd5168b72a29"
+    "sha256": "1a8d14c3b318015b8e46f2bee86f45f51c26e4df93b45b4b61093a7bc21c97e2"
   },
   {
     "approved": true,
@@ -2923,7 +2923,7 @@
     "id": "sxonix-level-61-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_39.enc",
     "publication": "public",
-    "sha256": "4a308af11a2afce75d513734a2e938768148c9bdee54c8cd142e6f964105cb8f"
+    "sha256": "00b394b731cc26360fa88a31ecd2d0f72c2073e9a8dc9c216f5ff368e24cd4c7"
   },
   {
     "approved": true,
@@ -2932,7 +2932,7 @@
     "id": "sxonix-level-62-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_40.enc",
     "publication": "public",
-    "sha256": "f40df2cdf8869c7895323c284c249d4ecabfe6bda06158c8291d13447c5168fc"
+    "sha256": "dfcd5cb788516605eeefc67ddfc6a9d2eef84b581d1c349850a74ca4eae313b4"
   },
   {
     "approved": true,
@@ -2941,7 +2941,7 @@
     "id": "sxonix-level-63-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_41.enc",
     "publication": "public",
-    "sha256": "7111512fd2d63122d0b6b104f19ebfefc37d08db00a6b3e7ae9a91666dc1aebf"
+    "sha256": "ea0e99779f4fbcc756085bb528bc752817996552523ba9c43ab07f39447e5100"
   },
   {
     "approved": true,
@@ -2950,6 +2950,6 @@
     "id": "sxonix-level-64-classic-picture",
     "path": "game/editions/assets/sxonix/classic_image_42.enc",
     "publication": "public",
-    "sha256": "9cd3d8ad2e028b574e65d5a398e8ba0736715b4ec32491efbdf77bbdfaf86ffb"
+    "sha256": "626d88139e284392965cb8ef0c964c644c0112b7d81783346cd0c089a449cef6"
   }
 ]
