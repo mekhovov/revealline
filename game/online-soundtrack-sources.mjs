@@ -5,9 +5,15 @@ import {
   createOnlineSoundtrackSourceAuthority,
   revokeOnlineSoundtrackSource,
   fetchOnlineSoundtrackCatalogue,
+  resolveOnlineSoundtrackCatalogue,
   isResolvedOnlineSoundtrackTrack,
   mergeOnlineSoundtrackTracks,
 } from './online-soundtrack-catalogue.mjs';
+import {
+  cacheOnlineSoundtrackCatalogue,
+  hasOfflineSourceCheckpoint,
+  readCachedOnlineSoundtrackCatalogue,
+} from './online-soundtrack-downloads.mjs';
 import {
   PUBLIC_SOUNDTRACK_STYLE_IDS,
   publicSoundtrackStyles,
@@ -153,6 +159,7 @@ export function createOnlineSoundtrackSourceManager({
     if (entry.authority) revokeOnlineSoundtrackSource(entry.authority);
     entry.authority = null;
     entry.tracks = [];
+    entry.rawCatalogue = null;
     entry.status = 'idle';
     entry.error = null;
   }
@@ -168,6 +175,7 @@ export function createOnlineSoundtrackSourceManager({
           authority: null,
           controller: null,
           tracks: [],
+          rawCatalogue: null,
           status: 'idle',
           error: null,
         };
@@ -234,12 +242,18 @@ export function createOnlineSoundtrackSourceManager({
               preparation,
               signal: controller.signal,
               sourceAuthority: token,
-              onResolved(catalogue) {
+              onResolved(catalogue, rawCatalogue) {
                 if (!owns() || controller.signal.aborted) return;
                 entry.tracks = catalogue.tracks;
+                entry.rawCatalogue = rawCatalogue ?? null;
                 entry.status = 'ready';
                 entry.controller = null;
                 emit();
+                if (typeof rawCatalogue === 'string') {
+                  void hasOfflineSourceCheckpoint(entry.url).then((downloaded) => {
+                    if (downloaded) void cacheOnlineSoundtrackCatalogue(entry.url, rawCatalogue);
+                  });
+                }
               },
             });
           } catch (error) {
@@ -247,6 +261,27 @@ export function createOnlineSoundtrackSourceManager({
             if (controller.signal.aborted || error?.name === 'AbortError') {
               cancelled();
               return;
+            }
+            const offlineRaw =
+              (await hasOfflineSourceCheckpoint(entry.url)) &&
+              (await readCachedOnlineSoundtrackCatalogue(entry.url));
+            if (offlineRaw && owns() && !controller.signal.aborted) {
+              try {
+                await publish(() => {
+                  const catalogue = resolveOnlineSoundtrackCatalogue(offlineRaw, {
+                    sourceAuthority: token,
+                  });
+                  entry.tracks = catalogue.tracks;
+                  entry.rawCatalogue = offlineRaw;
+                  entry.status = 'ready';
+                  entry.error = null;
+                  entry.controller = null;
+                  emit();
+                });
+                return;
+              } catch {
+                // Fall through to normal error handling if cached catalogue is invalid.
+              }
             }
             try {
               await publish(() => {
@@ -274,6 +309,9 @@ export function createOnlineSoundtrackSourceManager({
     snapshot,
     setSources,
     refresh,
+    rawCatalogue(url) {
+      return entries.get(url)?.rawCatalogue ?? null;
+    },
     subscribe(listener) {
       required(typeof listener === 'function' && !disposed, 'Invalid soundtrack source listener.');
       listeners.add(listener);

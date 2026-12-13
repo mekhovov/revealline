@@ -887,7 +887,7 @@ export async function fetchOnlineSoundtrackCatalogue({
     for (const entry of catalogue.tracks) TRACK_AUTHORITIES.get(entry).fetched = true;
     // Authority adoption and synchronous subscribers share this admitted turn.
     // Deferring publication separately could invalidate an active older playlist.
-    onResolved(catalogue);
+    onResolved(catalogue, source);
     return catalogue;
   };
   return preparation ? preparation.run('main', accept, { signal }) : accept();

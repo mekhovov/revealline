@@ -28,6 +28,17 @@ import { createSoundtrackSource } from './soundtrack-source.mjs';
 import { createManagedMediaStore } from './managed-media-store.mjs';
 import { SOUNDTRACK_CATALOGUE, SOUNDTRACK_ARCHIVES } from './content/soundtrack-catalogue.mjs';
 import {
+  createOnlineSoundtrackSourceManager,
+  DEFAULT_ONLINE_SOUNDTRACK_SOURCES,
+} from './online-soundtrack-sources.mjs';
+import { createOnlineSoundtrackSourceStore } from './online-soundtrack-source-store.mjs';
+import {
+  downloadOnlineSource,
+  onlineSourceGroupId,
+  onlineTrackDownloadFile,
+  removeOnlineSourceDownload,
+} from './online-soundtrack-downloads.mjs';
+import {
   installedAppURL,
   validateInstalledEdition,
   readInstalledState,
@@ -146,6 +157,9 @@ const selected = new Set();
 const albums = new Map();
 const albumDownloads = new Map();
 const downloadedAlbums = new Set();
+const onlineAlbumFiles = new Map();
+let onlineSourceManager = null;
+let onlineMusicGroups = [];
 const baseURL = new URL('../', import.meta.url).href;
 const edition = baseURL;
 const appURL = installedAppURL(location);
@@ -420,9 +434,16 @@ async function inspectHealth({ verify = true, signal } = {}) {
     null,
     2,
   );
-  const musicEstimate = await store.estimate(
-    catalogue.files.filter((file) => file.kind === 'soundtrack'),
-  );
+  const allSoundtrackFiles = () => {
+    const byHash = new Map();
+    for (const file of catalogue.files.filter((file) => file.kind === 'soundtrack'))
+      byHash.set(file.sha256, file);
+    for (const files of onlineAlbumFiles.values())
+      for (const file of files) if (!byHash.has(file.sha256)) byHash.set(file.sha256, file);
+    return [...byHash.values()];
+  };
+  const soundtrackFiles = allSoundtrackFiles();
+  const musicEstimate = await store.estimate(soundtrackFiles);
   signal?.throwIfAborted();
   localizedText($('music-size'), () =>
     t('interface:downloads.musicSize', {
@@ -441,17 +462,17 @@ async function inspectHealth({ verify = true, signal } = {}) {
     }),
   );
   let count = 0;
-  for (const file of catalogue.files.filter((file) => file.kind === 'soundtrack'))
+  for (const file of soundtrackFiles)
     if ((await store.inspect([file], { verify, signal })).ready) count++;
   signal?.throwIfAborted();
   localizedText($('music-status'), () =>
     t('interface:downloads.soundtracksDownloaded', {
       count,
-      total: catalogue.files.filter((file) => file.kind === 'soundtrack').length,
+      total: soundtrackFiles.length,
     }),
   );
   for (const [id, element] of albums) {
-    const report = await store.estimate(downloadFiles(catalogue, [id]));
+    const report = await store.estimate(onlineAlbumFiles.get(id) ?? downloadFiles(catalogue, [id]));
     signal?.throwIfAborted();
     localizedText(element, () =>
       t('interface:downloads.albumSize', {
@@ -570,6 +591,23 @@ async function downloadAlbum(group, signal) {
   } finally {
     imported.close();
   }
+}
+async function downloadOnlineGroup(group, signal) {
+  musicJob = true;
+  playing.clear();
+  activity?.postMessage({ probe: true });
+  if (activity) await new Promise((resolve) => setTimeout(resolve, 100));
+  signal.throwIfAborted();
+  if (playing.size) throw localError('interface:downloads.musicPausedForGame');
+  await downloadOnlineSource({
+    store,
+    sourceURL: group.url,
+    tracks: group.tracks,
+    rawCatalogue: onlineSourceManager?.rawCatalogue(group.url) ?? null,
+    soundtrackSource: source,
+    signal,
+    onProgress: progress,
+  });
 }
 function pauseGameDownload() {
   resumeApprovedGame = null;
@@ -748,6 +786,8 @@ $('all-music').onclick = () =>
     async (signal) => {
       for (const group of catalogue.groups.filter((item) => item.kind === 'soundtrack'))
         await downloadAlbum(group, signal);
+      for (const group of onlineMusicGroups)
+        if (group.files.length > 0) await downloadOnlineGroup(group, signal);
     },
     { music: true },
   );
@@ -1096,6 +1136,75 @@ async function initialize() {
     syncGroupInputs();
   }
   if (!navigationRequest) launcherHealth = await checkInstalledLauncher({ timeout: 1500 });
+  let configuredSources = DEFAULT_ONLINE_SOUNDTRACK_SOURCES;
+  if (globalThis.indexedDB) {
+    const sourceStore = createOnlineSoundtrackSourceStore();
+    try {
+      configuredSources = (await sourceStore.read({ signal: panelController.signal })).sources;
+    } catch {
+      configuredSources = DEFAULT_ONLINE_SOUNDTRACK_SOURCES;
+    } finally {
+      sourceStore.close();
+    }
+  }
+  onlineSourceManager = createOnlineSoundtrackSourceManager({ sources: configuredSources });
+  await onlineSourceManager.refresh({ signal: panelController.signal }).catch(() => {});
+  const sourceSnapshot = onlineSourceManager.snapshot();
+  onlineMusicGroups = sourceSnapshot.sources
+    .filter((entry) => entry.enabled)
+    .map((entry) => {
+      const tracks = sourceSnapshot.tracks.filter((track) => track.sourceURLs.includes(entry.url));
+      const files = [
+        ...new Map(tracks.map((track) => [track.sha256, onlineTrackDownloadFile(track)])).values(),
+      ];
+      return {
+        id: onlineSourceGroupId(entry.url),
+        url: entry.url,
+        isMain: entry.isMain,
+        status: entry.status,
+        error: entry.error,
+        tracks,
+        files,
+      };
+    });
+  for (const group of onlineMusicGroups) {
+    const row = document.createElement('div'),
+      title = document.createElement('h3'),
+      status = document.createElement('p'),
+      actions = document.createElement('div');
+    row.className = 'album';
+    actions.className = 'actions';
+    localizedText(title, () => (group.isMain ? t('interface:musicSourceMain') : group.url));
+    if (group.status === 'ready' && group.files.length > 0) {
+      const download = document.createElement('button'),
+        remove = document.createElement('button');
+      download.disabled = remove.disabled = true;
+      localizedText(download, () => t('interface:downloads.downloadResume'));
+      localizedText(remove, () => t('interface:downloads.removeDownload'));
+      download.onclick = () => run((signal) => downloadOnlineGroup(group, signal), { music: true });
+      remove.onclick = () =>
+        run(
+          async () => {
+            await removeOnlineSourceDownload({ store, sourceURL: group.url });
+            return () => t('interface:downloads.soundtrackRemoved');
+          },
+          { music: true },
+        );
+      albums.set(group.id, status);
+      albumDownloads.set(group.id, download);
+      onlineAlbumFiles.set(group.id, group.files);
+      actions.append(download, remove);
+      row.append(title, status, actions);
+    } else {
+      localizedText(status, () =>
+        group.status === 'error'
+          ? t('interface:musicSourceLoadFailed', { error: group.error || '' })
+          : t('interface:musicSourceReady', { total: group.files.length }),
+      );
+      row.append(title, status);
+    }
+    $('albums').append(row);
+  }
   await health({ signal: panelController.signal });
   initialized = true;
   busy(false);
