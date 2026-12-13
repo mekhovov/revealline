@@ -54,6 +54,11 @@ import {
   normalizeOnlineSoundtrackSourceURL,
   resolveOnlineSoundtrackSources,
 } from '../online-soundtrack-sources.mjs';
+import {
+  downloadOnlineSource,
+  onlineTrackDownloadFile,
+  removeOnlineSourceDownload,
+} from '../online-soundtrack-downloads.mjs';
 import { createOnlineSoundtrackSourceStore } from '../online-soundtrack-source-store.mjs';
 import { soundtrackErrorText } from './soundtrack-error-copy.mjs';
 import {
@@ -1784,16 +1789,45 @@ export function attachSoundtrackPanel({
   const officialDownloads =
     globalThis.caches && globalThis.navigator?.locks ? createOfficialDownloads() : null;
   let officialPresent = new Set();
-  async function refreshOfficialDownloads() {
-    if (!officialDownloads || !catalogue) return;
-    const ids = await localOfficialRecordingIds(catalogue, {
+  let onlineOfficialPresent = new Set();
+  async function refreshOnlineOfficialDownloads() {
+    if (!officialDownloads || !onlineCatalogue?.tracks?.length) {
+      onlineOfficialPresent = new Set();
+      return;
+    }
+    const files = [
+      ...new Map(
+        onlineCatalogue.tracks.map((track) => [track.sha256, onlineTrackDownloadFile(track)]),
+      ).values(),
+    ];
+    const report = await officialDownloads.inspect(files, {
+      verify: false,
       signal: publicationLifetime.signal,
     });
     publicationLifetime.signal.throwIfAborted();
-    officialPresent = new Set(
-      catalogue.tracks.filter((track) => ids.includes(track.id)).map((track) => track.asset.sha256),
-    );
-    player?.setLocalRecordingIds?.(ids);
+    const missing = new Set([
+      ...report.missing.map((file) => file.sha256),
+      ...report.corrupt.map((file) => file.sha256),
+    ]);
+    const next = new Set();
+    for (const file of files) {
+      if (!missing.has(file.sha256)) next.add(file.sha256);
+    }
+    onlineOfficialPresent = next;
+  }
+  async function refreshOfficialDownloads() {
+    if (!officialDownloads) return;
+    if (catalogue) {
+      const ids = await localOfficialRecordingIds(catalogue, {
+        signal: publicationLifetime.signal,
+      });
+      publicationLifetime.signal.throwIfAborted();
+      officialPresent = new Set(
+        catalogue.tracks.filter((track) => ids.includes(track.id)).map((track) => track.asset.sha256),
+      );
+      player?.setLocalRecordingIds?.(ids);
+    }
+    await refreshOnlineOfficialDownloads();
   }
   const volumes = soundtrackDownloadVolumes(catalogue, builtInAlbums);
   for (const volume of volumes) {
@@ -2103,6 +2137,83 @@ export function attachSoundtrackPanel({
         );
         const item = node('div', null, null, { class: 'soundtrack-source-row' });
         item.append(label, status);
+        if (
+          officialDownloads &&
+          source.enabled &&
+          source.status === 'ready' &&
+          source.trackCount > 0
+        ) {
+          const sourceTracks = (onlineCatalogue?.tracks ?? []).filter((track) =>
+            track.sourceURLs.includes(source.url),
+          );
+          const allDownloaded =
+            sourceTracks.length > 0 &&
+            sourceTracks.every(
+              (track) => officialPresent.has(track.sha256) || onlineOfficialPresent.has(track.sha256),
+            );
+          const anyDownloaded = sourceTracks.some(
+            (track) => officialPresent.has(track.sha256) || onlineOfficialPresent.has(track.sha256),
+          );
+          const downloadSourceBtn = button(
+            `source-download-${index}`,
+            localizedMessage(
+              allDownloaded ? 'interface:readyForOfflineListening' : 'interface:downloadForOffline',
+            ),
+            () =>
+              task(t('interface:downloadingAndSavingRecordings'), async (signal) => {
+                await withOptionalMusicDownload(signal, (downloadSignal) =>
+                  downloadOnlineSource({
+                    store: officialDownloads,
+                    sourceURL: source.url,
+                    tracks: sourceTracks,
+                    rawCatalogue: sourceManager.rawCatalogue?.(source.url) ?? null,
+                    soundtrackSource:
+                      catalogue && readAsset
+                        ? {
+                            catalogue,
+                            readAsset: (hash, opts) =>
+                              readAsset(hash, { ...opts, purpose: 'offline' }),
+                          }
+                        : null,
+                    fetch: onlineCatalogueDownload.fetch,
+                    signal: downloadSignal,
+                    onProgress: (report) =>
+                      setStatus(
+                        t('interface:recordingDownloadProgress', {
+                          ready: bytes(report.readyBytes),
+                          remaining: bytes(report.remainingBytes),
+                        }),
+                      ),
+                  }),
+                );
+                await refreshOfficialDownloads();
+                renderSources();
+                renderOnlineCatalogue();
+                setStatus(t('interface:recordingsSavedOfflinePreferencesUnchanged'));
+              }),
+          );
+          downloadSourceBtn.disabled =
+            busy || sourceSaving || allDownloaded || !sourceTracks.length;
+          rememberControl(downloadSourceBtn, source, index, 'download');
+          const removeOfflineBtn = button(
+            `source-remove-offline-${index}`,
+            localizedMessage('interface:removeOfflineDownload'),
+            () =>
+              attempt(async () => {
+                await removeOnlineSourceDownload({
+                  store: officialDownloads,
+                  sourceURL: source.url,
+                });
+                await refreshOfficialDownloads();
+                renderSources();
+                renderOnlineCatalogue();
+                setStatus(t('interface:officialDownloadRemovedReferencedFilesKept'));
+              }),
+          );
+          removeOfflineBtn.disabled = busy || sourceSaving || !anyDownloaded;
+          rememberControl(removeOfflineBtn, source, index, 'remove-offline');
+          item.append(downloadSourceBtn, removeOfflineBtn);
+        }
         if (!source.isMain) {
           const remove = button(
             `source-remove-${index}`,
@@ -2164,6 +2275,14 @@ export function attachSoundtrackPanel({
     renderSources(snapshot);
     renderOnlineCatalogue();
     renderSettingsStyleStatus();
+    void refreshOnlineOfficialDownloads()
+      .then(() => {
+        if (!disposed) {
+          renderSources();
+          renderOnlineCatalogue();
+        }
+      })
+      .catch(() => {});
   }
   function loadSourcePreferences(force = false) {
     if (sourcePreferences && !force) return Promise.resolve(sourcePreferences);
@@ -2313,7 +2432,48 @@ export function attachSoundtrackPanel({
                 localizedMessage('interface:downloadForOffline'),
                 () => installOnlineRecording(track),
               )
-            : null;
+            : officialDownloads
+              ? (() => {
+                  const downloaded =
+                    officialPresent.has(track.sha256) || onlineOfficialPresent.has(track.sha256);
+                  const btn = button(
+                    `online-offline-${track.sha256}`,
+                    localizedMessage(
+                      downloaded
+                        ? 'interface:readyForOfflineListening'
+                        : 'interface:downloadForOffline',
+                    ),
+                    () =>
+                      task(t('interface:downloadingAndSavingRecordings'), async (signal) => {
+                        await withOptionalMusicDownload(signal, (downloadSignal) =>
+                          downloadOnlineSource({
+                            store: officialDownloads,
+                            sourceURL: track.sourceURLs[0],
+                            group: `online-track:${track.sha256}`,
+                            tracks: [track],
+                            rawCatalogue: sourceManager.rawCatalogue?.(track.sourceURLs[0]) ?? null,
+                            soundtrackSource:
+                              catalogue && readAsset
+                                ? {
+                                    catalogue,
+                                    readAsset: (hash, opts) =>
+                                      readAsset(hash, { ...opts, purpose: 'offline' }),
+                                  }
+                                : null,
+                            fetch: onlineCatalogueDownload.fetch,
+                            signal: downloadSignal,
+                          }),
+                        );
+                        await refreshOfficialDownloads();
+                        renderSources();
+                        renderOnlineCatalogue();
+                        setStatus(t('interface:recordingsSavedOfflinePreferencesUnchanged'));
+                      }),
+                  );
+                  btn.disabled = busy || downloaded;
+                  return btn;
+                })()
+              : null;
         const item = node('article', null, null, { class: 'soundtrack-online-track' });
         item.append(play, details, source, ...(install ? [install] : []));
         return item;

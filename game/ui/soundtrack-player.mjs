@@ -16,6 +16,7 @@ import {
 } from '../soundtrack.mjs';
 import { validateTrack } from './music.mjs';
 import { ownSoundtrackBlob, throwIfSoundtrackAborted } from '../mp3.mjs';
+import { readOfficialRecording } from '../official-downloads.mjs';
 import { bindAudioMasterMedia } from './audio-master.mjs';
 import {
   fetchOnlineSoundtrackCatalogue,
@@ -576,6 +577,16 @@ export function createSoundtrackPlayer({
         t('interface:invalidOnlineSoundtrackRecording'),
       );
       throwIfSoundtrackAborted(signal);
+      const local = await readOfficialRecording(track.sha256);
+      throwIfSoundtrackAborted(signal);
+      if (local instanceof Blob) {
+        if (disposed) throw new DOMException(t('interface:musicPlayerDisposed'), 'AbortError');
+        installDeckURL(deck, track, URLImpl.createObjectURL(local), {
+          owned: true,
+          blobBytes: local.size,
+        });
+        return true;
+      }
       installDeckURL(deck, track, track.url, { owned: false });
       return true;
     }
@@ -718,7 +729,7 @@ export function createSoundtrackPlayer({
     });
     deck.media.preload = 'auto';
     deck.media.loop = false;
-    if (track.kind === 'remote') {
+    if (track.kind === 'remote' && !owned) {
       // Release assets stream through a signed redirect without CORS response
       // headers. The trusted catalogue still pins repository, path and hash.
       if (
