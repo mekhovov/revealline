@@ -24,7 +24,7 @@
     "@capacitor/share": "8.0.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.2",
+    "@capacitor/cli": "8.7.1",
     "esbuild": "0.28.2"
   },
   "overrides": {
